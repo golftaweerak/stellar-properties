@@ -1,0 +1,533 @@
+import { CONSTANTS } from './physics/constants.js';
+import {
+  wienPeakNm,
+  stefanBoltzmannFlux,
+  luminosityWatts,
+  luminositySolar,
+  blackbodyRgb,
+} from './physics/radiation.js';
+import {
+  parallaxFromDistance,
+  pcToLy,
+  observedFluxFromSolar,
+  apparentMagnitude,
+  bolometricMagnitudeFromL,
+} from './physics/photometry.js';
+import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js';
+import {
+  renderInlineTex,
+  renderRichMath,
+  formatNumberTex,
+  renderStaticMathLabels,
+  onKatexReady,
+} from './math-render.js';
+import { createBlackbodyLab } from './labs/blackbody-lab.js';
+import { createHrDiagramLab } from './labs/hr-diagram-lab.js';
+import { createBinaryLab } from './labs/binary-lab.js';
+import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js';
+import { createDataSandboxLab } from './labs/data-sandbox-lab.js';
+import { createTrainerUI } from './ui/trainer.js';
+
+const state = {
+  view: 'hr', // 'hr' | 'planck' | 'binary' | 'lab' | 'learn'
+  starId: 'sun',
+  tempK: CONSTANTS.T_EFF_SUN,
+  radiusSolar: 1.0,
+  distancePc: 10.0,
+  extinctionAv: 0.0,
+  nightVision: false,
+  sidebarOpen: true,
+};
+
+const dom = {};
+let labs = null;
+let trainerUi = null;
+let shareToastTimer = null;
+
+function collectDom() {
+  const ids = [
+    'toggleSidebarBtn',
+    'workspaceLayout',
+    'controlSidebar',
+    'nightVisionBtn',
+    'guideBtn',
+    'guideDialog',
+    'closeGuideBtn',
+    'formulaDrawerBtn',
+    'referenceDrawer',
+    'referenceDrawerBackdrop',
+    'closeRefDrawerBtn',
+    'shareLinkBtn',
+    'shareToast',
+    'fullscreenBtn',
+    'stageShell',
+    'hrPanel',
+    'planckPanel',
+    'binaryPanel',
+    'labPanel',
+    'learnPanel',
+    'hudTemp',
+    'hudWien',
+    'hudLum',
+    'hudRadius',
+    'hudMbol',
+    'starSelect',
+    'starColorOrb',
+    'starIdentityName',
+    'starIdentityNote',
+    'spectralClassBadge',
+    'tempSlider',
+    'tempOut',
+    'radiusLogSlider',
+    'radiusOut',
+    'distLogSlider',
+    'distOut',
+    'extSlider',
+    'extOut',
+    'resetStarBtn',
+    'resetSunBtn',
+    'roLumSi',
+    'roSurfFlux',
+    'roRadiusSi',
+    'roDistLy',
+    'roObsFlux',
+    'roAppMbol',
+  ];
+  for (const id of ids) {
+    dom[id] = document.getElementById(id);
+  }
+  dom.viewTabs = [...document.querySelectorAll('.view-tab[data-view]')];
+}
+
+function populateStarSelect() {
+  dom.starSelect.replaceChildren();
+  const groupKeys = Object.keys(STAR_GROUPS);
+  for (const gKey of groupKeys) {
+    const stars = STARS_CATALOG.filter((s) => s.group === gKey);
+    if (stars.length === 0) continue;
+    const og = document.createElement('optgroup');
+    og.label = STAR_GROUPS[gKey].labelTh;
+    for (const star of stars) {
+      const opt = document.createElement('option');
+      opt.value = star.id;
+      opt.textContent = `${star.nameTh} • ${star.spectralType} (${star.tEffK.toLocaleString('en-US')} K)`;
+      og.appendChild(opt);
+    }
+    dom.starSelect.appendChild(og);
+  }
+  dom.starSelect.value = state.starId;
+}
+
+function syncSlidersFromState() {
+  dom.tempSlider.value = String(Math.round(Math.min(40000, Math.max(2000, state.tempK))));
+  const logR = Math.log10(Math.min(1000, Math.max(0.005, state.radiusSolar)));
+  dom.radiusLogSlider.value = logR.toFixed(3);
+  const logD = Math.log10(Math.min(1000, Math.max(1, state.distancePc)));
+  dom.distLogSlider.value = logD.toFixed(3);
+  dom.extSlider.value = state.extinctionAv.toFixed(2);
+}
+
+function applyStarPreset(starId) {
+  const star = getStarById(starId);
+  if (!star) return;
+  state.starId = star.id;
+  state.tempK = star.tEffK;
+  state.radiusSolar = star.radiusSolar;
+  state.distancePc = Math.min(1000, Math.max(1, star.distancePc >= 1 ? star.distancePc : 10));
+  state.extinctionAv = 0;
+  dom.starSelect.value = star.id;
+
+  syncSlidersFromState();
+  labs?.photometry.syncStarPreset(star);
+  updateAll();
+}
+
+function applyLabPreset(preset) {
+  if (!preset) return;
+  if (preset.starId && getStarById(preset.starId)) {
+    state.starId = preset.starId;
+    dom.starSelect.value = preset.starId;
+    labs?.photometry.syncStarPreset(getStarById(preset.starId));
+  }
+  if (Number.isFinite(preset.tempK)) state.tempK = preset.tempK;
+  if (Number.isFinite(preset.radiusSolar)) state.radiusSolar = preset.radiusSolar;
+  if (Number.isFinite(preset.distancePc)) {
+    state.distancePc = Math.min(1000, Math.max(1, preset.distancePc));
+  }
+  if (Number.isFinite(preset.extinctionAv)) state.extinctionAv = preset.extinctionAv;
+
+  syncSlidersFromState();
+  setView(preset.view || 'hr');
+  updateAll();
+}
+
+function updateReadoutsAndIdentity() {
+  const star = getStarById(state.starId);
+  const rgb = blackbodyRgb(state.tempK);
+  const wienNm = wienPeakNm(state.tempK);
+  const lSolar = luminositySolar(state.radiusSolar, state.tempK);
+  const lWatts = luminosityWatts(state.radiusSolar, state.tempK);
+  const surfFlux = stefanBoltzmannFlux(state.tempK);
+  const mBol = bolometricMagnitudeFromL(lSolar);
+  const appMbol = apparentMagnitude(mBol, state.distancePc, state.extinctionAv);
+  const obsFlux = observedFluxFromSolar(lSolar, state.distancePc) * 10 ** (-0.4 * state.extinctionAv);
+  const parallax = parallaxFromDistance(state.distancePc);
+  const distLy = pcToLy(state.distancePc);
+
+  renderInlineTex(dom.tempOut, `${Math.round(state.tempK).toLocaleString('en-US')}\\ \\mathrm{K}`);
+  renderInlineTex(dom.radiusOut, formatNumberTex(state.radiusSolar, 'R_\\odot', 3));
+  renderInlineTex(dom.distOut, `${state.distancePc.toFixed(1)}\\ \\mathrm{pc}`);
+  renderInlineTex(dom.extOut, `${state.extinctionAv.toFixed(2)}\\ \\mathrm{mag}`);
+  dom.spectralClassBadge.textContent = `Class ${rgb.spectralClass}`;
+
+  renderInlineTex(dom.hudTemp, `${Math.round(state.tempK).toLocaleString('en-US')}\\ \\mathrm{K}\\ (${rgb.spectralClass})`);
+  renderInlineTex(dom.hudWien, `${wienNm.toFixed(1)}\\ \\mathrm{nm}`);
+  renderInlineTex(dom.hudLum, formatNumberTex(lSolar, 'L_\\odot', 3));
+  renderInlineTex(dom.hudRadius, formatNumberTex(state.radiusSolar, 'R_\\odot', 3));
+  renderInlineTex(dom.hudMbol, `${mBol.toFixed(2)}\\ \\mathrm{mag}`);
+
+  renderInlineTex(dom.roLumSi, formatNumberTex(lWatts, '\\mathrm{W}', 3));
+  renderInlineTex(dom.roSurfFlux, formatNumberTex(surfFlux, '\\mathrm{W/m^2}', 3));
+  renderInlineTex(dom.roRadiusSi, formatNumberTex(state.radiusSolar * CONSTANTS.R_SUN, '\\mathrm{m}', 3));
+  renderInlineTex(dom.roDistLy, `${distLy.toFixed(1)}\\ \\mathrm{ly}\\ (${parallax.toFixed(3)}'')`);
+  renderInlineTex(dom.roObsFlux, formatNumberTex(obsFlux, '\\mathrm{W/m^2}', 3));
+  renderInlineTex(dom.roAppMbol, `${appMbol.toFixed(2)}\\ \\mathrm{mag}`);
+
+  dom.starColorOrb.style.backgroundColor = state.nightVision ? '#ff5252' : rgb.hex;
+  dom.starColorOrb.style.color = state.nightVision ? '#ff5252' : rgb.hex;
+  if (star) {
+    dom.starIdentityName.textContent = `${star.nameTh} • ${star.spectralType}`;
+    renderRichMath(dom.starIdentityNote, `${star.constellationTh} — ${star.noteTh}`);
+  }
+}
+
+function updateAll() {
+  updateReadoutsAndIdentity();
+  labs?.blackbody.render();
+  labs?.hr.render();
+  labs?.binary.render();
+  labs?.photometry.render();
+  labs?.sandbox.render();
+}
+
+function setView(view) {
+  const allowed = ['hr', 'planck', 'binary', 'lab', 'learn'];
+  const next = allowed.includes(view) ? view : 'hr';
+  state.view = next;
+  for (const tab of dom.viewTabs) {
+    tab.setAttribute('aria-selected', String(tab.dataset.view === state.view));
+  }
+  dom.hrPanel.hidden = state.view !== 'hr';
+  dom.planckPanel.hidden = state.view !== 'planck';
+  dom.binaryPanel.hidden = state.view !== 'binary';
+  dom.labPanel.hidden = state.view !== 'lab';
+  dom.learnPanel.hidden = state.view !== 'learn';
+
+  labs?.binary.setVisible(state.view === 'binary');
+  if (state.view === 'hr') labs?.hr.render();
+  if (state.view === 'planck') labs?.blackbody.render();
+  if (state.view === 'lab') {
+    labs?.photometry.render();
+    labs?.sandbox.render();
+  }
+  if (state.view === 'learn') trainerUi?.render();
+  syncUrlParams();
+}
+
+function toggleSidebar(forceOpen = null) {
+  state.sidebarOpen = forceOpen === null ? !state.sidebarOpen : Boolean(forceOpen);
+  dom.workspaceLayout.classList.toggle('is-sidebar-collapsed', !state.sidebarOpen);
+  dom.toggleSidebarBtn?.setAttribute('aria-expanded', String(state.sidebarOpen));
+  window.requestAnimationFrame(handleResizeAll);
+}
+
+function toggleNightVision(forceState = null) {
+  state.nightVision = forceState === null ? !state.nightVision : Boolean(forceState);
+  if (state.nightVision) {
+    document.documentElement.setAttribute('data-theme', 'night-vision');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+  dom.nightVisionBtn.setAttribute('aria-pressed', String(state.nightVision));
+  updateAll();
+}
+
+async function toggleFullscreen(forceExit = false) {
+  const isNative = Boolean(document.fullscreenElement);
+  const isPseudo = dom.stageShell.classList.contains('is-pseudo-fullscreen');
+
+  if (forceExit || isNative || isPseudo) {
+    dom.stageShell.classList.remove('is-pseudo-fullscreen');
+    if (isNative && document.exitFullscreen) {
+      try {
+        await document.exitFullscreen();
+      } catch {
+        // Ignore
+      }
+    }
+    dom.fullscreenBtn.setAttribute('aria-pressed', 'false');
+    handleResizeAll();
+    return;
+  }
+
+  try {
+    if (dom.stageShell.requestFullscreen) {
+      await dom.stageShell.requestFullscreen();
+      dom.fullscreenBtn.setAttribute('aria-pressed', 'true');
+    } else {
+      dom.stageShell.classList.add('is-pseudo-fullscreen');
+      dom.fullscreenBtn.setAttribute('aria-pressed', 'true');
+    }
+  } catch {
+    dom.stageShell.classList.add('is-pseudo-fullscreen');
+    dom.fullscreenBtn.setAttribute('aria-pressed', 'true');
+  }
+  handleResizeAll();
+}
+
+function handleResizeAll() {
+  labs?.blackbody.handleResize();
+  labs?.hr.handleResize();
+  labs?.binary.handleResize();
+  labs?.photometry.handleResize();
+  labs?.sandbox.handleResize();
+}
+
+function syncUrlParams() {
+  try {
+    const params = new URLSearchParams();
+    params.set('lab', state.view);
+    params.set('star', state.starId);
+    params.set('T', String(Math.round(state.tempK)));
+    params.set('R', state.radiusSolar.toFixed(3));
+    params.set('d', state.distancePc.toFixed(2));
+    params.set('av', state.extinctionAv.toFixed(2));
+    const nextUrl = `${window.location.pathname}?${params.toString()}`;
+    window.history.replaceState(null, '', nextUrl);
+  } catch {
+    // Ignore restricted origin errors
+  }
+}
+
+function applyInitialUrlParams() {
+  const params = new URLSearchParams(window.location.search);
+  const view = params.get('lab') || params.get('view');
+  const starId = params.get('star');
+  const tParam = Number.parseFloat(params.get('T') ?? '');
+  const rParam = Number.parseFloat(params.get('R') ?? '');
+  const dParam = Number.parseFloat(params.get('d') ?? '');
+  const avParam = Number.parseFloat(params.get('av') ?? '');
+
+  applyStarPreset(starId && getStarById(starId) ? starId : 'sun');
+  if (Number.isFinite(tParam) && tParam >= 2000 && tParam <= 40000) {
+    state.tempK = tParam;
+  }
+  if (Number.isFinite(rParam) && rParam >= 0.005 && rParam <= 1000) {
+    state.radiusSolar = rParam;
+  }
+  if (Number.isFinite(dParam) && dParam >= 1 && dParam <= 1000) {
+    state.distancePc = dParam;
+  }
+  if (Number.isFinite(avParam) && avParam >= 0 && avParam <= 4) {
+    state.extinctionAv = avParam;
+  }
+  syncSlidersFromState();
+  setView(view || 'hr');
+}
+
+function setReferenceDrawerOpen(open) {
+  if (!dom.referenceDrawer || !dom.referenceDrawerBackdrop) return;
+  const isOpen = Boolean(open);
+  dom.referenceDrawer.hidden = !isOpen;
+  dom.referenceDrawerBackdrop.hidden = !isOpen;
+  dom.formulaDrawerBtn?.setAttribute('aria-expanded', String(isOpen));
+  if (isOpen) {
+    renderStaticMathLabels(dom.referenceDrawer);
+    dom.closeRefDrawerBtn?.focus();
+  } else {
+    dom.formulaDrawerBtn?.focus();
+  }
+}
+
+function showShareToast(message) {
+  if (!dom.shareToast) return;
+  dom.shareToast.textContent = message;
+  dom.shareToast.hidden = false;
+  if (shareToastTimer) window.clearTimeout(shareToastTimer);
+  shareToastTimer = window.setTimeout(() => {
+    dom.shareToast.hidden = true;
+  }, 2600);
+}
+
+async function copyShareLink() {
+  syncUrlParams();
+  const shareUrl = window.location.href;
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(shareUrl);
+    } else {
+      throw new Error('Clipboard API unavailable');
+    }
+    showShareToast('คัดลอกลิงก์การทดลองเรียบร้อยแล้ว!');
+  } catch {
+    showShareToast('อัปเดตลิงก์ในแถบที่อยู่ (Address Bar) เรียบร้อยแล้ว');
+  }
+}
+
+function bindEvents() {
+  dom.toggleSidebarBtn?.addEventListener('click', () => toggleSidebar());
+
+  for (const tab of dom.viewTabs) {
+    tab.addEventListener('click', () => setView(tab.dataset.view));
+  }
+
+  dom.starSelect.addEventListener('change', () => {
+    applyStarPreset(dom.starSelect.value);
+    syncUrlParams();
+  });
+
+  dom.tempSlider.addEventListener('input', () => {
+    state.tempK = Number.parseFloat(dom.tempSlider.value);
+    updateAll();
+    syncUrlParams();
+  });
+
+  dom.radiusLogSlider.addEventListener('input', () => {
+    state.radiusSolar = 10 ** Number.parseFloat(dom.radiusLogSlider.value);
+    updateAll();
+    syncUrlParams();
+  });
+
+  dom.distLogSlider.addEventListener('input', () => {
+    state.distancePc = 10 ** Number.parseFloat(dom.distLogSlider.value);
+    updateAll();
+    syncUrlParams();
+  });
+
+  dom.extSlider.addEventListener('input', () => {
+    state.extinctionAv = Number.parseFloat(dom.extSlider.value);
+    updateAll();
+    syncUrlParams();
+  });
+
+  dom.resetStarBtn.addEventListener('click', () => {
+    applyStarPreset(state.starId);
+    syncUrlParams();
+  });
+
+  dom.resetSunBtn.addEventListener('click', () => {
+    applyStarPreset('sun');
+    labs?.blackbody.setStar2Preset(CONSTANTS.T_EFF_SUN, 1.0);
+    syncUrlParams();
+  });
+
+  dom.nightVisionBtn.addEventListener('click', () => toggleNightVision());
+  dom.fullscreenBtn.addEventListener('click', () => toggleFullscreen(false));
+  dom.shareLinkBtn?.addEventListener('click', () => copyShareLink());
+  dom.formulaDrawerBtn?.addEventListener('click', () => {
+    const isHidden = dom.referenceDrawer?.hidden ?? true;
+    setReferenceDrawerOpen(isHidden);
+  });
+  dom.closeRefDrawerBtn?.addEventListener('click', () => setReferenceDrawerOpen(false));
+  dom.referenceDrawerBackdrop?.addEventListener('click', () => setReferenceDrawerOpen(false));
+
+  dom.guideBtn.addEventListener('click', () => {
+    if (typeof dom.guideDialog.showModal === 'function') dom.guideDialog.showModal();
+    else dom.guideDialog.setAttribute('open', '');
+  });
+
+  dom.closeGuideBtn.addEventListener('click', () => {
+    if (typeof dom.guideDialog.close === 'function') dom.guideDialog.close();
+    else dom.guideDialog.removeAttribute('open');
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) {
+      if (e.key === 'Escape') e.target.blur();
+      return;
+    }
+    if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      toggleFullscreen(false);
+    } else if (e.key === 'Escape') {
+      if (dom.referenceDrawer && !dom.referenceDrawer.hidden) {
+        setReferenceDrawerOpen(false);
+      } else if (dom.stageShell.classList.contains('is-pseudo-fullscreen') || document.fullscreenElement) {
+        toggleFullscreen(true);
+      }
+    }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    dom.fullscreenBtn.setAttribute('aria-pressed', String(Boolean(document.fullscreenElement)));
+    handleResizeAll();
+  });
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(handleResizeAll);
+    ro.observe(dom.stageShell);
+  } else {
+    window.addEventListener('resize', handleResizeAll);
+  }
+}
+
+function registerServiceWorker() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      // Non-fatal in private browsing / unsupported origins
+    });
+  }
+}
+
+function init() {
+  collectDom();
+  populateStarSelect();
+
+  const labCtx = {
+    getState: () => state,
+    setState(patch) {
+      Object.assign(state, patch);
+      syncSlidersFromState();
+      updateAll();
+      syncUrlParams();
+    },
+    onSelectStar(starId) {
+      applyStarPreset(starId);
+      syncUrlParams();
+    },
+  };
+
+  labs = {
+    blackbody: createBlackbodyLab(labCtx),
+    hr: createHrDiagramLab(labCtx),
+    binary: createBinaryLab(labCtx),
+    photometry: createPhotometryBinaryLab(labCtx),
+    sandbox: createDataSandboxLab(labCtx),
+  };
+
+  trainerUi = createTrainerUI({
+    getState: () => state,
+    onApplyPreset: applyLabPreset,
+  });
+
+  bindEvents();
+  applyInitialUrlParams();
+  updateAll();
+  renderStaticMathLabels();
+
+  onKatexReady(() => {
+    renderStaticMathLabels();
+    updateAll();
+    trainerUi?.render();
+  });
+
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    document.fonts.ready.then(() => {
+      updateAll();
+    });
+  }
+
+  registerServiceWorker();
+}
+
+init();

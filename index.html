@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050814">
+  <meta name="description" content="ห้องปฏิบัติการสมบัติของดาวฤกษ์: แผนภาพ H–R พร้อมภาพจำลองดาว, กราฟพลังค์, ระบบดาวคู่อุปราคา, พารัลแลกซ์ และคลังโจทย์ IAU 2015">
+  <title>สมบัติของดาวฤกษ์ — Stellar Properties Lab</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <button type="button" id="toggleSidebarBtn" class="icon-btn" aria-expanded="true" aria-controls="controlSidebar" title="ซ่อน/แสดงแถบตั้งค่าดาว">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+          <path d="M15 4v16"></path>
+        </svg>
+        <span class="btn-label-hide-md">แถบค่าดาว</span>
+      </button>
+
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="5" fill="currentColor"/>
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1 class="brand-title">สมบัติของดาวฤกษ์</h1>
+      </div>
+    </div>
+
+    <nav class="main-tabs" role="tablist" aria-label="มุมมองห้องปฏิบัติการ">
+      <button type="button" class="view-tab" role="tab" id="tabHr" data-view="hr" aria-selected="true" aria-controls="hrPanel">
+        แผนภาพ H–R
+      </button>
+      <button type="button" class="view-tab" role="tab" id="tabPlanck" data-view="planck" aria-selected="false" aria-controls="planckPanel">
+        สเปกตรัมพลังค์
+      </button>
+      <button type="button" class="view-tab" role="tab" id="tabBinary" data-view="binary" aria-selected="false" aria-controls="binaryPanel">
+        ระบบดาวคู่
+      </button>
+      <button type="button" class="view-tab" role="tab" id="tabLab" data-view="lab" aria-selected="false" aria-controls="labPanel">
+        ระยะทาง &amp; ฝุ่น
+      </button>
+      <button type="button" class="view-tab" role="tab" id="tabLearn" data-view="learn" aria-selected="false" aria-controls="learnPanel">
+        บทเรียน &amp; ฝึกโจทย์
+      </button>
+    </nav>
+
+    <div class="header-controls">
+      <button type="button" id="formulaDrawerBtn" class="icon-btn" aria-expanded="false" aria-controls="referenceDrawer" title="เปิดแผงสูตรและค่าคงที่ IAU 2015">
+        สูตร IAU
+      </button>
+      <button type="button" id="shareLinkBtn" class="icon-btn" title="คัดลอกลิงก์การทดลองปัจจุบัน">
+        แชร์ลิงก์
+      </button>
+      <button type="button" id="nightVisionBtn" class="icon-btn" aria-pressed="false" title="สลับโหมดแสงแดงสำหรับดูดาว (Night Vision)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+        <span class="btn-label-hide-lg">แสงแดง</span>
+      </button>
+      <button type="button" id="fullscreenBtn" class="icon-btn" aria-pressed="false" title="ขยายเต็มจอ (F / Esc)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+        </svg>
+      </button>
+      <button type="button" id="guideBtn" class="icon-btn" title="วิธีใช้งาน">
+        วิธีใช้
+      </button>
+    </div>
+  </header>
+
+  <div id="shareToast" class="share-toast" role="status" aria-live="polite" hidden></div>
+
+  <main id="workspaceLayout" class="workspace-layout">
+    <section class="stage-column" aria-label="เวทีจำลองเชิงโต้ตอบ">
+      <div id="stageShell" class="stage-shell">
+        <div class="stage-viewport">
+          <!-- LAB 1 (DEFAULT): H-R DIAGRAM + LIVE STAR PORTRAIT -->
+          <div id="hrPanel" class="stage-panel" role="tabpanel" aria-labelledby="tabHr">
+            <div class="lab-subbar">
+              <div class="lab-subbar-group" role="group" aria-label="แกนแผนภาพ H-R">
+                <button type="button" id="hrAxisTheoBtn" class="chip-toggle" aria-pressed="true">ทฤษฎี (<span data-tex-inline="\log L">\log L</span> vs <span data-tex-inline="T_{\mathrm{eff}}">T_eff</span>)</button>
+                <button type="button" id="hrAxisObsBtn" class="chip-toggle" aria-pressed="false">สังเกตการณ์ (<span data-tex-inline="M_V">M_V</span> vs <span data-tex-inline="B-V">B−V</span>)</button>
+              </div>
+              <div class="lab-subbar-group">
+                <button type="button" id="hrToggleRadii" class="chip-toggle" aria-pressed="true">เส้นรัศมี <span data-tex-inline="R">R</span></button>
+                <button type="button" id="hrToggleLumClass" class="chip-toggle" aria-pressed="true">คลาส <span data-tex-inline="\mathrm{Ia\text{–}V}">Ia–V</span></button>
+                <button type="button" id="hrToggleMs" class="chip-toggle" aria-pressed="true">แถบลำดับหลัก</button>
+                <button type="button" id="hrFutureSunToggle" class="chip-toggle" aria-pressed="false">อนาคตดวงอาทิตย์</button>
+                <button type="button" id="hrIsochroneToggle" class="chip-toggle" aria-pressed="false">กระจุกดาว (Turnoff)</button>
+              </div>
+            </div>
+
+            <div class="canvas-stage-wrap">
+              <canvas id="hrCanvas" class="stage-canvas" aria-label="แผนภาพแฮร์ตสปรัง-รัสเซลล์ (H-R Diagram)"></canvas>
+            </div>
+            <div id="hrHoverChip" class="canvas-status-strip">คลิกหรือลากบนแผนภาพเพื่อดูลักษณะดาวจริง</div>
+
+            <div id="hrStarPortraitCard" class="hr-portrait-card">
+              <div class="hr-portrait-canvas-box">
+                <canvas id="hrStarVisualCanvas" class="stage-canvas" aria-label="ภาพจำลองลักษณะและขนาดดาวเทียบดวงอาทิตย์"></canvas>
+              </div>
+              <div class="hr-portrait-info">
+                <div class="hr-portrait-head">
+                  <span id="hrStarClassLabel" class="badge">ดาวแถบลำดับหลัก (Main Sequence)</span>
+                </div>
+                <p id="hrStarClassDesc" class="hr-portrait-desc">ช่วงเสถียรของการหลอมไฮโดรเจนเป็นฮีเลียมในแกนกลาง (สมดุลอุทกสถิต)</p>
+                <div id="hrStarMetrics" class="hr-portrait-metrics"></div>
+              </div>
+            </div>
+
+            <div id="hrFutureSunDrawer" class="hr-drawer" hidden>
+              <div class="slider-row">
+                <div class="slider-header">
+                  <label for="hrFutureSunSlider">ระยะวิวัฒนาการดวงอาทิตย์</label>
+                  <output id="hrFutureSunStageOut" for="hrFutureSunSlider">2. ดวงอาทิตย์ปัจจุบัน (4.6 Gyr)</output>
+                </div>
+                <input id="hrFutureSunSlider" name="hrFutureSunSlider" class="slider-input" type="range" min="0" max="6" step="1" value="1">
+              </div>
+              <div class="bb-orb-text">
+                <strong id="hrFutureSunTeqOut"></strong>
+                <span id="hrFutureSunNote"></span>
+              </div>
+            </div>
+
+            <div id="hrIsochroneDrawer" class="hr-drawer" hidden>
+              <div class="slider-row">
+                <div class="slider-header">
+                  <label for="hrClusterAgeSlider">อายุกระจุกดาว <span data-tex-inline="\log(\mathrm{Age/yr})">\log(Age/yr)</span></label>
+                  <output id="hrClusterAgeOut" for="hrClusterAgeSlider">4.47 Gyr</output>
+                </div>
+                <input id="hrClusterAgeSlider" name="hrClusterAgeSlider" class="slider-input" type="range" min="7.0" max="10.1" step="0.02" value="9.65">
+              </div>
+              <div class="bb-orb-text">
+                <strong id="hrTurnoffOut"></strong>
+                <span>จุด Turnoff คือดาวมวลมากที่สุดที่ยังอยู่บนแถบลำดับหลัก</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- LAB 2: BLACKBODY & PLANCK SPECTRUM -->
+          <div id="planckPanel" class="stage-panel" role="tabpanel" aria-labelledby="tabPlanck" hidden>
+            <div class="lab-subbar">
+              <div class="lab-subbar-group" role="group" aria-label="สเกลแกนความเข้ม">
+                <button type="button" id="bbScaleLinearBtn" class="chip-toggle" aria-pressed="true">สเกลเชิงเส้น</button>
+                <button type="button" id="bbScaleLogBtn" class="chip-toggle" aria-pressed="false">สเกลลอการิทึม (Log)</button>
+                <button type="button" id="bbCompareToggle" class="chip-toggle" aria-pressed="true">เทียบดาวคู่ (<span data-tex-inline="T_1">T_1</span> vs <span data-tex-inline="T_2">T_2</span>)</button>
+                <button type="button" id="bbUbvToggle" class="chip-toggle" aria-pressed="true">ฟิลเตอร์ <span data-tex-inline="U\text{-}B\text{-}V">U-B-V</span></button>
+              </div>
+            </div>
+
+            <div class="canvas-stage-wrap">
+              <canvas id="planckCanvas" class="stage-canvas" aria-label="กราฟการแผ่รังสีวัตถุดำของพลังค์"></canvas>
+              <div id="planckHoverChip" class="canvas-hud-chip">เลื่อนเมาส์บนกราฟเพื่ออ่าน <span data-tex-inline="\lambda">λ</span> และ <span data-tex-inline="B_\lambda">B_λ</span></div>
+            </div>
+
+            <div class="bb-preview-strip">
+              <div class="bb-orb-item">
+                <div id="bbOrb1" class="bb-orb-visual" aria-hidden="true"></div>
+                <div class="bb-orb-text">
+                  <span id="bbOrb1Meta"></span>
+                  <span id="bbOrb1Bv" class="bb-orb-bv"></span>
+                </div>
+              </div>
+              <div id="bbOrb2Wrap" class="bb-orb-item">
+                <div id="bbOrb2" class="bb-orb-visual" aria-hidden="true"></div>
+                <div class="bb-orb-text">
+                  <span id="bbOrb2Meta"></span>
+                  <span id="bbOrb2Bv" class="bb-orb-bv"></span>
+                </div>
+              </div>
+            </div>
+
+            <div id="bbCompareSlidersWrap" class="bb-controls-drawer">
+              <div class="slider-row">
+                <div class="slider-header">
+                  <label for="bbTemp2Slider">อุณหภูมิดาวเทียบ <span data-tex-inline="T_2\ (\mathrm{K})">T₂ (K)</span></label>
+                  <output id="bbTemp2Out" for="bbTemp2Slider">5,772 K</output>
+                </div>
+                <input id="bbTemp2Slider" name="bbTemp2Slider" class="slider-input" type="range" min="2000" max="40000" step="20" value="5772">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-header">
+                  <label for="bbRadius2LogSlider">รัศมีดาวเทียบ <span data-tex-inline="R_2\ (R_\odot)">R₂ (R_sun)</span></label>
+                  <output id="bbRadius2Out" for="bbRadius2LogSlider">1.00 R_sun</output>
+                </div>
+                <input id="bbRadius2LogSlider" name="bbRadius2LogSlider" class="slider-input" type="range" min="-2.0" max="2.7" step="0.01" value="0">
+              </div>
+
+              <div class="inline-ratio-grid">
+                <label><span data-tex-inline="\lambda_1">\lambda_1</span> <input id="bbLam1Input" name="bbLam1Input" class="mini-num" type="number" min="100" max="2400" step="5" value="445"> <span data-tex-inline="\mathrm{nm}">nm</span></label>
+                <label><span data-tex-inline="\lambda_2">\lambda_2</span> <input id="bbLam2Input" name="bbLam2Input" class="mini-num" type="number" min="100" max="2400" step="5" value="551"> <span data-tex-inline="\mathrm{nm}">nm</span></label>
+                <span><span data-tex-inline="B(\lambda_1,T_1)/B(\lambda_2,T_1)">ratio1</span>: <strong id="bbRatioSameTOut">1.150 ×</strong></span>
+                <span><span data-tex-inline="B(\lambda_1,T_1)/B(\lambda_1,T_2)">ratio2</span>: <strong id="bbRatioDualTOut">1.000 ×</strong></span>
+                <span><span data-tex-inline="B - V">B−V</span>: <strong id="bbBvOut">+0.65 mag</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- LAB 3: DEDICATED BINARY STAR ORBIT & LIGHT CURVE -->
+          <div id="binaryPanel" class="stage-panel lab-panel" role="tabpanel" aria-labelledby="tabBinary" hidden>
+            <div class="lab-subbar" style="margin: -18px -18px 14px; padding: 10px 18px;">
+              <div class="lab-subbar-group">
+                <label for="binPresetSelect" class="info-label">ระบบตัวอย่าง:</label>
+                <select id="binPresetSelect" name="binPresetSelect" class="mini-select">
+                  <option value="algol">แยกตัว (Detached — EA)</option>
+                  <option value="semi-detached">กึ่งสัมผัส (Semi-Detached — ถ่ายเทมวล)</option>
+                  <option value="contact-wuma">สัมผัส (Contact — W UMa / EW)</option>
+                  <option value="wd-sn1a">ดาวแคระขาวดูดมวล → Supernova Type Ia</option>
+                  <option value="twins">ดาวคู่แฝด (Equal Twins)</option>
+                  <option value="non-eclipsing">ไม่บังกัน (i = 45°)</option>
+                </select>
+                <button type="button" id="binPlayBtn" class="chip-toggle" aria-pressed="true">หยุดวงโคจร</button>
+                <select id="binSpeedSelect" name="binSpeedSelect" class="mini-select" aria-label="ความเร็ววงโคจร">
+                  <option value="0.5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="2">2×</option>
+                </select>
+              </div>
+              <div class="lab-subbar-group">
+                <span id="binMorphologyBadge" class="badge">ดาวคู่แยกตัว (Detached • EA)</span>
+                <button type="button" id="binShowRvToggle" class="chip-toggle" aria-pressed="false">กราฟความเร็ว RV (SB2)</button>
+              </div>
+            </div>
+
+            <div class="binary-fx-bar" role="group" aria-label="เอฟเฟกต์ดาวคู่ชิดและขอบเขต Roche">
+              <button type="button" id="binRocheToggle" class="chip-toggle" aria-pressed="true">เส้น Roche Lobe</button>
+              <button type="button" id="binGravDarkToggle" class="chip-toggle" aria-pressed="true">Gravity Darkening</button>
+              <button type="button" id="binReflectToggle" class="chip-toggle" aria-pressed="true">Reflection Effect</button>
+              <button type="button" id="binLimbDarkToggle" class="chip-toggle" aria-pressed="true">Limb Darkening</button>
+            </div>
+
+            <div class="binary-hero-grid">
+              <div class="binary-hero-box">
+                <canvas id="binaryOrbitCanvas" class="stage-canvas" aria-label="ภาพจำลองวงโคจรดาวคู่รอบจุดศูนย์กลางมวล"></canvas>
+              </div>
+              <div class="binary-hero-box">
+                <canvas id="binaryLightCurveCanvas" class="stage-canvas" aria-label="กราฟแสงดาวคู่อุปราคา V-band"></canvas>
+              </div>
+            </div>
+
+            <div id="binSn1aBar" class="sn1a-bar" hidden>
+              <div class="sn1a-head">
+                <div class="sn1a-mass-wrap">
+                  <span id="binWdMassOut" class="sn1a-mass-label">M_WD = 1.320 M_sun / 1.44 M_sun (ขีดจำกัดจันทรสิกขาร์)</span>
+                  <div class="sn1a-meter" aria-hidden="true">
+                    <div id="binWdMassBarFill" class="sn1a-meter-fill" style="width: 91.7%;"></div>
+                  </div>
+                </div>
+                <div class="lab-subbar-group">
+                  <button type="button" id="binTriggerSn1aBtn" class="chip-toggle sn1a-trigger-btn">จุดชนวน Supernova Type Ia</button>
+                  <button type="button" id="binResetSn1aBtn" class="chip-toggle">รีเซ็ตก่อนระเบิด</button>
+                </div>
+              </div>
+              <div id="binSn1aDayWrap" class="sn1a-day-wrap" hidden>
+                <div class="slider-row">
+                  <div class="slider-header">
+                    <label for="binSn1aDaySlider">เวลาหลังระเบิด <span data-tex-inline="t\ (\mathrm{days})">t (days)</span></label>
+                    <output id="binSn1aDayOut">0.0 วัน</output>
+                  </div>
+                  <input id="binSn1aDaySlider" name="binSn1aDaySlider" class="slider-input" type="range" min="0" max="120" step="0.5" value="0">
+                </div>
+                <span id="binSn1aStageNote" class="sn1a-stage-note"></span>
+              </div>
+            </div>
+
+            <div id="binaryRvWrap" class="binary-rv-box" hidden>
+              <canvas id="binaryRvCanvas" class="stage-canvas" aria-label="กราฟความเร็วเชิงรัศมี Radial Velocity Curve"></canvas>
+            </div>
+
+            <div class="lab-card" style="margin-top: 12px;">
+              <div class="field-grid">
+                <div class="slider-row">
+                  <div class="slider-header"><label for="binPhaseSlider">เฟสวงโคจร <span data-tex-inline="\varphi">φ</span></label><output id="binPhaseOut">0.000</output></div>
+                  <input id="binPhaseSlider" name="binPhaseSlider" class="slider-input" type="range" min="0" max="1" step="0.005" value="0">
+                </div>
+                <div class="slider-row">
+                  <div class="slider-header"><label for="binIncSlider">มุมเอียงระนาบ <span data-tex-inline="i">i</span></label><output id="binIncOut">88°</output></div>
+                  <input id="binIncSlider" name="binIncSlider" class="slider-input" type="range" min="15" max="90" step="0.5" value="88">
+                </div>
+                <div class="slider-row">
+                  <div class="slider-header"><label for="binM1Slider"><span data-tex-inline="M_1\ (M_\odot)">M₁ (M_sun)</span></label><output id="binM1Out">2.0 M_sun</output></div>
+                  <input id="binM1Slider" name="binM1Slider" class="slider-input" type="range" min="0.5" max="15.0" step="0.1" value="2.0">
+                </div>
+                <div class="slider-row">
+                  <div class="slider-header"><label for="binQSlider">อัตราส่วนมวล <span data-tex-inline="q = M_2/M_1">q</span></label><output id="binQOut">0.50</output></div>
+                  <input id="binQSlider" name="binQSlider" class="slider-input" type="range" min="0.15" max="1.0" step="0.05" value="0.50">
+                </div>
+                <div class="slider-row">
+                  <div class="slider-header"><label for="binR1Slider"><span data-tex-inline="R_1\ (R_\odot)">R₁ (R_sun)</span></label><output id="binR1Out">2.0 R_sun</output></div>
+                  <input id="binR1Slider" name="binR1Slider" class="slider-input" type="range" min="0.02" max="6.0" step="0.02" value="2.0">
+                </div>
+                <div class="slider-row">
+                  <div class="slider-header"><label for="binR2Slider"><span data-tex-inline="R_2\ (R_\odot)">R₂ (R_sun)</span></label><output id="binR2Out">1.0 R_sun</output></div>
+                  <input id="binR2Slider" name="binR2Slider" class="slider-input" type="range" min="0.3" max="5.0" step="0.1" value="1.0">
+                </div>
+                <div class="slider-row">
+                  <div class="slider-header"><label for="binT1Slider"><span data-tex-inline="T_1\ (\mathrm{K})">T₁ (K)</span></label><output id="binT1Out">9,000 K</output></div>
+                  <input id="binT1Slider" name="binT1Slider" class="slider-input" type="range" min="3000" max="30000" step="200" value="9000">
+                </div>
+                <div class="slider-row">
+                  <div class="slider-header"><label for="binT2Slider"><span data-tex-inline="T_2\ (\mathrm{K})">T₂ (K)</span></label><output id="binT2Out">5,000 K</output></div>
+                  <input id="binT2Slider" name="binT2Slider" class="slider-input" type="range" min="2600" max="20000" step="200" value="5000">
+                </div>
+                <div class="slider-row">
+                  <div class="slider-header"><label for="binSepSlider">ระยะห่าง <span data-tex-inline="a\ (R_\odot)">a (R_sun)</span></label><output id="binSepOut">10.0 R_sun</output></div>
+                  <input id="binSepSlider" name="binSepSlider" class="slider-input" type="range" min="3.5" max="30" step="0.2" value="10.0">
+                </div>
+                <div id="binVsysWrap" class="slider-row" hidden>
+                  <div class="slider-header"><label for="binVsysSlider"><span data-tex-inline="v_{\mathrm{sys}}\ (\mathrm{km/s})">v_sys (km/s)</span></label><output id="binVsysOut">+15 km/s</output></div>
+                  <input id="binVsysSlider" name="binVsysSlider" class="slider-input" type="range" min="-60" max="60" step="1" value="15">
+                </div>
+              </div>
+
+              <div class="metric-pair-list">
+                <div class="metric-pair"><span>รัศมี Roche Lobe (Eggleton)</span><strong id="binRocheOut"></strong></div>
+                <div class="metric-pair"><span>ความลึกกราฟแสง</span><strong id="binDepthOut"></strong></div>
+                <div class="metric-pair"><span>สถานะ ณ เฟสปัจจุบัน</span><strong id="binCurrentMagOut"></strong></div>
+              </div>
+              <div id="binInverseMath" class="formula-card formula-math" hidden></div>
+            </div>
+          </div>
+
+          <!-- LAB 4: DISTANCE, DUST EXTINCTION, PLANET T_eq & DATA FITTING -->
+          <div id="labPanel" class="stage-panel lab-panel" role="tabpanel" aria-labelledby="tabLab" hidden>
+            <div class="lab-grid">
+              <article class="lab-card binary-card-wide">
+                <h2 class="lab-card-title">พารัลแลกซ์ โมดูลัสระยะทาง &amp; ม่านฝุ่นระหว่างดาว</h2>
+                <div class="lab-canvas-box">
+                  <canvas id="dustParallaxCanvas" class="stage-canvas" aria-label="แผนภาพพารัลแลกซ์และม่านฝุ่นระหว่างดาว"></canvas>
+                </div>
+                <div class="field-grid">
+                  <label class="field-label">
+                    <span class="field-label-text"><span data-tex-inline="M_V\ (\mathrm{mag})">M_V (mag)</span></span>
+                    <input id="labAbsMag" name="labAbsMag" class="field-input" type="number" step="0.01" value="4.83">
+                  </label>
+                  <label class="field-label">
+                    <span class="field-label-text"><span data-tex-inline="d\ (\mathrm{pc})">d (pc)</span></span>
+                    <input id="labDistPc" name="labDistPc" class="field-input" type="number" step="0.1" min="0.000001" value="10">
+                  </label>
+                  <label class="field-label">
+                    <span class="field-label-text">พารัลแลกซ์ <span data-tex-inline="p\ (\mathrm{arcsec})">p (arcsec)</span></span>
+                    <input id="labParallaxInput" name="labParallaxInput" class="field-input" type="number" step="0.001" min="0.0001" value="0.1000">
+                  </label>
+                  <label class="field-label">
+                    <span class="field-label-text"><span data-tex-inline="E(B-V)\ (\mathrm{mag})">E(B−V) (mag)</span></span>
+                    <input id="labEbv" name="labEbv" class="field-input" type="number" step="0.01" min="0" max="5" value="0.20">
+                  </label>
+                  <label class="field-label">
+                    <span class="field-label-text"><span data-tex-inline="R_V">R_V</span></span>
+                    <input id="labRv" name="labRv" class="field-input" type="number" step="0.1" min="1" max="6" value="3.1">
+                  </label>
+                </div>
+                <div class="metric-pair-list">
+                  <div class="metric-pair"><span>ระยะทางปีแสง (<span data-tex-inline="d_{\mathrm{ly}}">d_ly</span>)</span><strong id="labOutDistLy"></strong></div>
+                  <div class="metric-pair"><span>การสูญสิ้นแสง (<span data-tex-inline="A_V">A_V</span>)</span><strong id="labOutAv"></strong></div>
+                  <div class="metric-pair"><span>โมดูลัสระยะทาง (<span data-tex-inline="m_V - M_V">m_V − M_V</span>)</span><strong id="labOutMod"></strong></div>
+                  <div class="metric-pair"><span>โชติมาตรปรากฏ (<span data-tex-inline="m_V">m_V</span>)</span><strong id="labOutAppMag"></strong></div>
+                  <div class="metric-pair"><span>ระยะทางลวงถ้าลืมคิดฝุ่น (<span data-tex-inline="d_{\mathrm{naive}}">d_naive</span>)</span><strong id="labOutNaiveDist"></strong></div>
+                  <div class="metric-pair"><span>ฟลักซ์เทียบ Vega (<span data-tex-inline="f/f_{\mathrm{Vega}}">f/f_Vega</span>)</span><strong id="labOutVegaRatio"></strong></div>
+                </div>
+              </article>
+
+              <article class="lab-card">
+                <h2 class="lab-card-title">มวล–กำลังส่องสว่าง &amp; อายุขัย</h2>
+                <div class="field-grid">
+                  <label class="field-label">
+                    <span class="field-label-text">มวล <span data-tex-inline="M\ (M_\odot)">M (M_sun)</span></span>
+                    <input id="labMassSolar" name="labMassSolar" class="field-input" type="number" step="0.05" min="0.08" max="120" value="1.00">
+                  </label>
+                  <label class="field-label">
+                    <span class="field-label-text"><span data-tex-inline="BC\ (\mathrm{mag})">BC (mag)</span></span>
+                    <input id="labBc" name="labBc" class="field-input" type="number" step="0.01" min="-6" max="1" value="-0.09">
+                  </label>
+                </div>
+                <div class="metric-pair-list">
+                  <div class="metric-pair"><span>กำลังส่องสว่าง <span data-tex-inline="L_{\mathrm{MS}}">L_MS</span></span><strong id="labOutLms"></strong></div>
+                  <div class="metric-pair"><span>อายุขัย <span data-tex-inline="\tau_{\mathrm{MS}}">τ_MS</span></span><strong id="labOutTau"></strong></div>
+                  <div class="metric-pair"><span data-tex-inline="M_{\mathrm{bol}}">M_bol</span><strong id="labOutMbol"></strong></div>
+                  <div class="metric-pair"><span data-tex-inline="M_V \approx M_{\mathrm{bol}} - BC">M_V</span><strong id="labOutEstMv"></strong></div>
+                </div>
+              </article>
+
+              <article class="lab-card">
+                <h2 class="lab-card-title">อุณหภูมิสมดุลดาวเคราะห์ (<span data-tex-inline="T_{\mathrm{eq}}">T_eq</span> &amp; HZ)</h2>
+                <div class="field-grid">
+                  <label class="field-label">
+                    <span class="field-label-text">ระยะโคจร <span data-tex-inline="a\ (\mathrm{AU})">a (AU)</span></span>
+                    <input id="labPlanetAu" name="labPlanetAu" class="field-input" type="number" step="0.05" min="0.005" max="100" value="1.00">
+                  </label>
+                  <label class="field-label">
+                    <span class="field-label-text">Bond Albedo (<span data-tex-inline="A">A</span>)</span>
+                    <input id="labAlbedo" name="labAlbedo" class="field-input" type="number" step="0.02" min="0" max="0.98" value="0.30">
+                  </label>
+                </div>
+                <div class="metric-pair-list">
+                  <div class="metric-pair"><span>อุณหภูมิสมดุล (<span data-tex-inline="T_{\mathrm{eq}}">T_eq</span>)</span><strong id="labOutTeq"></strong></div>
+                  <div class="metric-pair"><span>เขตเอื้ออาศัย (HZ)</span><strong id="labOutHz"></strong></div>
+                  <div class="metric-pair"><span>สถานะวงโคจร</span><strong id="labOutHzStatus"></strong></div>
+                </div>
+              </article>
+
+              <article class="lab-card binary-card-wide">
+                <h2 class="lab-card-title">กฎเคปเลอร์ระบบดาวคู่ (Kepler Binary Mass)</h2>
+                <div class="field-grid">
+                  <label class="field-label">
+                    <span class="field-label-text">กึ่งแกนเอก <span data-tex-inline="a\ (\mathrm{AU})">a (AU)</span></span>
+                    <input id="labBinA" name="labBinA" class="field-input" type="number" step="0.1" min="0.01" value="23.4">
+                  </label>
+                  <label class="field-label">
+                    <span class="field-label-text">คาบ <span data-tex-inline="P\ (\mathrm{yr})">P (yr)</span></span>
+                    <input id="labBinP" name="labBinP" class="field-input" type="number" step="0.1" min="0.01" value="79.91">
+                  </label>
+                  <label class="field-label">
+                    <span class="field-label-text"><span data-tex-inline="v_1\ (\mathrm{km/s})">v_1 (km/s)</span></span>
+                    <input id="labBinV1" name="labBinV1" class="field-input" type="number" step="0.5" min="0.01" value="12.0">
+                  </label>
+                  <label class="field-label">
+                    <span class="field-label-text"><span data-tex-inline="v_2\ (\mathrm{km/s})">v_2 (km/s)</span></span>
+                    <input id="labBinV2" name="labBinV2" class="field-input" type="number" step="0.5" min="0.01" value="14.2">
+                  </label>
+                </div>
+                <div class="metric-pair-list">
+                  <div class="metric-pair"><span>มวลรวม <span data-tex-inline="M_1 + M_2">M_1 + M_2</span></span><strong id="labOutBinMtot"></strong></div>
+                  <div class="metric-pair"><span data-tex-inline="M_1">M_1</span><strong id="labOutBinM1"></strong></div>
+                  <div class="metric-pair"><span data-tex-inline="M_2">M_2</span><strong id="labOutBinM2"></strong></div>
+                </div>
+              </article>
+
+              <details id="sandboxAccordion" class="lab-card binary-card-wide minimal-disclosure">
+                <summary class="disclosure-summary">ปฏิบัติการวิเคราะห์ข้อมูลสังเกตการณ์ &amp; ฟิตกราฟ (3 ชุดข้อมูลพร้อม Error Bars)</summary>
+                <div class="disclosure-body">
+                  <div class="panel-heading">
+                    <h3 class="lab-card-title">วิเคราะห์ข้อมูล &amp; ฟิตเส้นตรงเชิงโต้ตอบ</h3>
+                    <button type="button" id="sandboxAutoFitBtn" class="chip-toggle">Auto OLS Fit</button>
+                  </div>
+                  <div class="star-select-wrap">
+                    <label for="sandboxSelect" class="info-label">เลือกชุดข้อมูลสังเกตการณ์จำลอง</label>
+                    <select id="sandboxSelect" name="sandboxSelect" class="star-select"></select>
+                  </div>
+                  <p id="sandboxSubtitle" class="lab-card-desc"></p>
+                  <div class="sandbox-canvas-box">
+                    <canvas id="sandboxCanvas" class="stage-canvas" aria-label="กราฟฟิตเส้นตรงข้อมูลสังเกตการณ์"></canvas>
+                  </div>
+                  <div class="field-grid">
+                    <div class="slider-row">
+                      <div class="slider-header">
+                        <label for="sandboxSlopeSlider">ความชัน (Slope <span data-tex-inline="m">m</span>)</label>
+                        <output id="sandboxSlopeOut">5.500</output>
+                      </div>
+                      <input id="sandboxSlopeSlider" name="sandboxSlopeSlider" class="slider-input" type="range" min="1" max="10" step="0.01" value="5.5">
+                    </div>
+                    <div class="slider-row">
+                      <div class="slider-header">
+                        <label for="sandboxInterceptSlider">จุดตัดแกน (Intercept <span data-tex-inline="c">c</span>)</label>
+                        <output id="sandboxInterceptOut">0.200</output>
+                      </div>
+                      <input id="sandboxInterceptSlider" name="sandboxInterceptSlider" class="slider-input" type="range" min="-2" max="2" step="0.01" value="0.2">
+                    </div>
+                  </div>
+                  <div id="sandboxFitMath" class="formula-card formula-math"></div>
+                  <div id="sandboxQuestion" class="problem-prompt"></div>
+                  <div class="field-grid">
+                    <label class="field-label">
+                      <span id="sandboxAnswerLabel">คำตอบจากกราฟ</span>
+                      <input id="sandboxAnswerInput" name="sandboxAnswerInput" class="field-input" type="text" placeholder="กรอกคำตอบ (เช่น 5.67 หรือ 400)">
+                    </label>
+                    <div class="lab-subbar-group" style="align-self: end;">
+                      <button type="button" id="sandboxCheckBtn" class="icon-btn">ตรวจคำตอบ</button>
+                      <button type="button" id="sandboxHintBtn" class="chip-toggle">ขอคำใบ้</button>
+                    </div>
+                  </div>
+                  <div id="sandboxFeedback" class="problem-feedback"></div>
+                  <div id="sandboxSolutionMath" class="solution-box formula-math" hidden></div>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <!-- STUDY NOTES, 18-PROBLEM BANK & PARAMETRIC DRILL -->
+          <div id="learnPanel" class="stage-panel lab-panel" role="tabpanel" aria-labelledby="tabLearn" hidden>
+            <div class="trainer-subbar">
+              <div class="lab-subbar-group" role="group" aria-label="สลับบทเรียน คลังโจทย์ และโหมดฝึกซ้อม">
+                <button type="button" id="trainerLessonsTab" class="chip-toggle" aria-pressed="true">สรุปเนื้อหา &amp; กับดักข้อสอบ</button>
+                <button type="button" id="trainerProblemsTab" class="chip-toggle" aria-pressed="false">คลังโจทย์ฝึก (18 ข้อ)</button>
+                <button type="button" id="trainerDrillTab" class="chip-toggle" aria-pressed="false">สุ่มโจทย์ฝึกทำ (Drill)</button>
+              </div>
+              <div class="lab-subbar-group">
+                <button type="button" class="chip-toggle trainer-level-btn" data-tlevel="all" aria-pressed="true">ทั้งหมด</button>
+                <button type="button" class="chip-toggle trainer-level-btn" data-tlevel="ipst" aria-pressed="false">พื้นฐาน</button>
+                <button type="button" class="chip-toggle trainer-level-btn" data-tlevel="camp1" aria-pressed="false">ขั้นกลาง</button>
+                <button type="button" class="chip-toggle trainer-level-btn" data-tlevel="tao" aria-pressed="false">ขั้นสูง</button>
+              </div>
+              <div class="lab-subbar-group">
+                <span id="trainerProgressPill" class="badge">ผ่านแล้ว 0 / 18 ข้อ</span>
+                <button type="button" id="trainerResetBtn" class="chip-toggle" title="ล้างสถิติทั้งหมด">รีเซ็ตสถิติ</button>
+              </div>
+            </div>
+
+            <div id="trainerLessonsWrap" class="trainer-stack"></div>
+            <div id="trainerProblemsWrap" class="trainer-stack" hidden></div>
+            <div id="trainerDrillWrap" class="trainer-stack" hidden></div>
+          </div>
+        </div>
+
+        <div id="stageInfoBar" class="stage-info-bar" aria-label="แถบสรุปค่าฟิสิกส์หลัก">
+          <div class="info-cell">
+            <span class="info-label"><span data-tex-inline="T_{\mathrm{eff}}">T_eff</span> / สเปกตรัม</span>
+            <span id="hudTemp" class="info-value"></span>
+          </div>
+          <div class="info-cell">
+            <span class="info-label">ยอดคลื่นวีน <span data-tex-inline="\lambda_{\max}">λ_max</span></span>
+            <span id="hudWien" class="info-value"></span>
+          </div>
+          <div class="info-cell">
+            <span class="info-label">กำลังส่องสว่าง <span data-tex-inline="L">L</span></span>
+            <span id="hudLum" class="info-value"></span>
+          </div>
+          <div class="info-cell">
+            <span class="info-label">รัศมี <span data-tex-inline="R">R</span></span>
+            <span id="hudRadius" class="info-value"></span>
+          </div>
+          <div class="info-cell">
+            <span class="info-label">โชติมาตร <span data-tex-inline="M_{\mathrm{bol}}">M_bol</span></span>
+            <span id="hudMbol" class="info-value"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside id="controlSidebar" class="inspector-column" aria-label="แผงเลือกดาวและค่าฟิสิกส์">
+      <section class="panel-card">
+        <h2 class="panel-heading">
+          <span>เลือกดาว &amp; ปรับพารามิเตอร์</span>
+          <span id="spectralClassBadge" class="badge">Class G</span>
+        </h2>
+
+        <div class="star-select-wrap">
+          <label for="starSelect" class="info-label">ดาวฤกษ์มาตรฐาน (28 ดวง)</label>
+          <select id="starSelect" name="starSelect" class="star-select"></select>
+        </div>
+
+        <div class="star-identity">
+          <div id="starColorOrb" class="star-orb" aria-hidden="true"></div>
+          <div class="star-identity-text">
+            <div id="starIdentityName" class="star-identity-name">ดวงอาทิตย์ (Sun) • G2V</div>
+            <div id="starIdentityNote" class="star-identity-meta">ดาวฤกษ์มาตรฐานอ้างอิง IAU 2015</div>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-row">
+            <div class="slider-header">
+              <label for="tempSlider">อุณหภูมิยังผล <span data-tex-inline="T_{\mathrm{eff}}\ (\mathrm{K})">T_eff (K)</span></label>
+              <output id="tempOut" for="tempSlider">5,772 K</output>
+            </div>
+            <input id="tempSlider" name="tempSlider" class="slider-input" type="range" min="2000" max="40000" step="10" value="5772">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <label for="radiusLogSlider">รัศมีดาว <span data-tex-inline="R\ (R_\odot)">R (R_sun)</span></label>
+              <output id="radiusOut" for="radiusLogSlider">1.000 R_sun</output>
+            </div>
+            <input id="radiusLogSlider" name="radiusLogSlider" class="slider-input" type="range" min="-2.301" max="3.000" step="0.005" value="0">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <label for="distLogSlider">ระยะทาง <span data-tex-inline="d\ (\mathrm{pc})">d (pc)</span></label>
+              <output id="distOut" for="distLogSlider">10.0 pc</output>
+            </div>
+            <input id="distLogSlider" name="distLogSlider" class="slider-input" type="range" min="0" max="3" step="0.005" value="1">
+          </div>
+        </div>
+
+        <details class="minimal-disclosure-inline">
+          <summary class="disclosure-summary-sm">การสูญสิ้นแสง <span data-tex-inline="A_V">A_V</span> &amp; รีเซ็ตค่า</summary>
+          <div class="slider-group" style="margin-top: 8px;">
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="extSlider">การสูญสิ้นแสง <span data-tex-inline="A_V\ (\mathrm{mag})">A_V (mag)</span></label>
+                <output id="extOut" for="extSlider">0.00 mag</output>
+              </div>
+              <input id="extSlider" name="extSlider" class="slider-input" type="range" min="0" max="4" step="0.02" value="0">
+            </div>
+            <div class="reset-row">
+              <button type="button" id="resetStarBtn" class="chip-toggle">คืนค่าดาวที่เลือก</button>
+              <button type="button" id="resetSunBtn" class="chip-toggle">รีเซ็ตเป็นดวงอาทิตย์</button>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="panel-card">
+        <h2 class="panel-heading">
+          <span>ค่าทางฟิสิกส์หลัก</span>
+          <span class="badge">IAU 2015</span>
+        </h2>
+
+        <div class="readout-grid">
+          <div class="readout-tile">
+            <div class="readout-tile-label"><span data-tex-inline="L\ (\mathrm{W})">L (W)</span></div>
+            <div id="roLumSi" class="readout-tile-val"></div>
+          </div>
+          <div class="readout-tile">
+            <div class="readout-tile-label">ฟลักซ์ผิว <span data-tex-inline="F = \sigma T^4">F = σT⁴</span></div>
+            <div id="roSurfFlux" class="readout-tile-val"></div>
+          </div>
+          <div class="readout-tile">
+            <div class="readout-tile-label"><span data-tex-inline="R\ (\mathrm{m})">R (m)</span></div>
+            <div id="roRadiusSi" class="readout-tile-val"></div>
+          </div>
+          <div class="readout-tile">
+            <div class="readout-tile-label">ระยะ <span data-tex-inline="d\ (\mathrm{ly})">d (ly)</span> &amp; <span data-tex-inline="p">p</span></div>
+            <div id="roDistLy" class="readout-tile-val"></div>
+          </div>
+          <div class="readout-tile">
+            <div class="readout-tile-label">ฟลักซ์สังเกต <span data-tex-inline="f(d)">f(d)</span></div>
+            <div id="roObsFlux" class="readout-tile-val"></div>
+          </div>
+          <div class="readout-tile">
+            <div class="readout-tile-label"><span data-tex-inline="m_{\mathrm{bol}}\ (+A_V)">m_bol (+A_V)</span></div>
+            <div id="roAppMbol" class="readout-tile-val"></div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="app-footer">
+    <span>ห้องปฏิบัติการสมบัติของดาวฤกษ์ • มาตรฐาน IAU 2015 &amp; CODATA 2018 • ใช้งานออฟไลน์ (PWA)</span>
+  </footer>
+
+  <div id="referenceDrawerBackdrop" class="ref-drawer-backdrop" hidden></div>
+  <aside id="referenceDrawer" class="ref-drawer" role="dialog" aria-modal="true" aria-labelledby="refDrawerTitle" hidden>
+    <div class="guide-header">
+      <h2 id="refDrawerTitle">สูตรลัด &amp; ค่าคงที่มาตรฐาน IAU 2015</h2>
+      <button type="button" id="closeRefDrawerBtn" class="icon-btn" aria-label="ปิดแผงสูตรและค่าคงที่">ปิด</button>
+    </div>
+    <div class="ref-drawer-body">
+      <h3 class="formula-title">ค่าคงที่สุริยะ IAU 2015 &amp; กายภาพ (CODATA 2018)</h3>
+      <div class="const-table-wrap">
+        <table class="const-table">
+          <thead>
+            <tr>
+              <th>ปริมาณ / สัญลักษณ์</th>
+              <th>ค่ามาตรฐาน</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>อุณหภูมิยังผลดวงอาทิตย์ (<span data-tex-inline="T_{\mathrm{eff},\odot}">T_eff_sun</span>)</td><td><span data-tex-inline="5772\ \mathrm{K}">5772 K</span></td></tr>
+            <tr><td>กำลังส่องสว่างดวงอาทิตย์ (<span data-tex-inline="L_\odot">L_sun</span>)</td><td><span data-tex-inline="3.828 \times 10^{26}\ \mathrm{W}">3.828e26 W</span></td></tr>
+            <tr><td>รัศมีดวงอาทิตย์ (<span data-tex-inline="R_\odot">R_sun</span>)</td><td><span data-tex-inline="6.957 \times 10^{8}\ \mathrm{m}">6.957e8 m</span></td></tr>
+            <tr><td>มวลดวงอาทิตย์ (<span data-tex-inline="M_\odot">M_sun</span>)</td><td><span data-tex-inline="1.9884 \times 10^{30}\ \mathrm{kg}">1.9884e30 kg</span></td></tr>
+            <tr><td>โชติมาตรโบโลเมตริก (<span data-tex-inline="M_{\mathrm{bol},\odot}">M_bol_sun</span>)</td><td><span data-tex-inline="4.74\ \mathrm{mag}">4.74 mag</span></td></tr>
+            <tr><td>ค่าคงที่สเตฟาน–โบลต์ซมันน์ (<span data-tex-inline="\sigma">sigma</span>)</td><td><span data-tex-inline="5.6704 \times 10^{-8}\ \mathrm{W\,m^{-2}\,K^{-4}}">5.6704e-8</span></td></tr>
+            <tr><td>ค่าคงที่วีน (<span data-tex-inline="b">b</span>)</td><td><span data-tex-inline="2.8978 \times 10^{-3}\ \mathrm{m\cdot K}">2.8978e-3</span></td></tr>
+            <tr><td>ระยะ 1 พาร์เซก (<span data-tex-inline="1\ \mathrm{pc}">1 pc</span>)</td><td><span data-tex-inline="3.2616\ \mathrm{ly} = 206{,}265\ \mathrm{AU}">3.2616 ly</span></td></tr>
+            <tr><td>อัตราส่วนฝุ่นมาตรฐาน (<span data-tex-inline="R_V">R_V</span>)</td><td><span data-tex-inline="3.1\ (A_V = R_V E(B-V))">3.1</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="formula-title" style="margin-top: 14px;">สมการหลักทางฟิสิกส์ดาราศาสตร์</h3>
+      <div class="slider-group">
+        <div class="formula-card">
+          <div class="formula-title">การแผ่รังสี (Wien, Stefan–Boltzmann, Planck)</div>
+          <div class="formula-math" data-tex="\lambda_{\max} T = 2.8978\times 10^{-3}\ \mathrm{m\cdot K}"></div>
+          <div class="formula-math" data-tex="\frac{L}{L_\odot} = \left(\frac{R}{R_\odot}\right)^2\left(\frac{T}{5772\ \mathrm{K}}\right)^4"></div>
+        </div>
+        <div class="formula-card">
+          <div class="formula-title">โฟโตเมตรี พอกสัน และม่านฝุ่น</div>
+          <div class="formula-math" data-tex="m_V - M_V = 5\log_{10}(d_{\mathrm{pc}}) - 5 + R_V E(B-V)"></div>
+          <div class="formula-math" data-tex="M_{\mathrm{bol}} = 4.74 - 2.5\log_{10}\!\left(\frac{L}{L_\odot}\right)"></div>
+        </div>
+        <div class="formula-card">
+          <div class="formula-title">สมดุลดาวเคราะห์ อายุขัย และดาวคู่ SB2</div>
+          <div class="formula-math" data-tex="T_{\mathrm{eq}} = \left[\frac{L_\star(1-A)}{16\pi\sigma d^2}\right]^{1/4}"></div>
+          <div class="formula-math" data-tex="M_1\sin^3 i = \frac{P}{2\pi G}(K_1 + K_2)^2 K_2"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <dialog id="guideDialog" class="guide-dialog" aria-labelledby="guideTitle">
+    <div class="guide-header">
+      <h2 id="guideTitle">วิธีใช้งาน — ห้องปฏิบัติการสมบัติของดาวฤกษ์</h2>
+      <button type="button" id="closeGuideBtn" class="icon-btn" aria-label="ปิดคู่มือ">ปิด</button>
+    </div>
+    <div class="guide-body">
+      <p>สำรวจฟิสิกส์ของดาวฤกษ์ได้อิสระจาก 5 แท็บหลักด้านบน:</p>
+      <ul>
+        <li><strong>แผนภาพ H–R:</strong> คลิกหรือลากจุดใดก็ได้บนแผนภาพเพื่อดูลักษณะดาวจริง สี อุณหภูมิ รัศมีเทียบดวงอาทิตย์ และประเภทของดาวทันที</li>
+        <li><strong>สเปกตรัมพลังค์:</strong> ปรับสเกล Linear/Log เทียบดาวคู่และแถบฟิลเตอร์ <span data-tex-inline="U\text{-}B\text{-}V">U-B-V</span></li>
+        <li><strong>ระบบดาวคู่:</strong> ชมแอนิเมชันวงโคจรรอบจุดศูนย์กลางมวลพร้อมกราฟแสงอุปราคา (Light Curve) และเลือกเปิดกราฟความเร็วเชิงรัศมี RV ได้</li>
+        <li><strong>ระยะทาง &amp; ฝุ่น:</strong> คำนวณพารัลแลกซ์ ผลกระทบของม่านฝุ่น <span data-tex-inline="A_V">A_V</span> อุณหภูมิสมดุลดาวเคราะห์ และฟิตกราฟข้อมูลจำลอง</li>
+        <li><strong>บทเรียน &amp; ฝึกโจทย์:</strong> อ่านสรุปบทเรียนพร้อมปุ่ม <em>ทดลองบนกราฟ</em> ทำคลังโจทย์ 18 ข้อ หรือสุ่มโจทย์ฝึกทำพร้อมเฉลยละเอียด KaTeX</li>
+        <li><strong>คีย์ลัด:</strong> กด <kbd>F</kbd> เพื่อขยายเต็มจอ และ <kbd>Esc</kbd> เพื่อออกจากเต็มจอหรือปิดแผงสูตร</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "ห้องปฏิบัติการสมบัติของดาวฤกษ์ (Stellar Properties Lab)",
+  "short_name": "สมบัติของดาวฤกษ์",
+  "description": "เว็บแอปจำลองและฝึกโจทย์ฟิสิกส์ดาราศาสตร์ สสวท. / สอวน. / TAO มาตรฐาน IAU 2015 ใช้งานออฟไลน์ได้",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050814",
+  "theme_color": "#050814",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-spectrum.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

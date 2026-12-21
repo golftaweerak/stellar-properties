@@ -1,0 +1,339 @@
+/**
+ * Safe KaTeX rendering helper with inline LaTeX, rich prose splitting ($...$ / $$...$$),
+ * scientific-number formatting, and graceful plain-text fallback when offline.
+ */
+
+function hasKatex() {
+  return typeof window !== 'undefined' && window.katex && typeof window.katex.render === 'function';
+}
+
+export function renderLatex(el, texString, displayMode = true) {
+  if (!el) return;
+  if (hasKatex()) {
+    window.katex.render(texString, el, {
+      displayMode,
+      throwOnError: false,
+      strict: 'ignore',
+      output: 'htmlAndMathml',
+    });
+    return;
+  }
+  el.textContent = texString;
+}
+
+export function renderInlineTex(el, texString) {
+  renderLatex(el, texString, false);
+}
+
+/**
+ * Format a finite number as compact LaTeX (using \times 10^{n} for very small/large values).
+ */
+export function formatNumberTex(value, unitTex = '', digits = 3) {
+  if (!Number.isFinite(value)) return '\\text{—}';
+  const abs = Math.abs(value);
+  let numTex;
+  if (abs === 0) {
+    numTex = '0';
+  } else if (abs >= 1e-2 && abs < 1e4) {
+    numTex = value.toLocaleString('en-US', { maximumSignificantDigits: digits + 1 });
+  } else {
+    const expStr = value.toExponential(Math.max(0, digits - 1));
+    const [mantissa, expPart] = expStr.split('e');
+    const expNum = Number.parseInt(expPart, 10);
+    numTex = `${mantissa} \\times 10^{${expNum}}`;
+  }
+  return unitTex ? `${numTex}\\ ${unitTex}` : numTex;
+}
+
+/**
+ * Safely render Thai/English prose containing $$...$$ (display) and $...$ (inline) math
+ * into DOM nodes without innerHTML.
+ */
+export function renderRichMath(el, text) {
+  if (!el) return;
+  const source = String(text ?? '');
+  el.replaceChildren();
+
+  const tokenRegex = /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$)/g;
+  let lastIdx = 0;
+  let match;
+
+  while ((match = tokenRegex.exec(source)) !== null) {
+    if (match.index > lastIdx) {
+      el.appendChild(document.createTextNode(source.slice(lastIdx, match.index)));
+    }
+    const token = match[0];
+    if (token.startsWith('$$') && token.endsWith('$$')) {
+      const inner = token.slice(2, -2).trim();
+      const block = document.createElement('div');
+      block.className = 'rich-math-block';
+      renderLatex(block, inner, true);
+      el.appendChild(block);
+    } else {
+      const inner = token.slice(1, -1).trim();
+      const span = document.createElement('span');
+      span.className = 'rich-math-inline';
+      renderLatex(span, inner, false);
+      el.appendChild(span);
+    }
+    lastIdx = tokenRegex.lastIndex;
+  }
+
+  if (lastIdx < source.length) {
+    el.appendChild(document.createTextNode(source.slice(lastIdx)));
+  }
+}
+
+export function renderStaticMathLabels(root = document) {
+  const inlineNodes = root.querySelectorAll('[data-tex-inline]');
+  for (const node of inlineNodes) {
+    const tex = node.getAttribute('data-tex-inline') ?? '';
+    renderLatex(node, tex, false);
+  }
+  const displayNodes = root.querySelectorAll('[data-tex]');
+  for (const node of displayNodes) {
+    const tex = node.getAttribute('data-tex') ?? '';
+    const display = node.getAttribute('data-display') !== 'false';
+    renderLatex(node, tex, display);
+  }
+  const richNodes = root.querySelectorAll('[data-rich-math]');
+  for (const node of richNodes) {
+    const raw = node.getAttribute('data-rich-math') ?? node.textContent ?? '';
+    if (!node.hasAttribute('data-rich-math-src')) {
+      node.setAttribute('data-rich-math-src', raw);
+    }
+    renderRichMath(node, node.getAttribute('data-rich-math-src'));
+  }
+}
+
+export function renderAllLatexNodes(root = document) {
+  renderStaticMathLabels(root);
+}
+
+export function onKatexReady(callback) {
+  if (typeof window === 'undefined') return;
+  if (hasKatex()) {
+    callback();
+    return;
+  }
+
+  let attempts = 0;
+  const maxAttempts = 40;
+  const timer = window.setInterval(() => {
+    attempts += 1;
+    if (hasKatex()) {
+      window.clearInterval(timer);
+      callback();
+    } else if (attempts >= maxAttempts) {
+      window.clearInterval(timer);
+    }
+  }, 150);
+}
+
+const MATH_MACROS = Object.freeze({
+  lambda: '\u03bb',
+  Delta: '\u0394',
+  varphi: '\u03c6',
+  phi: '\u03c6',
+  pi: '\u03c0',
+  odot: '\u2609',
+  times: '\u00d7',
+  to: '\u2192',
+  rightarrow: '\u2192',
+  leftarrow: '\u2190',
+  approx: '\u2248',
+  le: '\u2264',
+  ge: '\u2265',
+  pm: '\u00b1',
+  prime: '\u2032',
+});
+
+const UPRIGHT_OPS = new Set(['log', 'sin', 'cos', 'tan', 'ln', 'exp', 'max', 'min']);
+
+function readBraceGroup(str, idx) {
+  if (str[idx] !== '{') {
+    if (str[idx] === '\\') {
+      const m = /^\\([A-Za-z]+|.)/.exec(str.slice(idx));
+      return m ? [m[0], idx + m[0].length] : ['', idx + 1];
+    }
+    return [str[idx] ?? '', idx + 1];
+  }
+  let depth = 0;
+  let end = idx;
+  while (end < str.length) {
+    if (str[end] === '{') depth += 1;
+    else if (str[end] === '}') {
+      depth -= 1;
+      if (depth === 0) return [str.slice(idx + 1, end), end + 1];
+    }
+    end += 1;
+  }
+  return [str.slice(idx + 1), str.length];
+}
+
+function parseMathSegment(expr, tokens, script = 'normal', forceRoman = false) {
+  let i = 0;
+  const push = (text, style, scr = script) => {
+    if (!text) return;
+    const prev = tokens[tokens.length - 1];
+    if (prev && prev.style === style && prev.script === scr) {
+      prev.text += text;
+    } else {
+      tokens.push({ text, style, script: scr });
+    }
+  };
+
+  while (i < expr.length) {
+    const ch = expr[i];
+    if (ch === '{') {
+      const [inner, nextI] = readBraceGroup(expr, i);
+      parseMathSegment(inner, tokens, script, forceRoman);
+      i = nextI;
+      continue;
+    }
+    if (ch === '_' || ch === '^') {
+      const nextScript = ch === '_' ? 'sub' : 'sup';
+      const [inner, nextI] = readBraceGroup(expr, i + 1);
+      parseMathSegment(inner, tokens, nextScript, forceRoman);
+      i = nextI;
+      continue;
+    }
+    if (ch === '\\') {
+      const spaceEsc = /^\\[,;:!\s]/.exec(expr.slice(i));
+      if (spaceEsc) {
+        push(' ', forceRoman ? 'math-rm' : 'prose');
+        i += spaceEsc[0].length;
+        continue;
+      }
+      const cmdMatch = /^\\([A-Za-z]+)/.exec(expr.slice(i));
+      if (cmdMatch) {
+        const cmd = cmdMatch[1];
+        i += cmdMatch[0].length;
+        if (cmd === 'mathrm' || cmd === 'text' || cmd === 'operatorname') {
+          while (expr[i] === ' ') i += 1;
+          const [inner, nextI] = readBraceGroup(expr, i);
+          parseMathSegment(inner, tokens, script, true);
+          i = nextI;
+        } else if (cmd === 'quad') {
+          push('  ', 'math-rm');
+        } else if (UPRIGHT_OPS.has(cmd)) {
+          push(cmd, 'math-rm');
+        } else if (Object.prototype.hasOwnProperty.call(MATH_MACROS, cmd)) {
+          const sym = MATH_MACROS[cmd];
+          const isItalicGreek = sym === '\u03bb' || sym === '\u03c6' || sym === '\u03c0';
+          push(sym, !forceRoman && isItalicGreek ? 'math-it' : 'math-rm');
+        }
+        continue;
+      }
+      i += 1;
+      continue;
+    }
+
+    if (ch === ' ') {
+      push(' ', 'math-rm');
+      i += 1;
+      continue;
+    }
+    if (ch === '-') {
+      push('\u2212', 'math-rm');
+      i += 1;
+      continue;
+    }
+
+    const isItalicVar = !forceRoman && /[A-Za-z\u03bb\u03c6\u03c0]/.test(ch);
+    push(ch, isItalicVar ? 'math-it' : 'math-rm');
+    i += 1;
+  }
+}
+
+/**
+ * Parse prose mixed with `$...$` LaTeX fragments into styled Canvas typography tokens.
+ */
+export function parseCanvasMathTokens(text) {
+  const source = String(text ?? '');
+  const tokens = [];
+  const regex = /\$([^$\n]+?)\$/g;
+  let lastIdx = 0;
+  let match;
+
+  while ((match = regex.exec(source)) !== null) {
+    if (match.index > lastIdx) {
+      tokens.push({ text: source.slice(lastIdx, match.index), style: 'prose', script: 'normal' });
+    }
+    parseMathSegment(match[1], tokens, 'normal', false);
+    lastIdx = regex.lastIndex;
+  }
+
+  if (lastIdx < source.length) {
+    tokens.push({ text: source.slice(lastIdx), style: 'prose', script: 'normal' });
+  }
+  return tokens;
+}
+
+/**
+ * Format a number in scientific notation as a LaTeX math string (e.g. `2.2 \times 10^{13}`).
+ */
+export function formatSciCanvasTex(value, digits = 1) {
+  if (!Number.isFinite(value)) return '\\text{—}';
+  if (value === 0) return '0';
+  const abs = Math.abs(value);
+  if (abs >= 1e-2 && abs < 1e4) {
+    return value.toLocaleString('en-US', { maximumSignificantDigits: Math.max(2, digits + 1) });
+  }
+  const [mantissa, expPart] = value.toExponential(digits).split('e');
+  const expNum = Number.parseInt(expPart, 10);
+  return `${mantissa}\\times 10^{${expNum}}`;
+}
+
+/**
+ * Draw mixed Thai prose and `$...$` LaTeX typography onto a 2D Canvas using KaTeX web fonts.
+ */
+export function drawCanvasMath(ctx, text, x, y) {
+  const tokens = parseCanvasMathTokens(text);
+  if (tokens.length === 0) return;
+
+  const baseFont = ctx.font || '11px "Noto Sans Thai", sans-serif';
+  const sizeMatch = /(\d+(?:\.\d+)?)px/.exec(baseFont);
+  const baseSize = sizeMatch ? Number.parseFloat(sizeMatch[1]) : 11;
+  const weightMatch = /^\s*(bold|[5-9]00)\b/.exec(baseFont);
+  const weight = weightMatch ? weightMatch[1] : '400';
+  const align = ctx.textAlign || 'left';
+
+  const fontForToken = (tok) => {
+    const scale = tok.script === 'normal' ? 1 : 0.74;
+    const px = Math.max(7.5, baseSize * scale);
+    if (tok.style === 'prose') {
+      return `${weight} ${px.toFixed(1)}px "Noto Sans Thai", sans-serif`;
+    }
+    const mathPx = (px * 1.06).toFixed(1);
+    if (tok.style === 'math-it') {
+      return `italic ${weight} ${mathPx}px "KaTeX_Math", "Times New Roman", Georgia, serif`;
+    }
+    return `${weight} ${mathPx}px "KaTeX_Main", "Times New Roman", Georgia, serif`;
+  };
+
+  ctx.save();
+  ctx.textAlign = 'left';
+
+  const measured = tokens.map((tok) => {
+    const font = fontForToken(tok);
+    ctx.font = font;
+    return { ...tok, font, width: ctx.measureText(tok.text).width };
+  });
+
+  const totalW = measured.reduce((sum, m) => sum + m.width, 0);
+  let cursorX = x;
+  if (align === 'center') cursorX = x - totalW / 2;
+  else if (align === 'right' || align === 'end') cursorX = x - totalW;
+
+  for (const seg of measured) {
+    let dy = 0;
+    if (seg.script === 'sub') dy = baseSize * 0.27;
+    else if (seg.script === 'sup') dy = -baseSize * 0.36;
+    ctx.font = seg.font;
+    ctx.fillText(seg.text, cursorX, y + dy);
+    cursorX += seg.width;
+  }
+
+  ctx.restore();
+}

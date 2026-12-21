@@ -1,0 +1,64 @@
+:root {
+  /* Cosmic Dark Observatory Palette */
+  --bg-space: #050814;
+  --bg-space-deep: #03050d;
+  --surface-glass: rgba(13, 19, 36, 0.80);
+  --surface-glass-strong: rgba(16, 24, 46, 0.94);
+  --surface-card: rgba(20, 30, 56, 0.72);
+  --surface-subtle: rgba(255, 255, 255, 0.04);
+
+  /* Text Hierarchy */
+  --text-primary: #f1f5f9;
+  --text-secondary: #b8c4d9;
+  --text-muted: #7c8da8;
+
+  /* Astronomy Accents */
+  --accent-primary: #38bdf8;
+  --accent-gold: #fbbf24;
+  --accent-emerald: #34d399;
+  --accent-purple: #a78bfa;
+  --accent-rose: #fb7185;
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-accent: rgba(56, 189, 248, 0.42);
+
+  /* Typography */
+  --font-sans: 'Noto Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+
+  /* Spacing & Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --space-xs: 6px;
+  --space-sm: 10px;
+  --space-md: 16px;
+  --space-lg: 24px;
+
+  /* Elevation & Z-Index Scale */
+  --shadow-glass: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --z-stage: 1;
+  --z-hud: 10;
+  --z-header: 20;
+  --z-modal: 50;
+}
+
+/* Night Vision Mode (Red-light adaptation for outdoor telescope observation) */
+[data-theme="night-vision"] {
+  --bg-space: #060101;
+  --bg-space-deep: #020000;
+  --surface-glass: rgba(24, 6, 6, 0.86);
+  --surface-glass-strong: rgba(34, 8, 8, 0.95);
+  --surface-card: rgba(38, 10, 10, 0.78);
+  --surface-subtle: rgba(255, 70, 70, 0.06);
+  --text-primary: #ff7a7a;
+  --text-secondary: #c95252;
+  --text-muted: #8a3434;
+  --accent-primary: #ff5252;
+  --accent-gold: #ff8a65;
+  --accent-emerald: #e57373;
+  --accent-purple: #ff6b6b;
+  --accent-rose: #ff5252;
+  --border-subtle: rgba(255, 82, 82, 0.24);
+  --border-accent: rgba(255, 82, 82, 0.56);
+}

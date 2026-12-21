@@ -1,0 +1,346 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { CONSTANTS } from '../js/physics/constants.js';
+import {
+  UBV_BANDS,
+  bvFromTemp,
+  tempFromBV,
+  bolometricCorrectionApprox,
+} from '../js/physics/radiation.js';
+import {
+  zamsRadiusSolar,
+  zamsProperties,
+  turnoffMassSolar,
+  generateClusterIsochrone,
+  SOLAR_EVOLUTION_STAGES,
+  planetaryEquilibriumTemp,
+  classifyHrStar,
+} from '../js/physics/evolution.js';
+import {
+  naiveDistanceWithoutExtinction,
+  extinctionDistanceErrorPercent,
+} from '../js/physics/photometry.js';
+import {
+  CHANDRASEKHAR_MASS_SOLAR,
+  circleOverlapArea,
+  eggletonRocheRadiusRatio,
+  solveLagrangeL1,
+  rocheLobeGeometry,
+  sampleRocheLobeContour,
+  limbDarkenedBlockedFraction,
+  eclipsingBinaryPhaseState,
+  sampleEclipsingLightCurve,
+  spectroscopicBinaryAmplitudes,
+  radialVelocityAtPhase,
+  inverseBinaryMassSin3i,
+  sampleRadialVelocityCurve,
+  tempRatioFromEclipseDepths,
+  typeIaSupernovaStateAtDay,
+  typeIaSupernovaLightCurve,
+} from '../js/physics/binary.js';
+import {
+  linearRegressionOLS,
+  SANDBOX_DATASETS,
+} from '../js/physics/sandbox.js';
+import {
+  parseCanvasMathTokens,
+  formatSciCanvasTex,
+} from '../js/math-render.js';
+
+function assertClose(actual, expected, relTol = 1e-4, label = '') {
+  const diff = Math.abs(actual - expected);
+  const scale = Math.max(1e-30, Math.abs(expected));
+  assert.ok(
+    diff / scale <= relTol,
+    `${label} expected ${expected}, got ${actual} (relErr=${(diff / scale).toExponential(3)})`,
+  );
+}
+
+test('UBV passbands, Ballesteros B-V <-> T_eff round-trip, and bolometric correction', () => {
+  assert.equal(UBV_BANDS.U.centerNm, 365);
+  assert.equal(UBV_BANDS.B.centerNm, 445);
+  assert.equal(UBV_BANDS.V.centerNm, 551);
+
+  assertClose(bvFromTemp(CONSTANTS.T_EFF_SUN), 0.652, 1e-2, 'Sun B-V');
+  assertClose(bvFromTemp(4286), 1.212, 1e-2, 'Arcturus B-V');
+  assert.ok(bvFromTemp(9602) > 0 && bvFromTemp(9602) < 0.08, 'Vega B-V near 0');
+
+  for (const t of [3500, 4500, 5772, 9602, 20000]) {
+    const bv = bvFromTemp(t);
+    const recoveredT = tempFromBV(bv);
+    assertClose(recoveredT, t, 2e-2, `Round-trip T=${t}`);
+  }
+
+  for (const t of [2800, 4200, 5772, 9600, 25000]) {
+    const bc = bolometricCorrectionApprox(t);
+    assert.ok(Number.isFinite(bc) && bc < 0, `BC must be negative for T=${t}, got ${bc}`);
+  }
+  assertClose(bolometricCorrectionApprox(5772), -0.08, 0.25, 'Sun BC');
+});
+
+test('ZAMS properties, Cluster Turnoff solver & Isochrone generation', () => {
+  assertClose(zamsRadiusSolar(1.0), 1.0, 1e-12);
+  const sunZams = zamsProperties(1.0);
+  assertClose(sunZams.luminositySolar, 1.0, 1e-12);
+  assertClose(sunZams.tEffK, CONSTANTS.T_EFF_SUN, 1e-12);
+  assertClose(sunZams.tauGyr, 10.0, 1e-12);
+
+  assertClose(turnoffMassSolar(10.0), 1.0, 1e-4, '10 Gyr Turnoff Mass');
+  assertClose(turnoffMassSolar(0.1), 5.52, 2e-2, '0.1 Gyr Turnoff Mass');
+
+  for (const age of [0.01, 0.5, 4.5, 12.6]) {
+    const iso = generateClusterIsochrone(age, 48);
+    assert.equal(iso.points.length, 48);
+    assert.ok(iso.turnoff.massSolar > 0 && iso.turnoff.luminositySolar > 0);
+    for (const pt of iso.points) {
+      assert.ok(Number.isFinite(pt.tEffK) && pt.tEffK > 0);
+      assert.ok(Number.isFinite(pt.luminositySolar) && pt.luminositySolar > 0);
+      assert.ok(Number.isFinite(pt.absMV) && Number.isFinite(pt.bvColor));
+    }
+  }
+});
+
+test('Solar evolution stages produce physically accurate Earth T_eq progression', () => {
+  assert.equal(SOLAR_EVOLUTION_STAGES.length, 7);
+  const present = SOLAR_EVOLUTION_STAGES.find((s) => s.id === 'present');
+  const rgbTip = SOLAR_EVOLUTION_STAGES.find((s) => s.id === 'rgb-tip');
+  const whiteDwarf = SOLAR_EVOLUTION_STAGES.find((s) => s.id === 'white-dwarf');
+  assert.ok(present && rgbTip && whiteDwarf);
+
+  const tPresent = planetaryEquilibriumTemp(present.luminositySolar, 1.0, 0.30);
+  const tRgb = planetaryEquilibriumTemp(rgbTip.luminositySolar, 1.0, 0.30);
+  const tWd = planetaryEquilibriumTemp(whiteDwarf.luminositySolar, 1.0, 0.30);
+
+  assertClose(tPresent, 254.586, 1e-3, 'Present Earth T_eq');
+  assert.ok(tRgb > 1000, `Expected RGB Tip Earth T_eq > 1000 K, got ${tRgb}`);
+  assert.ok(tWd < 150, `Expected White Dwarf Earth T_eq < 150 K, got ${tWd}`);
+});
+
+test('Eclipsing binary circle overlap and synthetic V-band light curve', () => {
+  assert.equal(circleOverlapArea(2, 1, 5), 0);
+  assertClose(circleOverlapArea(2, 1, 0.5), Math.PI * 1 * 1, 1e-12, 'Complete internal overlap');
+  assertClose(circleOverlapArea(1, 1, 0), Math.PI, 1e-12);
+
+  // Benchmark: R1=2.0, T1=9000K, R2=1.0, T2=5000K, a=10 R_sun, i=90 deg
+  const params = {
+    r1Solar: 2.0,
+    r2Solar: 1.0,
+    t1K: 9000,
+    t2K: 5000,
+    separationSolar: 10.0,
+    inclinationDeg: 90,
+  };
+  const lc = sampleEclipsingLightCurve(params, 200);
+  assert.equal(lc.points.length, 201);
+  assert.equal(lc.isEclipsing, true);
+  assert.equal(lc.isTotal, true);
+  assertClose(lc.primaryDepthMag, 0.3041, 1e-2, 'Primary eclipse depth mag');
+  assertClose(lc.secondaryDepthMag, 0.0250, 1e-2, 'Secondary eclipse depth mag');
+  assert.ok(lc.primaryDepthMag > lc.secondaryDepthMag);
+
+  // Quadature (phase = 0.25) has zero eclipse dimming
+  const quad = eclipsingBinaryPhaseState(params, 0.25);
+  assertClose(quad.deltaMag, 0, 1e-12, 'Quadrature deltaMag');
+
+  // Shallow inclination i = 45 deg avoids eclipses for a=10, R1+R2=3 (d_min ≈ 7.07 > 3)
+  const nonEclipsing = sampleEclipsingLightCurve({ ...params, inclinationDeg: 45 }, 100);
+  assert.equal(nonEclipsing.isEclipsing, false);
+  assertClose(nonEclipsing.primaryDepthMag, 0, 1e-12);
+
+  // Hotter companion (T2 > T1) with large radii and physical separation a = R1 + R2 + 0.5
+  const hotSecondaryParams = {
+    r1Solar: 6.0,
+    r2Solar: 5.0,
+    t1K: 3800,
+    t2K: 4200,
+    separationSolar: 11.5,
+    inclinationDeg: 90,
+  };
+  const hotLc = sampleEclipsingLightCurve(hotSecondaryParams, 200);
+  assert.equal(hotLc.isOverlappingOrbit, false);
+  assert.equal(hotLc.primaryPhase, 0.5);
+  assert.ok(hotLc.primaryDepthMag >= hotLc.secondaryDepthMag);
+  for (const ph of [0.249, 0.25, 0.251, 0.749, 0.75, 0.751]) {
+    assertClose(eclipsingBinaryPhaseState(hotSecondaryParams, ph).deltaMag, 0, 1e-12, `Smooth quadrature at phase ${ph}`);
+  }
+
+  // Flag overlapping unphysical orbits where a <= R1 + R2
+  assert.equal(eclipsingBinaryPhaseState({ ...hotSecondaryParams, separationSolar: 5.0 }, 0.25).isOverlappingOrbit, true);
+});
+
+test('Extinction naive-distance error & Spectroscopic Binary (SB2) RV/inverse', () => {
+  // d_true = 500 pc, A_V = 1.24 => m - M = 5*log10(500) - 5 + 1.24 = 9.73485 -> d_naive = 885.05 pc (+77.0%)
+  const modObs = 5 * Math.log10(500) - 5 + 1.24;
+  const dNaive = naiveDistanceWithoutExtinction(modObs, 0);
+  assertClose(dNaive, 885.05, 1e-3, 'Naive distance without extinction');
+  assertClose(extinctionDistanceErrorPercent(1.24), 77.01, 1e-2, 'Distance overestimation %');
+
+  // SB2 forward & exact inverse roundtrip
+  const sbParams = { m1Solar: 2.0, m2Solar: 1.0, separationSolar: 10.0, inclinationDeg: 88.0 };
+  const amp = spectroscopicBinaryAmplitudes(sbParams);
+  assertClose(amp.periodDays, 2.1149, 1e-3, 'SB2 Kepler period');
+  assertClose(amp.k1KmS, 79.69, 1e-3, 'SB2 K1');
+  assertClose(amp.k2KmS, 159.39, 1e-3, 'SB2 K2');
+
+  const inv = inverseBinaryMassSin3i({
+    periodDays: amp.periodDays,
+    k1KmS: amp.k1KmS,
+    k2KmS: amp.k2KmS,
+  });
+  assertClose(inv.m1Sin3iSolar, amp.m1Sin3iSolar, 1e-10, 'M1 sin^3(i) inverse');
+  assertClose(inv.m2Sin3iSolar, amp.m2Sin3iSolar, 1e-10, 'M2 sin^3(i) inverse');
+  assertClose(inv.q, 0.5, 1e-12);
+
+  const rv0 = radialVelocityAtPhase({ k1KmS: 80, k2KmS: 160, vSysKmS: 20 }, 0);
+  const rv25 = radialVelocityAtPhase({ k1KmS: 80, k2KmS: 160, vSysKmS: 20 }, 0.25);
+  assertClose(rv0.v1KmS, 20, 1e-12);
+  assertClose(rv25.v1KmS, -60, 1e-12);
+  assertClose(rv25.v2KmS, 180, 1e-12);
+
+  const rvCurve = sampleRadialVelocityCurve({ ...sbParams, vSysKmS: 15 }, 100);
+  assert.equal(rvCurve.points.length, 101);
+  assertClose(tempRatioFromEclipseDepths(0.20, 0.05), 0.707107, 1e-5);
+});
+
+test('OLS linear regression and TAO Data Sandbox seeded observational datasets', () => {
+  const exactFit = linearRegressionOLS([
+    { x: 0, y: 2 },
+    { x: 1, y: 5 },
+    { x: 2, y: 8 },
+  ]);
+  assertClose(exactFit.slope, 3.0, 1e-12);
+  assertClose(exactFit.intercept, 2.0, 1e-12);
+  assertClose(exactFit.rSquared, 1.0, 1e-12);
+
+  assert.equal(SANDBOX_DATASETS.length, 3);
+  for (const ds of SANDBOX_DATASETS) {
+    assert.ok(ds.points.length >= 6);
+    assert.ok(ds.olsFit.rSquared > 0.90, `${ds.id} R^2=${ds.olsFit.rSquared} should be > 0.90`);
+    const fitAnswer = ds.computeAnswerFromFit(ds.olsFit.slope, ds.olsFit.intercept);
+    assertClose(fitAnswer, ds.officialAnswer, 1e-12);
+    const trueAnswer = ds.computeAnswerFromFit(ds.trueSlope, ds.trueIntercept);
+    const pctDiff = (Math.abs(fitAnswer - trueAnswer) / Math.abs(trueAnswer)) * 100;
+    assert.ok(pctDiff <= ds.tolerancePct, `${ds.id} fit vs truth diff ${pctDiff.toFixed(2)}%`);
+  }
+});
+
+test('Barycentric binary coordinates and H-R star visual classifier', () => {
+  const bary = eclipsingBinaryPhaseState(
+    {
+      r1Solar: 2.0,
+      r2Solar: 1.0,
+      t1K: 9000,
+      t2K: 5000,
+      separationSolar: 9.0,
+      inclinationDeg: 90,
+      m1Solar: 2.0,
+      m2Solar: 1.0,
+    },
+    0.25,
+  );
+  assertClose(bary.a1Solar, 3.0, 1e-12, 'a1 barycentric');
+  assertClose(bary.a2Solar, 6.0, 1e-12, 'a2 barycentric');
+  assertClose(2.0 * bary.star1X + 1.0 * bary.star2X, 0, 1e-12, 'Center of mass balance');
+  assertClose(bary.projectedSepSolar, 9.0, 1e-12, 'Total separation at quadrature');
+
+  assert.equal(classifyHrStar(5772, 1.0, 1.0).kindId, 'main-sequence');
+  assert.equal(classifyHrStar(25200, 0.0256, 0.0084).kindId, 'white-dwarf');
+  assert.equal(classifyHrStar(3600, 126000, 887).kindId, 'red-supergiant');
+  assert.equal(classifyHrStar(12100, 120000, 78.9).kindId, 'blue-supergiant');
+  assert.equal(classifyHrStar(4286, 170, 25.4).kindId, 'giant');
+  assert.equal(classifyHrStar(3042, 0.0017, 0.154).kindId, 'red-dwarf');
+});
+
+test('Roche Lobe Eggleton geometry, L1 contour, proximity effects, and Type Ia SN light curve', () => {
+  assert.equal(CHANDRASEKHAR_MASS_SOLAR, 1.44);
+  assertClose(eggletonRocheRadiusRatio(1.0), 0.3789, 1e-3, 'Equal-mass Eggleton R_L/a');
+  assertClose(eggletonRocheRadiusRatio(0.5), 0.3208, 1e-3, 'q=0.5 Eggleton R_L2/a');
+  assertClose(solveLagrangeL1(1.0), 0.5, 1e-10, 'Equal-mass L1 at midpoint');
+  assertClose(solveLagrangeL1(0.5), 0.5708, 1e-3, 'q=0.5 L1 position');
+
+  const detached = rocheLobeGeometry({ m1Solar: 2.0, m2Solar: 1.0, separationSolar: 10.0, r1Solar: 1.8, r2Solar: 1.0 });
+  assert.equal(detached.morphology, 'detached');
+  assert.equal(detached.lightCurveClass, 'EA');
+
+  const semiDet = rocheLobeGeometry({ m1Solar: 3.0, m2Solar: 0.9, separationSolar: 9.2, r1Solar: 2.0, r2Solar: 2.7 });
+  assert.equal(semiDet.morphology, 'semi-detached-2');
+  assert.equal(semiDet.lightCurveClass, 'EB');
+
+  const contact = rocheLobeGeometry({ m1Solar: 1.2, m2Solar: 0.6, separationSolar: 3.1, r1Solar: 1.45, r2Solar: 1.08 });
+  assert.equal(contact.morphology, 'contact');
+  assert.equal(contact.lightCurveClass, 'EW');
+
+  const contour = sampleRocheLobeContour(0.5, 36);
+  assert.equal(contour.lobe1.length, 36);
+  assert.equal(contour.lobe2.length, 36);
+  for (const pt of [...contour.lobe1, ...contour.lobe2]) {
+    assert.ok(Number.isFinite(pt.x) && Number.isFinite(pt.y));
+  }
+
+  // Limb darkening concentration check
+  const ldUniform = limbDarkenedBlockedFraction(2.0, 1.0, 0.0, 0.0);
+  const ldCenter = limbDarkenedBlockedFraction(2.0, 1.0, 0.0, 0.6);
+  const ldLimb = limbDarkenedBlockedFraction(2.0, 1.0, 0.9, 0.6);
+  assertClose(ldUniform, 0.25, 1e-12);
+  assert.ok(ldCenter > ldUniform && ldCenter > ldLimb, 'Central transit blocks more limb-darkened flux');
+
+  // Proximity effects vs spherical baseline on Contact W UMa system
+  const contactParams = {
+    m1Solar: 1.2,
+    m2Solar: 0.6,
+    r1Solar: 1.45,
+    r2Solar: 1.08,
+    t1K: 5900,
+    t2K: 5700,
+    separationSolar: 3.1,
+    inclinationDeg: 65,
+  };
+  const lcSphere = sampleEclipsingLightCurve(contactParams, 80);
+  const lcProx = sampleEclipsingLightCurve({
+    ...contactParams,
+    effects: { gravityDarkening: true, reflection: true, limbDarkening: true },
+  }, 80);
+  assert.equal(lcProx.points[0].phase, 0);
+  assert.equal(lcProx.points[lcProx.points.length - 1].phase, 1);
+  assert.ok(Math.abs(lcProx.points[0].deltaMag - lcSphere.points[0].deltaMag) > 0.01);
+
+  // Type Ia Supernova Ni-56/Co-56 standard candle curve
+  const sn = typeIaSupernovaLightCurve(120, 120, 0.6);
+  assert.ok(sn.peakDay >= 16 && sn.peakDay <= 20, `SN Ia peak at day ${sn.peakDay}`);
+  assertClose(sn.peakAbsMagB, -19.30, 1e-6);
+  assert.ok(sn.dm15B >= 0.95 && sn.dm15B <= 1.30, `dm15(B) = ${sn.dm15B}`);
+  const day100 = typeIaSupernovaStateAtDay(100, 0.6, sn.fPeak);
+  assert.ok(day100.absMagB > -17.0 && day100.ejectaRadiusAu > 500);
+});
+
+test('Canvas LaTeX math tokenizer parses scripts, italics, roman groups, and scientific notation', () => {
+  const teffTokens = parseCanvasMathTokens('อุณหภูมิยังผล $T_{\\mathrm{eff}}$ (K)');
+  assert.deepEqual(teffTokens, [
+    { text: 'อุณหภูมิยังผล ', style: 'prose', script: 'normal' },
+    { text: 'T', style: 'math-it', script: 'normal' },
+    { text: 'eff', style: 'math-rm', script: 'sub' },
+    { text: ' (K)', style: 'prose', script: 'normal' },
+  ]);
+
+  const powTokens = parseCanvasMathTokens('$10^{-4}$');
+  assert.deepEqual(powTokens, [
+    { text: '10', style: 'math-rm', script: 'normal' },
+    { text: '\u22124', style: 'math-rm', script: 'sup' },
+  ]);
+
+  const planckTokens = parseCanvasMathTokens('$B_\\lambda$');
+  assert.deepEqual(planckTokens, [
+    { text: 'B', style: 'math-it', script: 'normal' },
+    { text: '\u03bb', style: 'math-it', script: 'sub' },
+  ]);
+
+  const isotopeTokens = parseCanvasMathTokens('$^{56}\\mathrm{Ni}$');
+  assert.deepEqual(isotopeTokens, [
+    { text: '56', style: 'math-rm', script: 'sup' },
+    { text: 'Ni', style: 'math-rm', script: 'normal' },
+  ]);
+
+  assert.equal(formatSciCanvasTex(2.2e13, 1), '2.2\\times 10^{13}');
+  assert.equal(formatSciCanvasTex(0, 1), '0');
+});

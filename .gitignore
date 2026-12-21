@@ -1,0 +1,31 @@
+# AI agent & local configurations
+AGENTS.md
+GEMINI.md
+CLAUDE.md
+.agents/
+.agent/
+_agents/
+_agent/
+.gemini/
+.claude/
+.cursor/
+skills-lock.json
+
+# Secrets & environment variables
+.env
+.env.*
+!.env.example
+
+# Dependencies, build outputs & caches
+node_modules/
+dist/
+.cache/
+*.log
+*.tmp
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
