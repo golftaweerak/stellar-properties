@@ -16,6 +16,8 @@ import {
   SOLAR_EVOLUTION_STAGES,
   planetaryEquilibriumTemp,
   classifyHrStar,
+  estimateStellarStructure,
+  computeAbsorptionLines,
 } from '../js/physics/evolution.js';
 import {
   naiveDistanceWithoutExtinction,
@@ -343,4 +345,46 @@ test('Canvas LaTeX math tokenizer parses scripts, italics, roman groups, and sci
 
   assert.equal(formatSciCanvasTex(2.2e13, 1), '2.2\\times 10^{13}');
   assert.equal(formatSciCanvasTex(0, 1), '0');
+});
+
+test('estimateStellarStructure handles MS, fully-convective, Giants, Supergiants, and White Dwarfs accurately', () => {
+  // Sun: solar-type MS
+  const sun = estimateStellarStructure(5772, 1.0, 1.0, { massSolar: 1.0, tEffK: 5772, radiusSolar: 1.0 });
+  assert.equal(sun.structureType, 'solar-type');
+  assertClose(sun.massSolar, 1.0, 1e-6);
+  assertClose(sun.logG, 4.438, 0.01);
+  assertClose(sun.densitySolar, 1.0, 1e-6);
+  assert.equal(sun.earth1AuStatus, 'habitable');
+
+  // Proxima Centauri: fully convective M dwarf
+  const prox = estimateStellarStructure(3042, 0.0017, 0.154, { massSolar: 0.122, tEffK: 3042, radiusSolar: 0.154 });
+  assert.equal(prox.structureType, 'fully-convective');
+  assert.equal(prox.earth1AuStatus, 'too-cold');
+
+  // Sirius B: white dwarf (must NOT use MS mass-luminosity law!)
+  const sirB = estimateStellarStructure(25200, 0.0256, 0.0084, { massSolar: 1.018, tEffK: 25200, radiusSolar: 0.0084 });
+  assert.equal(sirB.structureType, 'white-dwarf');
+  assertClose(sirB.massSolar, 1.018, 1e-6);
+  assert.ok(sirB.logG > 8.0, `Expected high log g for WD, got ${sirB.logG}`);
+  assert.equal(sirB.tauGyr, null);
+
+  // Betelgeuse: red supergiant (swallows 1 AU!)
+  const bet = estimateStellarStructure(3600, 126000, 887, { massSolar: 16.5, tEffK: 3600, radiusSolar: 887 });
+  assert.equal(bet.structureType, 'giant-supergiant');
+  assertClose(bet.massSolar, 16.5, 1e-6);
+  assert.ok(bet.logG < 0.5, `Expected low log g for supergiant, got ${bet.logG}`);
+  assert.equal(bet.earth1AuStatus, 'swallowed');
+
+  // Rigel: massive blue supergiant
+  const rig = estimateStellarStructure(12100, 120000, 78.9, { massSolar: 21, tEffK: 12100, radiusSolar: 78.9 });
+  assert.equal(rig.structureType, 'giant-supergiant');
+  assert.equal(rig.earth1AuStatus, 'too-hot');
+
+  // Absorption lines peak physics
+  const hotO = computeAbsorptionLines(35000);
+  const starA = computeAbsorptionLines(9600);
+  const coolM = computeAbsorptionLines(3100);
+  assert.ok(hotO.heII > 0.7);
+  assert.ok(starA.balmer > 0.95 && starA.balmer > hotO.balmer && starA.balmer > coolM.balmer);
+  assert.ok(coolM.tio > 0.7);
 });

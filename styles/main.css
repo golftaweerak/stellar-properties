@@ -1415,3 +1415,779 @@ kbd {
     overflow-wrap: anywhere;
   }
 }
+
+/* ==========================================================================
+   GGieSimulations — Aurora Glass Shell Integration (Lab 3: Stellar Properties)
+   Dark / Light (Clean White) / Night-Vision Red (#050000)
+   ========================================================================== */
+
+html,
+body {
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
+  background-color: var(--gg-bg-page, var(--bg-space)) !important;
+  background-image:
+    radial-gradient(circle at 14% 12%, var(--gg-orb-1, rgba(56, 189, 248, 0.2)), transparent 46%),
+    radial-gradient(circle at 86% 18%, var(--gg-orb-2, rgba(99, 102, 241, 0.18)), transparent 48%),
+    radial-gradient(circle at 48% 88%, var(--gg-orb-3, rgba(16, 185, 129, 0.1)), transparent 52%) !important;
+  background-attachment: fixed;
+  color: var(--gg-text-main, var(--text-primary)) !important;
+}
+
+.gg-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.gg-brand-link .brand-title {
+  margin: 0;
+  font-family: var(--gg-font-heading);
+  font-size: clamp(0.92rem, 1.8vw, 1.08rem);
+  font-weight: 600;
+  background: linear-gradient(135deg, var(--gg-text-main) 25%, var(--gg-accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gg-brand-svg {
+  flex-shrink: 0;
+  color: var(--gg-accent);
+}
+
+#toggleSidebarBtn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.gg-topbar {
+  gap: 0.6rem;
+}
+
+.gg-topbar .gg-topbar-left {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.gg-topbar .gg-main-tabs {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--gg-glass-surface);
+  border: 1px solid var(--gg-glass-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+
+.gg-topbar .gg-main-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.gg-topbar .gg-main-tabs .view-tab {
+  font-family: var(--gg-font-heading);
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--gg-text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.gg-topbar .gg-main-tabs .view-tab[aria-selected="true"] {
+  background: rgba(56, 189, 248, 0.22);
+  color: var(--gg-text-main);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+}
+
+@media (max-width: 1099px), (max-height: 599px) {
+  .gg-topbar {
+    height: auto !important;
+    min-height: var(--gg-header-height);
+    flex-wrap: wrap;
+    padding: 6px 10px !important;
+    row-gap: 6px;
+  }
+
+  .gg-topbar .gg-topbar-left {
+    flex: 1 1 auto;
+  }
+
+  .gg-topbar .gg-main-tabs {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .gg-topbar .gg-main-tabs .view-tab {
+    padding: 5px 11px;
+    font-size: 0.78rem;
+  }
+
+  html:has(body.gg-sidebar-open),
+  body.gg-sidebar-open {
+    overflow: hidden !important;
+  }
+
+  #ggSidebarBackdrop.is-visible {
+    touch-action: none;
+  }
+
+  #toggleSidebarBtn {
+    display: inline-flex !important;
+    width: auto;
+    padding: 0 0.72rem;
+  }
+}
+
+@media (max-width: 639px) {
+  #toggleSidebarBtn {
+    width: 38px;
+    padding: 0;
+  }
+
+  aside#controlSidebar.inspector-column.gg-aurora-sidebar {
+    left: 8px !important;
+    max-width: calc(100vw - 16px) !important;
+  }
+}
+
+/* Move workspace layout to single column + left floating Aurora Sidebar */
+main#workspaceLayout.workspace-layout.gg-workspace-main {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 14px 18px 28px !important;
+  transition: padding-left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+aside#controlSidebar.inspector-column.gg-aurora-sidebar {
+  display: block !important;
+  position: fixed !important;
+  top: calc(var(--gg-header-height) + 10px);
+  bottom: 10px;
+  left: 10px;
+  right: auto;
+  z-index: 75;
+  width: var(--gg-sidebar-width) !important;
+  max-width: calc(100vw - 20px) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: translate3d(calc(-100% - 24px), 0, 0) !important;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: transform;
+  pointer-events: none;
+}
+
+aside#controlSidebar.inspector-column.gg-aurora-sidebar.is-open {
+  transform: translate3d(0, 0, 0) !important;
+  pointer-events: auto;
+}
+
+@media (max-width: 1099px), (max-height: 599px) {
+  aside#controlSidebar.inspector-column.gg-aurora-sidebar {
+    top: 10px !important;
+    bottom: 10px !important;
+  }
+
+  main#workspaceLayout.workspace-layout.gg-workspace-main {
+    padding: 10px 10px 24px !important;
+  }
+}
+
+@media (min-width: 1100px) and (min-height: 600px) {
+  body.gg-sidebar-open main#workspaceLayout.workspace-layout.gg-workspace-main {
+    padding-left: calc(var(--gg-sidebar-width) + 26px) !important;
+  }
+}
+
+html.gg-embed-mode aside#controlSidebar.inspector-column.gg-aurora-sidebar {
+  top: 10px !important;
+}
+
+#controlSidebar .gg-sidebar-body {
+  overflow-y: auto !important;
+  scrollbar-width: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+#controlSidebar .gg-sidebar-body .panel-card {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.85rem;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.36);
+  border: 1px solid var(--gg-glass-border);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Live Sidebar Star Preview Card */
+.sb-preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sb-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sb-preview-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sb-preview-canvas-box {
+  width: 100%;
+  height: 112px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: #060b18;
+}
+
+.sb-reddening-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.sb-swatch-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sb-swatch-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  flex-shrink: 0;
+}
+
+.sb-av-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Visual Mode Toggle ([ผิวดาว & ขนาด | โครงสร้างภายใน]) */
+.vis-mode-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid var(--border-subtle);
+  gap: 2px;
+}
+
+.vis-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.vis-mode-btn[aria-pressed="true"] {
+  background: rgba(56, 189, 248, 0.25);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Enhanced H-R Portrait Card with Absorption Strip & HZ Summary */
+.hr-portrait-visual-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.hr-portrait-canvas-box {
+  height: 148px !important;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.hr-absorption-box {
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.hr-portrait-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hr-hz-summary {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+}
+
+.hr-hz-summary.hz-swallowed {
+  border-color: rgba(248, 113, 113, 0.55);
+  background: rgba(185, 28, 28, 0.16);
+}
+
+.hr-hz-summary.hz-ok {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+/* ==========================================================================
+   Light Mode — Clean Bright White Backdrop & High-Contrast Surfaces
+   ========================================================================== */
+html[data-color-mode="light"]:not([data-theme="night-vision"]) body {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .gg-topbar .gg-main-tabs {
+  background: rgba(226, 232, 240, 0.85);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .gg-topbar .gg-main-tabs .view-tab {
+  color: #334155;
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .gg-topbar .gg-main-tabs .view-tab[aria-selected="true"] {
+  background: #ffffff;
+  color: #0369a1;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) #controlSidebar .gg-sidebar-body .panel-card {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .stage-shell,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .hr-portrait-card,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .lab-card,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .formula-card,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .readout-tile,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .bb-orb-item,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .bb-controls-drawer,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .hr-drawer,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .stage-info-bar,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .ref-drawer,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) dialog.guide-dialog {
+  background: rgba(255, 255, 255, 0.90) !important;
+  border-color: rgba(15, 23, 42, 0.13) !important;
+  color: #0f172a !important;
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .canvas-stage-wrap,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .sandbox-canvas-box {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: var(--radius-sm);
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .vis-mode-switch {
+  background: rgba(226, 232, 240, 0.85);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .vis-mode-btn {
+  color: #334155;
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .vis-mode-btn[aria-pressed="true"] {
+  background: #ffffff;
+  color: #0369a1;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.10);
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .chip-toggle,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .star-select,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .mini-select,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .field-input,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .mini-num {
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.18);
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .chip-toggle[aria-pressed="true"] {
+  background: rgba(2, 132, 199, 0.14);
+  color: #0369a1;
+  border-color: rgba(2, 132, 199, 0.45);
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .canvas-status-strip,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .canvas-hud-chip {
+  background: rgba(241, 245, 249, 0.94);
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+/* ==========================================================================
+   Night-Vision Red Mode — Pure Black-Red (#050000), Zero Non-Red Pixels
+   ========================================================================== */
+html[data-theme="night-vision"],
+html[data-theme="night-vision"] body {
+  background-color: #050000 !important;
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(185, 28, 28, 0.16), transparent 46%),
+    radial-gradient(circle at 80% 80%, rgba(127, 29, 29, 0.16), transparent 52%) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="night-vision"] .gg-topbar .gg-main-tabs {
+  background: rgba(22, 3, 3, 0.88) !important;
+  border-color: rgba(220, 38, 38, 0.36) !important;
+}
+
+html[data-theme="night-vision"] .gg-topbar .gg-main-tabs .view-tab {
+  color: #dc2626 !important;
+}
+
+html[data-theme="night-vision"] .gg-topbar .gg-main-tabs .view-tab[aria-selected="true"] {
+  background: rgba(185, 28, 28, 0.34) !important;
+  color: #fca5a5 !important;
+  box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.58) !important;
+}
+
+html[data-theme="night-vision"] .vis-mode-btn[aria-pressed="true"],
+html[data-theme="night-vision"] .chip-toggle[aria-pressed="true"] {
+  background: rgba(185, 28, 28, 0.42) !important;
+  color: #fca5a5 !important;
+  border-color: rgba(239, 68, 68, 0.62) !important;
+}
+
+html[data-theme="night-vision"] .sb-preview-canvas-box,
+html[data-theme="night-vision"] .hr-portrait-canvas-box,
+html[data-theme="night-vision"] .binary-hero-box,
+html[data-theme="night-vision"] .binary-rv-box,
+html[data-theme="night-vision"] .lab-canvas-box,
+html[data-theme="night-vision"] .sandbox-canvas-box,
+html[data-theme="night-vision"] .canvas-stage-wrap {
+  background: #050000 !important;
+  border-color: rgba(220, 38, 38, 0.36) !important;
+}
+
+html[data-theme="night-vision"] .gg-sidebar-title,
+html[data-theme="night-vision"] .gg-lab-link,
+html[data-theme="night-vision"] .bb-orb-visual,
+html[data-theme="night-vision"] .star-orb {
+  filter: url(#nightVisionFilter) !important;
+}
+
+html[data-theme="night-vision"] input[type="range"],
+html[data-theme="night-vision"] input[type="checkbox"] {
+  accent-color: #ef4444;
+}
+
+/* ==========================================================================
+   QA Polish Pass: Light Mode Trainer Cards & Strict Night-Vision Red Chrome
+   ========================================================================== */
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .trainer-subbar,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .trainer-card,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .lesson-card,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .problem-card,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .badge {
+  background: rgba(255, 255, 255, 0.90) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="night-vision"] #controlSidebar .gg-sidebar-body .panel-card,
+html[data-theme="night-vision"] .stage-shell,
+html[data-theme="night-vision"] .hr-portrait-card,
+html[data-theme="night-vision"] .lab-card,
+html[data-theme="night-vision"] .trainer-subbar,
+html[data-theme="night-vision"] .trainer-card,
+html[data-theme="night-vision"] .lesson-card,
+html[data-theme="night-vision"] .problem-card,
+html[data-theme="night-vision"] .readout-tile,
+html[data-theme="night-vision"] .badge,
+html[data-theme="night-vision"] .vis-mode-switch,
+html[data-theme="night-vision"] .chip-toggle,
+html[data-theme="night-vision"] .star-select,
+html[data-theme="night-vision"] .mini-select,
+html[data-theme="night-vision"] .field-input,
+html[data-theme="night-vision"] .mini-num,
+html[data-theme="night-vision"] .stage-info-bar,
+html[data-theme="night-vision"] .canvas-status-strip,
+html[data-theme="night-vision"] .canvas-hud-chip {
+  background: rgba(28, 4, 4, 0.88) !important;
+  border-color: rgba(220, 38, 38, 0.42) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="night-vision"] .badge {
+  color: #f87171 !important;
+}
+
+html[data-theme="night-vision"] .hr-hz-summary,
+html[data-theme="night-vision"] .hr-hz-summary.hz-ok,
+html[data-theme="night-vision"] .hr-hz-summary.hz-swallowed {
+  background: rgba(48, 8, 8, 0.86) !important;
+  border-color: rgba(239, 68, 68, 0.48) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="night-vision"] .sb-av-tag {
+  background: rgba(48, 8, 8, 0.86) !important;
+  border-color: rgba(220, 38, 38, 0.42) !important;
+  color: #fca5a5 !important;
+}
+
+/* ==========================================================================
+   Final Policy & Light Mode Contrast Fixes (Round 2)
+   - Hide Night-Vision button on Stellar Properties (Planisphere-only policy)
+   - Crisp Active Topbar Tab & Bright Glass Sub-Toolbars in Light Mode
+   ========================================================================== */
+#nightVisionBtn[hidden],
+#nightVisionBtn[data-disable-night-vision="true"] {
+  display: none !important;
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .gg-topbar .gg-main-tabs {
+  background: rgba(226, 232, 240, 0.90) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .gg-topbar .gg-main-tabs .view-tab {
+  color: #334155 !important;
+  background: transparent !important;
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .gg-topbar .gg-main-tabs .view-tab:hover {
+  color: #0f172a !important;
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .gg-topbar .gg-main-tabs .view-tab[aria-selected="true"] {
+  background: #ffffff !important;
+  color: #0369a1 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12), inset 0 0 0 1px rgba(2, 132, 199, 0.34) !important;
+}
+
+/* Bright clean glass for all sub-toolbars across Tabs 1-5 */
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .lab-subbar,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .trainer-subbar,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .binary-fx-bar,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .sn1a-bar,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .bb-preview-strip {
+  background: rgba(241, 245, 249, 0.94) !important;
+  border-color: rgba(15, 23, 42, 0.13) !important;
+  color: #0f172a !important;
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .stage-panel,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .lab-panel,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .trainer-stack {
+  background: transparent !important;
+  color: #0f172a !important;
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .chip-toggle {
+  background: #ffffff !important;
+  color: #1e293b !important;
+  border-color: rgba(15, 23, 42, 0.18) !important;
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .chip-toggle:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .chip-toggle[aria-pressed="true"] {
+  background: rgba(2, 132, 199, 0.14) !important;
+  color: #0369a1 !important;
+  border-color: rgba(2, 132, 199, 0.50) !important;
+  font-weight: 600;
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .trainer-subbar .badge,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .badge {
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+  border-color: rgba(2, 132, 199, 0.28) !important;
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .info-label,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .info-value,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .panel-heading,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .lab-card-title,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .problem-prompt,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .lesson-body,
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .solution-box {
+  color: #0f172a !important;
+}
+
+/* Fix Light Mode dark outer frame around Tab 5 (and all stage panels) */
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .stage-viewport {
+  background: #f1f5f9 !important;
+}
+
+/* ==========================================================================
+   Clean UI Redesign (Progressive Disclosure)
+   - Hide Sidebar mini star preview when on Tab 1 (H-R already has full card)
+   - Native Popover for H-R diagram overlay guides
+   - Clean collapsed secondary physics readouts disclosure
+   ========================================================================== */
+body[data-active-lab="hr"] .sb-preview-card {
+  display: none !important;
+}
+
+.clean-disclosure {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.clean-disclosure > summary {
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--gg-text-muted, #94a3b8);
+  padding: 4px 2px;
+}
+
+.clean-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.clean-disclosure > summary::after {
+  content: '▾';
+  font-size: 0.78rem;
+  transition: transform 0.2s ease;
+}
+
+.clean-disclosure[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+.hr-guides-trigger {
+  font-weight: 600;
+}
+
+.hr-guides-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 12px 14px;
+  min-width: 240px;
+  max-width: min(92vw, 340px);
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.50);
+}
+
+.hr-guides-popover:popover-open {
+  display: block;
+}
+
+.hr-guides-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.hr-guides-close {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  cursor: pointer;
+}
+
+.hr-guides-popover-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.hr-guides-popover-grid .chip-toggle {
+  justify-content: center;
+  text-align: center;
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .hr-guides-popover {
+  background: rgba(255, 255, 255, 0.97) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  color: #0f172a !important;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.18) !important;
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .hr-guides-close {
+  background: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  color: #0f172a !important;
+}
+
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .clean-disclosure > summary {
+  color: #334155 !important;
+}

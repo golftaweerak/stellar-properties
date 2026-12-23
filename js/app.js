@@ -5,6 +5,7 @@ import {
   luminosityWatts,
   luminositySolar,
   blackbodyRgb,
+  bolometricCorrectionApprox,
 } from './physics/radiation.js';
 import {
   parallaxFromDistance,
@@ -13,6 +14,8 @@ import {
   apparentMagnitude,
   bolometricMagnitudeFromL,
 } from './physics/photometry.js';
+import { estimateStellarStructure } from './physics/evolution.js';
+import { drawStarPhysicalCanvas } from './labs/star-visual.js';
 import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js';
 import {
   renderInlineTex,
@@ -37,6 +40,7 @@ const state = {
   extinctionAv: 0.0,
   nightVision: false,
   sidebarOpen: true,
+  starVisMode: 'surface', // 'surface' | 'cutaway'
 };
 
 const dom = {};
@@ -92,6 +96,16 @@ function collectDom() {
     'roDistLy',
     'roObsFlux',
     'roAppMbol',
+    'roAbsMv',
+    'roAppMv',
+    'roLogG',
+    'roDensity',
+    'sidebarStarPreviewCanvas',
+    'sbViewSurfaceBtn',
+    'sbViewCutawayBtn',
+    'sbReddeningIntrinsic',
+    'sbReddeningObserved',
+    'sbReddeningAvLabel',
   ];
   for (const id of ids) {
     dom[id] = document.getElementById(id);
@@ -170,6 +184,12 @@ function updateReadoutsAndIdentity() {
   const surfFlux = stefanBoltzmannFlux(state.tempK);
   const mBol = bolometricMagnitudeFromL(lSolar);
   const appMbol = apparentMagnitude(mBol, state.distancePc, state.extinctionAv);
+  const bcVal = (star && Math.abs(star.tEffK - state.tempK) / Math.max(1, star.tEffK) <= 0.06 && Number.isFinite(star.bc))
+    ? star.bc
+    : bolometricCorrectionApprox(state.tempK);
+  const absMv = mBol - bcVal;
+  const appMv = apparentMagnitude(absMv, state.distancePc, state.extinctionAv);
+  const structure = estimateStellarStructure(state.tempK, lSolar, state.radiusSolar, star);
   const obsFlux = observedFluxFromSolar(lSolar, state.distancePc) * 10 ** (-0.4 * state.extinctionAv);
   const parallax = parallaxFromDistance(state.distancePc);
   const distLy = pcToLy(state.distancePc);
@@ -192,6 +212,37 @@ function updateReadoutsAndIdentity() {
   renderInlineTex(dom.roDistLy, `${distLy.toFixed(1)}\\ \\mathrm{ly}\\ (${parallax.toFixed(3)}'')`);
   renderInlineTex(dom.roObsFlux, formatNumberTex(obsFlux, '\\mathrm{W/m^2}', 3));
   renderInlineTex(dom.roAppMbol, `${appMbol.toFixed(2)}\\ \\mathrm{mag}`);
+  if (dom.roAbsMv) renderInlineTex(dom.roAbsMv, `${absMv.toFixed(2)}\\ \\mathrm{mag}`);
+  if (dom.roAppMv) renderInlineTex(dom.roAppMv, `${appMv.toFixed(2)}\\ \\mathrm{mag}`);
+  if (dom.roLogG) renderInlineTex(dom.roLogG, `${structure.logG.toFixed(2)}`);
+  if (dom.roDensity) renderInlineTex(dom.roDensity, formatNumberTex(structure.densitySolar, '\\bar{\\rho}_\\odot', 2));
+
+  // Sidebar live mini star preview & dust reddening swatch
+  dom.sbViewSurfaceBtn?.setAttribute('aria-pressed', String(state.starVisMode === 'surface'));
+  dom.sbViewCutawayBtn?.setAttribute('aria-pressed', String(state.starVisMode === 'cutaway'));
+  if (dom.sidebarStarPreviewCanvas) {
+    drawStarPhysicalCanvas(dom.sidebarStarPreviewCanvas, {
+      tempK: state.tempK,
+      radiusSolar: state.radiusSolar,
+      lumSolar: lSolar,
+      structure,
+      mode: state.starVisMode,
+      compact: true,
+    });
+  }
+  const ebvApprox = state.extinctionAv / 3.1;
+  const redR = Math.min(255, rgb.r + Math.round(ebvApprox * 65));
+  const redG = Math.max(70, rgb.g - Math.round(ebvApprox * 55));
+  const redB = Math.max(40, rgb.b - Math.round(ebvApprox * 95));
+  if (dom.sbReddeningIntrinsic) {
+    dom.sbReddeningIntrinsic.style.backgroundColor = state.nightVision ? '#fca5a5' : rgb.hex;
+  }
+  if (dom.sbReddeningObserved) {
+    dom.sbReddeningObserved.style.backgroundColor = state.nightVision ? '#b91c1c' : `rgb(${redR}, ${redG}, ${redB})`;
+  }
+  if (dom.sbReddeningAvLabel) {
+    dom.sbReddeningAvLabel.textContent = `Av ${state.extinctionAv.toFixed(2)}`;
+  }
 
   dom.starColorOrb.style.backgroundColor = state.nightVision ? '#ff5252' : rgb.hex;
   dom.starColorOrb.style.color = state.nightVision ? '#ff5252' : rgb.hex;
@@ -214,6 +265,7 @@ function setView(view) {
   const allowed = ['hr', 'planck', 'binary', 'lab', 'learn'];
   const next = allowed.includes(view) ? view : 'hr';
   state.view = next;
+  document.body.dataset.activeLab = state.view;
   for (const tab of dom.viewTabs) {
     tab.setAttribute('aria-selected', String(tab.dataset.view === state.view));
   }
@@ -235,9 +287,15 @@ function setView(view) {
 }
 
 function toggleSidebar(forceOpen = null) {
-  state.sidebarOpen = forceOpen === null ? !state.sidebarOpen : Boolean(forceOpen);
-  dom.workspaceLayout.classList.toggle('is-sidebar-collapsed', !state.sidebarOpen);
-  dom.toggleSidebarBtn?.setAttribute('aria-expanded', String(state.sidebarOpen));
+  if (window.__ggSidebarCtrl) {
+    const next = forceOpen === null ? !window.__ggSidebarCtrl.isOpen() : Boolean(forceOpen);
+    window.__ggSidebarCtrl.setOpen(next);
+    state.sidebarOpen = next;
+  } else {
+    state.sidebarOpen = forceOpen === null ? !state.sidebarOpen : Boolean(forceOpen);
+    dom.workspaceLayout.classList.toggle('is-sidebar-collapsed', !state.sidebarOpen);
+    dom.toggleSidebarBtn?.setAttribute('aria-expanded', String(state.sidebarOpen));
+  }
   window.requestAnimationFrame(handleResizeAll);
 }
 
@@ -248,6 +306,7 @@ function toggleNightVision(forceState = null) {
   } else {
     document.documentElement.removeAttribute('data-theme');
   }
+  try { localStorage.setItem('gg_night_vision', state.nightVision ? '1' : '0'); } catch (_e) {}
   dom.nightVisionBtn.setAttribute('aria-pressed', String(state.nightVision));
   updateAll();
 }
@@ -295,6 +354,7 @@ function handleResizeAll() {
 
 function syncUrlParams() {
   try {
+    const existing = new URLSearchParams(window.location.search);
     const params = new URLSearchParams();
     params.set('lab', state.view);
     params.set('star', state.starId);
@@ -302,6 +362,9 @@ function syncUrlParams() {
     params.set('R', state.radiusSolar.toFixed(3));
     params.set('d', state.distancePc.toFixed(2));
     params.set('av', state.extinctionAv.toFixed(2));
+    if (existing.get('embed') === '1') {
+      params.set('embed', '1');
+    }
     const nextUrl = `${window.location.pathname}?${params.toString()}`;
     window.history.replaceState(null, '', nextUrl);
   } catch {
@@ -368,14 +431,38 @@ async function copyShareLink() {
     } else {
       throw new Error('Clipboard API unavailable');
     }
-    showShareToast('คัดลอกลิงก์การทดลองเรียบร้อยแล้ว!');
+    showShareToast('คัดลอกลิงก์การทดลองแล้ว');
   } catch {
     showShareToast('อัปเดตลิงก์ในแถบที่อยู่ (Address Bar) เรียบร้อยแล้ว');
   }
 }
 
 function bindEvents() {
-  dom.toggleSidebarBtn?.addEventListener('click', () => toggleSidebar());
+  // Sidebar open/close/backdrop events are managed by share/aurora-sidebar.js (no double toggle)
+  dom.sbViewSurfaceBtn?.addEventListener('click', () => {
+    state.starVisMode = 'surface';
+    updateAll();
+  });
+  dom.sbViewCutawayBtn?.addEventListener('click', () => {
+    state.starVisMode = 'cutaway';
+    updateAll();
+  });
+
+  // Watch data-color-mode & data-theme changes from Aurora Shell buttons
+  const themeObserver = new MutationObserver(() => {
+    const isNv = document.documentElement.getAttribute('data-theme') === 'night-vision';
+    state.nightVision = isNv;
+    dom.nightVisionBtn?.setAttribute('aria-pressed', String(isNv));
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', isNv ? '#050000' : (document.documentElement.getAttribute('data-color-mode') === 'light' ? '#f8fafc' : '#060b19'));
+    }
+    window.requestAnimationFrame(updateAll);
+  });
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-color-mode', 'data-theme'],
+  });
 
   for (const tab of dom.viewTabs) {
     tab.addEventListener('click', () => setView(tab.dataset.view));
@@ -481,6 +568,8 @@ function registerServiceWorker() {
 
 function init() {
   collectDom();
+  state.nightVision = document.documentElement.getAttribute('data-theme') === 'night-vision';
+  dom.nightVisionBtn?.setAttribute('aria-pressed', String(state.nightVision));
   populateStarSelect();
 
   const labCtx = {

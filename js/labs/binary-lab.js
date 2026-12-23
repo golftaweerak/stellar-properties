@@ -18,6 +18,7 @@ import {
   typeIaSupernovaLightCurve,
 } from '../physics/binary.js';
 import { resizeCanvasHiDpi } from './blackbody-lab.js';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js';
 import { renderLatex, renderInlineTex, renderRichMath, drawCanvasMath } from '../math-render.js';
 
 export const BINARY_PRESETS = Object.freeze({
@@ -546,10 +547,16 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
     updateReadouts(lc, rvCurve, curEcl, curRv, invMass, snState);
 
     // 1. Hero Barycentric Orbit / Roche / SN Ia Canvas
+    const visualMode = getVisualMode();
+    const isLightMode = visualMode === 'light';
     const orbitSized = resizeCanvasHiDpi(els.orbitCanvas);
     if (orbitSized) {
       const { ctx, width, height } = orbitSized;
       ctx.clearRect(0, 0, width, height);
+      if (isNight || isLightMode) {
+        ctx.fillStyle = isNight ? '#060000' : '#0f172a';
+        ctx.fillRect(0, 0, width, height);
+      }
 
       if (labState.sn1aExploded && snState) {
         drawSn1aExplosion(ctx, width, height, snState, isNight);
@@ -721,6 +728,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
         ctx.textAlign = 'left';
         drawCanvasMath(ctx, `จุดศูนย์กลางมวล (+) • คาบ $P = ${rvCurve.periodDays.toFixed(2)}$ วัน`, 12, 18);
       }
+      if (isNight) applyNightVisionCanvasFilter(ctx, els.orbitCanvas);
     }
 
     // 2. Light Curve Canvas (Normal Eclipsing OR SN Ia B-band Light Curve)
@@ -728,15 +736,19 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
     if (lcSized) {
       const { ctx, width, height } = lcSized;
       ctx.clearRect(0, 0, width, height);
+      if (isNight || isLightMode) {
+        ctx.fillStyle = isNight ? '#060000' : '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+      }
 
       const pad = { top: 26, right: 16, bottom: 32, left: 52 };
       const plotW = Math.max(80, width - pad.left - pad.right);
       const plotH = Math.max(60, height - pad.top - pad.bottom);
 
-      ctx.strokeStyle = isNight ? 'rgba(255, 82, 82, 0.18)' : 'rgba(148, 163, 184, 0.16)';
+      ctx.strokeStyle = isNight ? 'rgba(220, 38, 38, 0.22)' : (isLightMode ? 'rgba(15, 23, 42, 0.12)' : 'rgba(148, 163, 184, 0.16)');
       ctx.lineWidth = 1;
       ctx.font = '10px "JetBrains Mono", monospace';
-      ctx.fillStyle = isNight ? '#c95252' : '#94a3b8';
+      ctx.fillStyle = isNight ? '#dc2626' : (isLightMode ? '#334155' : '#94a3b8');
 
       if (labState.sn1aExploded && snLc && snState) {
         const magTop = -20.0;
@@ -861,6 +873,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
           15,
         );
       }
+      if (isNight) applyNightVisionCanvasFilter(ctx, els.lcCanvas);
     }
 
     // 3. Optional SB2 Radial Velocity Curve Canvas
@@ -869,6 +882,10 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
       if (rvSized) {
         const { ctx, width, height } = rvSized;
         ctx.clearRect(0, 0, width, height);
+        if (isNight || isLightMode) {
+          ctx.fillStyle = isNight ? '#060000' : '#ffffff';
+          ctx.fillRect(0, 0, width, height);
+        }
 
         const pad = { top: 26, right: 16, bottom: 32, left: 52 };
         const plotW = Math.max(80, width - pad.left - pad.right);
@@ -880,10 +897,10 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
         const toX = (phi) => pad.left + phi * plotW;
         const toY = (v) => pad.top + ((vMax - v) / (vMax - vMin)) * plotH;
 
-        ctx.strokeStyle = isNight ? 'rgba(255, 82, 82, 0.18)' : 'rgba(148, 163, 184, 0.16)';
+        ctx.strokeStyle = isNight ? 'rgba(220, 38, 38, 0.22)' : (isLightMode ? 'rgba(15, 23, 42, 0.12)' : 'rgba(148, 163, 184, 0.16)');
         ctx.lineWidth = 1;
         ctx.font = '10px "JetBrains Mono", monospace';
-        ctx.fillStyle = isNight ? '#c95252' : '#94a3b8';
+        ctx.fillStyle = isNight ? '#dc2626' : (isLightMode ? '#334155' : '#94a3b8');
 
         for (const vTick of [vMin, labState.vSysKmS, vMax]) {
           const y = toY(vTick);
@@ -938,6 +955,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
         ctx.fillStyle = isNight ? '#ff8a8a' : '#cbd5e1';
         ctx.textAlign = 'left';
         drawCanvasMath(ctx, 'กราฟความเร็วเชิงรัศมี RV (km/s): $v_1$ (ฟ้า) / $v_2$ (ส้ม)', pad.left, 15);
+        if (isNight) applyNightVisionCanvasFilter(ctx, els.rvCanvas);
       }
     }
   }

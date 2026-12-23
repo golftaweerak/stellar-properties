@@ -403,3 +403,127 @@ export function classifyHrStar(tempK, lumSolar, radiusSolar) {
     surfaceStyle: 'smooth-glow',
   };
 }
+
+/**
+ * Estimate physically accurate stellar mass, lifetime, surface gravity (log g),
+ * mean density (relative to Sun), internal cutaway regime, and 1-AU Earth status.
+ * Never applies the MS mass-luminosity law to Giants, Supergiants, or White Dwarfs.
+ */
+export function estimateStellarStructure(tempK, lumSolar, radiusSolar, catalogStar = null) {
+  assertPositiveFinite(tempK, 'tempK');
+  assertPositiveFinite(lumSolar, 'lumSolar');
+  assertPositiveFinite(radiusSolar, 'radiusSolar');
+
+  const cls = classifyHrStar(tempK, lumSolar, radiusSolar);
+  const useCatMass = Boolean(
+    catalogStar &&
+    Number.isFinite(catalogStar.massSolar) &&
+    catalogStar.massSolar > 0 &&
+    Math.abs(catalogStar.tEffK - tempK) / Math.max(1, catalogStar.tEffK) <= 0.06 &&
+    Math.abs(catalogStar.radiusSolar - radiusSolar) / Math.max(1e-4, catalogStar.radiusSolar) <= 0.08
+  );
+
+  let massSolar;
+  let massSource;
+  let lifetimeLabelTh;
+  let tauGyr = null;
+
+  if (cls.kindId === 'white-dwarf') {
+    massSolar = useCatMass ? catalogStar.massSolar : 0.60;
+    massSource = useCatMass ? 'catalog' : 'typical';
+    lifetimeLabelTh = 'ไม่มีปฏิกิริยาฟิวชัน (ค่อยๆ เย็นตัว)';
+  } else if (cls.kindId === 'red-supergiant' || cls.kindId === 'blue-supergiant') {
+    massSolar = useCatMass ? catalogStar.massSolar : Math.min(40, Math.max(10, 10 + Math.log10(Math.max(1e4, lumSolar)) * 3.5 - 10));
+    massSource = useCatMass ? 'catalog' : 'evolved';
+    lifetimeLabelTh = 'หลังลำดับหลัก (ไม่กี่ล้านปี)';
+  } else if (cls.kindId === 'giant' || cls.kindId === 'subgiant') {
+    massSolar = useCatMass ? catalogStar.massSolar : Math.min(6.0, Math.max(1.0, 0.9 + Math.log10(Math.max(5, lumSolar)) * 0.7));
+    massSource = useCatMass ? 'catalog' : 'evolved';
+    lifetimeLabelTh = 'เผาไหม้เปลือก (หลังลำดับหลัก)';
+  } else {
+    massSolar = useCatMass ? catalogStar.massSolar : Math.max(0.08, Math.min(120, massFromLuminositySolar(lumSolar)));
+    massSource = useCatMass ? 'catalog' : 'ms-relation';
+    tauGyr = mainSequenceLifetimeGyr(massSolar, lumSolar);
+    lifetimeLabelTh = tauGyr >= 100
+      ? `${tauGyr.toFixed(0)} Gyr (ยาวนานมาก)`
+      : tauGyr >= 1
+        ? `${tauGyr.toFixed(2)} Gyr`
+        : `${(tauGyr * 1000).toFixed(0)} Myr`;
+  }
+
+  // Surface gravity in CGS (cm/s^2): log10(g_sun_cgs) ≈ 4.438
+  const gSolarRatio = massSolar / (radiusSolar * radiusSolar);
+  const logG = 4.438 + Math.log10(Math.max(1e-8, gSolarRatio));
+  const densitySolar = massSolar / (radiusSolar * radiusSolar * radiusSolar);
+
+  let structureType;
+  let coreLabelTh;
+  if (cls.kindId === 'white-dwarf') {
+    structureType = 'white-dwarf';
+    coreLabelTh = 'แก่น C–O เสื่อมสถานะอิเล็กตรอน (ไร้ฟิวชัน)';
+  } else if (cls.kindId === 'giant' || cls.kindId === 'subgiant' || cls.kindId === 'red-supergiant' || cls.kindId === 'blue-supergiant') {
+    structureType = 'giant-supergiant';
+    coreLabelTh = cls.kindId === 'red-supergiant'
+      ? 'แก่น He / ธาตุหนัก + เปลือกฟิวชัน'
+      : 'แก่น He อัดแน่น + เปลือกเผาไหม้ H';
+  } else if (massSolar < 0.35) {
+    structureType = 'fully-convective';
+    coreLabelTh = 'พาความร้อนทั่วทั้งดวง • ปฏิกิริยา pp-chain';
+  } else if (massSolar <= 1.3) {
+    structureType = 'solar-type';
+    coreLabelTh = 'แก่นดาว (pp-chain) → เขตแผ่รังสี → เขตพาความร้อน';
+  } else {
+    structureType = 'massive-ms';
+    coreLabelTh = 'แก่นพาความร้อน (CNO) → เขตแผ่รังสี';
+  }
+
+  // Habitable zone & 1-AU Earth status
+  const hz = habitableZoneAU(lumSolar);
+  const radiusAU = radiusSolar / 215.032;
+  let earth1AuStatus = 'habitable';
+  let earth1AuTextTh = 'เอื้อต่อสิ่งมีชีวิต (น้ำเป็นของเหลวได้)';
+  if (radiusAU >= 1.0) {
+    earth1AuStatus = 'swallowed';
+    earth1AuTextTh = `ขยายเกินวงโคจรโลก (R ≈ ${radiusAU.toFixed(2)} AU)`;
+  } else if (1.0 < hz.innerAU) {
+    earth1AuStatus = 'too-hot';
+    earth1AuTextTh = 'ร้อนระอุ (ใกล้กว่าขอบใน HZ)';
+  } else if (1.0 > hz.outerAU) {
+    earth1AuStatus = 'too-cold';
+    earth1AuTextTh = 'หนาวแข็ง (ไกลกว่าขอบนอก HZ)';
+  }
+
+  return {
+    cls,
+    massSolar,
+    massSource,
+    tauGyr,
+    lifetimeLabelTh,
+    logG,
+    densitySolar,
+    structureType,
+    coreLabelTh,
+    hz,
+    radiusAU,
+    earth1AuStatus,
+    earth1AuTextTh,
+  };
+}
+
+/**
+ * Normalized OBAFGKM absorption line strengths (0..1) as a continuous function of T_eff.
+ */
+export function computeAbsorptionLines(tempK) {
+  assertPositiveFinite(tempK, 'tempK');
+  const gauss = (x, mu, sigma) => Math.exp(-0.5 * ((x - mu) / sigma) ** 2);
+  const logT = Math.log10(tempK);
+
+  return {
+    heII: Math.min(1, Math.max(0, (tempK - 22000) / 14000)),
+    heI: gauss(logT, Math.log10(20000), 0.14),
+    balmer: gauss(logT, Math.log10(9600), 0.15),
+    caII: gauss(logT, Math.log10(5200), 0.16),
+    metals: Math.min(1, Math.max(0, gauss(logT, Math.log10(4800), 0.22))),
+    tio: tempK < 4200 ? Math.min(1, Math.max(0, (4200 - tempK) / 1400)) : 0,
+  };
+}

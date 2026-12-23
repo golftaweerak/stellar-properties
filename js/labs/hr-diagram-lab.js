@@ -25,9 +25,16 @@ import {
   generateClusterIsochrone,
   SOLAR_EVOLUTION_STAGES,
   classifyHrStar,
+  estimateStellarStructure,
 } from '../physics/evolution.js';
 import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js';
 import { resizeCanvasHiDpi } from './blackbody-lab.js';
+import {
+  getVisualMode,
+  applyNightVisionCanvasFilter,
+  drawStarPhysicalCanvas,
+  drawAbsorptionStrip,
+} from './star-visual.js';
 import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js';
 
 function formatCompact(v) {
@@ -75,6 +82,10 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     clusterAgeOut: document.getElementById('hrClusterAgeOut'),
     turnoffOut: document.getElementById('hrTurnoffOut'),
     portraitCanvas: document.getElementById('hrStarVisualCanvas'),
+    absorptionCanvas: document.getElementById('hrAbsorptionCanvas'),
+    visSurfaceBtn: document.getElementById('hrVisSurfaceBtn'),
+    visCutawayBtn: document.getElementById('hrVisCutawayBtn'),
+    hzSummaryLine: document.getElementById('hrHzSummaryLine'),
     classLabel: document.getElementById('hrStarClassLabel'),
     classDesc: document.getElementById('hrStarClassDesc'),
     starMetrics: document.getElementById('hrStarMetrics'),
@@ -203,11 +214,17 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     const coords = makeCoords(layout);
     const { toX, toY } = coords;
 
+    const mode = getVisualMode();
+    const isNight = mode === 'night-vision';
+    const isLight = mode === 'light';
+    ctx.fillStyle = isNight ? '#060000' : (isLight ? '#ffffff' : 'rgba(6, 10, 22, 0.0)');
     ctx.clearRect(0, 0, width, height);
+    if (isNight || isLight) {
+      ctx.fillRect(0, 0, width, height);
+    }
 
-    const isNight = appState.nightVision;
-    const gridStroke = isNight ? 'rgba(255, 82, 82, 0.16)' : 'rgba(148, 163, 184, 0.14)';
-    const labelColor = isNight ? '#c95252' : '#94a3b8';
+    const gridStroke = isNight ? 'rgba(220, 38, 38, 0.22)' : (isLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(148, 163, 184, 0.14)');
+    const labelColor = isNight ? '#dc2626' : (isLight ? '#334155' : '#94a3b8');
 
     // Grid & Axes
     ctx.strokeStyle = gridStroke;
@@ -299,7 +316,7 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     // 1) Constant-Radius Diagonals (0.01 to 1000 R_sun)
     if (labState.showRadii) {
       ctx.setLineDash([4, 5]);
-      ctx.strokeStyle = isNight ? 'rgba(255, 138, 101, 0.24)' : 'rgba(56, 189, 248, 0.22)';
+      ctx.strokeStyle = isNight ? 'rgba(255, 138, 101, 0.24)' : (isLight ? 'rgba(2, 132, 199, 0.28)' : 'rgba(56, 189, 248, 0.22)');
       ctx.lineWidth = 1;
       const tGrid = [2400, 3500, 5000, 8000, 14000, 25000, 39000];
       for (const rVal of [0.01, 0.1, 1, 10, 100, 1000]) {
@@ -313,14 +330,14 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
         });
         ctx.stroke();
 
-        // Subtle radius label near cool side
-        const tLbl = 3200;
+        // Subtle radius label in open space (0.1 R_sun moved to 5600 K, clear of Proxima Centauri)
+        const tLbl = rVal === 0.1 ? 5600 : 3200;
         const lumLbl = luminositySolar(rVal, tLbl);
         const lx = toX({ tEffK: tLbl });
         const ly = toY({ luminositySolar: lumLbl, tEffK: tLbl });
         if (ly > pad.top + 12 && ly < pad.top + plotH - 8) {
           ctx.font = '10px "JetBrains Mono", monospace';
-          ctx.fillStyle = isNight ? 'rgba(255, 138, 101, 0.6)' : 'rgba(56, 189, 248, 0.55)';
+          ctx.fillStyle = isNight ? 'rgba(255, 138, 101, 0.6)' : (isLight ? 'rgba(3, 105, 161, 0.78)' : 'rgba(56, 189, 248, 0.55)');
           ctx.textAlign = 'left';
           drawCanvasMath(ctx, `$${rVal}\\,R_\\odot$`, Math.min(lx + 4, pad.left + plotW - 44), ly - 3);
         }
@@ -334,10 +351,10 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
         { label: 'Ia / Ib (ดาวยักษ์ใหญ่)', t: 8500, l: 1.5e5 },
         { label: 'III (ดาวยักษ์)', t: 4300, l: 180 },
         { label: 'V (แถบลำดับหลัก)', t: 7200, l: 0.45 },
-        { label: 'WD (ดาวแคระขาว)', t: 18000, l: 0.015 },
+        { label: 'WD (ดาวแคระขาว)', t: 10500, l: 0.0022 },
       ];
       ctx.font = '600 11px "Noto Sans Thai", sans-serif';
-      ctx.fillStyle = isNight ? 'rgba(255, 122, 122, 0.42)' : 'rgba(203, 213, 225, 0.36)';
+      ctx.fillStyle = isNight ? 'rgba(255, 122, 122, 0.48)' : (isLight ? 'rgba(51, 65, 85, 0.58)' : 'rgba(203, 213, 225, 0.36)');
       ctx.textAlign = 'center';
       for (const reg of regions) {
         const rx = toX({ tEffK: reg.t });
@@ -348,7 +365,7 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
 
     // 3) ZAMS Main-Sequence Curve
     if (labState.showMs) {
-      ctx.strokeStyle = isNight ? 'rgba(255, 138, 101, 0.48)' : 'rgba(52, 211, 153, 0.42)';
+      ctx.strokeStyle = isNight ? 'rgba(255, 138, 101, 0.48)' : (isLight ? 'rgba(4, 120, 87, 0.46)' : 'rgba(52, 211, 153, 0.42)');
       ctx.lineWidth = 4;
       ctx.beginPath();
       const msMasses = [0.12, 0.25, 0.43, 0.7, 1.0, 1.5, 2.5, 5.0, 12.0, 28.0];
@@ -453,20 +470,27 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
       ctx.fill();
 
       if (isSelected || isHovered) {
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = isNight ? '#fca5a5' : (isLight ? '#0f172a' : '#ffffff');
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      } else if (isLight) {
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+        ctx.lineWidth = 0.9;
         ctx.stroke();
       }
 
       if (isSelected || isHovered || showLabelIds.has(star.id)) {
         ctx.font = '11px "Noto Sans Thai", sans-serif';
-        ctx.fillStyle = isNight ? '#ff8a8a' : '#e2e8f0';
+        ctx.fillStyle = isNight ? '#fca5a5' : (isLight ? '#0f172a' : '#e2e8f0');
         const nearRight = sx > pad.left + plotW * 0.76;
         ctx.textAlign = nearRight ? 'right' : 'left';
-        const lx = nearRight ? sx - 8 : sx + 8;
+        let lx = nearRight ? sx - 10 : sx + 10;
         let ly = sy + 4;
-        if (star.id === 'vega') ly = sy - 8;
-        else if (star.id === 'sirius-a') ly = sy + 13;
+        if (star.id === 'vega') ly = sy - 10;
+        else if (star.id === 'sirius-a') { lx = sx - 10; ly = sy + 14; ctx.textAlign = 'right'; }
+        else if (star.id === 'sirius-b') { lx = sx - 10; ly = sy - 10; ctx.textAlign = 'right'; }
+        else if (star.id === 'sun') { lx = sx + 14; ly = sy - 12; ctx.textAlign = 'left'; }
+        else if (star.id === 'proxima-centauri') { lx = sx - 8; ly = sy - 12; ctx.textAlign = 'right'; }
         else if (star.id === 'betelgeuse') ly = sy - 9;
         else if (star.id === 'antares') ly = sy + 13;
         ctx.fillText(star.nameEn, lx, ly);
@@ -487,11 +511,14 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     const cy = toY(curPos);
     ctx.beginPath();
     ctx.arc(cx, cy, 10, 0, Math.PI * 2);
-    ctx.strokeStyle = isNight ? '#ff5252' : '#fbbf24';
+    ctx.strokeStyle = isNight ? '#ef4444' : (isLight ? '#b45309' : '#fbbf24');
     ctx.lineWidth = 2.2;
     ctx.stroke();
 
     ctx.restore();
+    if (isNight) {
+      applyNightVisionCanvasFilter(ctx, els.canvas);
+    }
 
     if (labState.hoverStarId) {
       const hovered = getStarById(labState.hoverStarId);
@@ -502,154 +529,64 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
         );
       }
     } else if (els.hoverChip) {
-      els.hoverChip.textContent = 'คลิกหรือลากบนแผนภาพเพื่อทดสอบดาว • เส้นประ = รัศมีคงที่';
+      els.hoverChip.textContent = 'คลิกหรือลากบนแผนภาพเพื่อเลือกตำแหน่งดาว • เส้นประ = รัศมีคงที่';
     }
   }
 
   function drawStarPortrait() {
     const appState = getState();
     const lCur = luminositySolar(appState.radiusSolar, appState.tempK);
-    const info = classifyHrStar(appState.tempK, lCur, appState.radiusSolar);
-    const mEst = Math.max(0.08, Math.min(120, massFromLuminositySolar(lCur)));
-    const tauMs = mainSequenceLifetimeGyr(mEst, lCur);
+    const catStar = getStarById(appState.starId);
+    const structure = estimateStellarStructure(appState.tempK, lCur, appState.radiusSolar, catStar);
+    const info = structure.cls;
     const bv = bvFromTemp(appState.tempK);
+    const visualMode = appState.starVisMode === 'cutaway' ? 'cutaway' : 'surface';
+
+    els.visSurfaceBtn?.setAttribute('aria-pressed', String(visualMode === 'surface'));
+    els.visCutawayBtn?.setAttribute('aria-pressed', String(visualMode === 'cutaway'));
 
     if (els.classLabel) {
       els.classLabel.textContent = `${info.labelTh} (${info.labelEn})`;
     }
     if (els.classDesc) {
-      els.classDesc.textContent = info.descTh;
+      els.classDesc.textContent = `${info.descTh} • ${structure.coreLabelTh}`;
     }
     if (els.starMetrics) {
+      const massTag = structure.massSource === 'catalog'
+        ? `M = ${structure.massSolar.toFixed(2)}\\,M_\\odot`
+        : `M \\approx ${structure.massSolar.toFixed(2)}\\,M_\\odot`;
+      const tauPart = structure.tauGyr !== null
+        ? ` • $\\tau_{\\mathrm{MS}} \\approx ${formatNumberTex(structure.tauGyr, '\\mathrm{Gyr}', 3)}$`
+        : ` • ${structure.lifetimeLabelTh}`;
       renderRichMath(
         els.starMetrics,
-        `$T_{\\mathrm{eff}} = ${Math.round(appState.tempK).toLocaleString('en-US')}\\ \\mathrm{K}$ • $R = ${formatNumberTex(appState.radiusSolar, 'R_\\odot', 3)}$ • $L = ${formatNumberTex(lCur, 'L_\\odot', 3)}$ • $M_{\\mathrm{est}} \\approx ${mEst.toFixed(2)}\\,M_\\odot$ • $\\tau_{\\mathrm{MS}} \\approx ${formatNumberTex(tauMs, '\\mathrm{Gyr}', 3)}$ • $B-V \\approx ${bv.toFixed(2)}$`,
+        `$T_{\\mathrm{eff}} = ${Math.round(appState.tempK).toLocaleString('en-US')}\\ \\mathrm{K}$ • $R = ${formatNumberTex(appState.radiusSolar, 'R_\\odot', 3)}$ • $L = ${formatNumberTex(lCur, 'L_\\odot', 3)}$ • $${massTag}$ • $\\log g = ${structure.logG.toFixed(2)}$${tauPart} • $B-V \\approx ${bv.toFixed(2)}$`,
+      );
+    }
+    if (els.hzSummaryLine) {
+      const hz = structure.hz;
+      const statusBadge = structure.earth1AuStatus === 'swallowed'
+        ? 'hz-swallowed'
+        : structure.earth1AuStatus === 'habitable'
+          ? 'hz-ok'
+          : 'hz-warn';
+      els.hzSummaryLine.className = `hr-hz-summary ${statusBadge}`;
+      renderRichMath(
+        els.hzSummaryLine,
+        `เขตเอื้อชีวิต (HZ): $${formatNumberTex(hz.innerAU, '', 3)}\\text{–}${formatNumberTex(hz.outerAU, '\\mathrm{AU}', 3)}$ • โลกที่ 1 AU: ${structure.earth1AuTextTh}`,
       );
     }
 
     if (appState.view !== 'hr') return;
-    const sized = resizeCanvasHiDpi(els.portraitCanvas);
-    if (!sized) return;
-    const { ctx, width, height } = sized;
-    const isNight = appState.nightVision;
-    const rgb = blackbodyRgb(appState.tempK);
-    const baseColor = isNight ? '#ff5252' : rgb.hex;
-
-    ctx.clearRect(0, 0, width, height);
-
-    // Subtle deep-space starfield dots
-    ctx.fillStyle = isNight ? 'rgba(255, 138, 101, 0.25)' : 'rgba(226, 232, 240, 0.35)';
-    for (let i = 0; i < 18; i += 1) {
-      const sx = ((i * 73 + 19) % 100) * 0.01 * width;
-      const sy = ((i * 41 + 11) % 100) * 0.01 * height;
-      ctx.fillRect(sx, sy, 1.3, 1.3);
-    }
-
-    const starCx = width * 0.36;
-    const starCy = height * 0.50;
-    const maxDrawR = Math.min(height * 0.38, width * 0.24);
-    const rRatio = appState.radiusSolar;
-
-    // Smooth visual star radius + proportional Solar reference (1 R_sun)
-    let starDrawR;
-    let sunDrawR;
-    if (rRatio >= 8) {
-      starDrawR = maxDrawR;
-      sunDrawR = Math.max(2.5, maxDrawR / Math.min(22, Math.sqrt(rRatio)));
-    } else if (rRatio <= 0.15) {
-      sunDrawR = maxDrawR * 0.88;
-      starDrawR = Math.max(3.5, sunDrawR * Math.max(0.08, Math.sqrt(rRatio)));
-    } else {
-      const refMax = Math.max(1, rRatio);
-      starDrawR = (rRatio / refMax) * maxDrawR * 0.72 + 12;
-      sunDrawR = (1 / refMax) * maxDrawR * 0.72 + 12;
-    }
-
-    // Outer corona / UV glow
-    const haloScale = info.surfaceStyle === 'uv-halo' ? 2.1 : info.surfaceStyle === 'dim-red' ? 1.45 : 1.75;
-    const corona = ctx.createRadialGradient(starCx, starCy, starDrawR * 0.25, starCx, starCy, starDrawR * haloScale);
-    corona.addColorStop(0, isNight ? 'rgba(255, 82, 82, 0.75)' : `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.58)`);
-    corona.addColorStop(0.65, isNight ? 'rgba(255, 82, 82, 0.15)' : `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.12)`);
-    corona.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.beginPath();
-    ctx.arc(starCx, starCy, starDrawR * haloScale, 0, Math.PI * 2);
-    ctx.fillStyle = corona;
-    ctx.fill();
-
-    // Star body with realistic limb darkening
-    const bodyGrad = ctx.createRadialGradient(
-      starCx - starDrawR * 0.22,
-      starCy - starDrawR * 0.22,
-      starDrawR * 0.08,
-      starCx,
-      starCy,
-      starDrawR,
-    );
-    bodyGrad.addColorStop(0, '#ffffff');
-    bodyGrad.addColorStop(0.55, baseColor);
-    bodyGrad.addColorStop(1, isNight ? '#5c0a0a' : `rgba(${Math.round(rgb.r * 0.55)}, ${Math.round(rgb.g * 0.55)}, ${Math.round(rgb.b * 0.55)}, 1)`);
-
-    ctx.beginPath();
-    ctx.arc(starCx, starCy, starDrawR, 0, Math.PI * 2);
-    ctx.fillStyle = bodyGrad;
-    ctx.fill();
-
-    // Subtle surface texture depending on spectral/evolutionary class
-    if (info.surfaceStyle === 'convective-cells' && starDrawR > 16) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(starCx, starCy, starDrawR - 1, 0, Math.PI * 2);
-      ctx.clip();
-      for (let i = 0; i < 12; i += 1) {
-        const ang = i * 2.39996;
-        const dist = Math.sqrt((i + 0.6) / 12) * starDrawR * 0.72;
-        const cxCell = starCx + Math.cos(ang) * dist;
-        const cyCell = starCy + Math.sin(ang) * dist;
-        const cellR = starDrawR * (0.18 + (i % 3) * 0.08);
-        const cellGrad = ctx.createRadialGradient(cxCell, cyCell, 0, cxCell, cyCell, cellR);
-        const isWarmSpot = i % 2 === 0;
-        if (isWarmSpot) {
-          cellGrad.addColorStop(0, isNight ? 'rgba(255, 160, 140, 0.22)' : 'rgba(255, 224, 150, 0.24)');
-        } else {
-          cellGrad.addColorStop(0, isNight ? 'rgba(95, 12, 12, 0.24)' : 'rgba(120, 35, 8, 0.22)');
-        }
-        cellGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.beginPath();
-        ctx.arc(cxCell, cyCell, cellR, 0, Math.PI * 2);
-        ctx.fillStyle = cellGrad;
-        ctx.fill();
-      }
-      ctx.restore();
-    } else if (info.surfaceStyle === 'compact-intense') {
-      // Crisp white-dwarf diffraction spikes
-      ctx.strokeStyle = isNight ? 'rgba(255, 138, 101, 0.75)' : 'rgba(224, 242, 254, 0.8)';
-      ctx.lineWidth = 1.2;
-      const spike = Math.max(10, starDrawR * 2.4);
-      ctx.beginPath();
-      ctx.moveTo(starCx - spike, starCy);
-      ctx.lineTo(starCx + spike, starCy);
-      ctx.moveTo(starCx, starCy - spike);
-      ctx.lineTo(starCx, starCy + spike);
-      ctx.stroke();
-    }
-
-    // Proportional Solar Reference (1 R_sun) on the right side
-    const sunCx = width * 0.77;
-    const sunCy = height * 0.50;
-    ctx.beginPath();
-    ctx.arc(sunCx, sunCy, Math.min(maxDrawR * 0.9, sunDrawR), 0, Math.PI * 2);
-    ctx.fillStyle = isNight ? 'rgba(255, 138, 101, 0.35)' : 'rgba(251, 191, 36, 0.28)';
-    ctx.fill();
-    ctx.strokeStyle = isNight ? '#ff8a65' : '#fbbf24';
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([3, 3]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.font = '11px "Noto Sans Thai", sans-serif';
-    ctx.fillStyle = isNight ? '#ff8a8a' : '#cbd5e1';
-    ctx.textAlign = 'center';
-    drawCanvasMath(ctx, 'เทียบดวงอาทิตย์ ($1\\,R_\\odot$)', sunCx, Math.min(height - 10, sunCy + Math.min(maxDrawR * 0.9, sunDrawR) + 16));
+    drawStarPhysicalCanvas(els.portraitCanvas, {
+      tempK: appState.tempK,
+      radiusSolar: appState.radiusSolar,
+      lumSolar: lCur,
+      structure,
+      mode: visualMode,
+      compact: false,
+    });
+    drawAbsorptionStrip(els.absorptionCanvas, appState.tempK);
   }
 
   function render() {
@@ -669,6 +606,12 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
   }
 
   function bindEvents() {
+    els.visSurfaceBtn?.addEventListener('click', () => {
+      setState({ starVisMode: 'surface' });
+    });
+    els.visCutawayBtn?.addEventListener('click', () => {
+      setState({ starVisMode: 'cutaway' });
+    });
     els.axisTheoBtn?.addEventListener('click', () => {
       labState.axisMode = 'theoretical';
       render();

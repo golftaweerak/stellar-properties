@@ -30,6 +30,7 @@ import {
   binaryIndividualMasses,
 } from '../physics/evolution.js';
 import { resizeCanvasHiDpi } from './blackbody-lab.js';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js';
 import { renderInlineTex, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js';
 
 function formatSci(value, digits = 3) {
@@ -114,9 +115,15 @@ export function createPhotometryBinaryLab({ getState }) {
     if (!vals) return;
 
     ctx.clearRect(0, 0, width, height);
-    const isNight = appState.nightVision;
-    const labelColor = isNight ? '#ff8a8a' : '#cbd5e1';
-    const accent = isNight ? '#ff5252' : '#38bdf8';
+    const visualMode = getVisualMode();
+    const isNight = visualMode === 'night-vision';
+    const isLight = visualMode === 'light';
+    if (isNight || isLight) {
+      ctx.fillStyle = isNight ? '#060000' : '#0f172a';
+      ctx.fillRect(0, 0, width, height);
+    }
+    const labelColor = isNight ? '#fca5a5' : '#cbd5e1';
+    const accent = isNight ? '#ef4444' : '#38bdf8';
 
     // Upper band: Parallax Geometry
     const geoY = 30;
@@ -218,6 +225,9 @@ export function createPhotometryBinaryLab({ getState }) {
       width / 2,
       beamY + 34,
     );
+    if (isNight) {
+      applyNightVisionCanvasFilter(ctx, els.dustCanvas);
+    }
   }
 
   function updateNumericCards() {

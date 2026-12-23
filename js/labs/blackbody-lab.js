@@ -13,6 +13,7 @@ import {
   blackbodyRgb,
   bvFromTemp,
 } from '../physics/radiation.js';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js';
 import { renderInlineTex, renderRichMath, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js';
 
 export function resizeCanvasHiDpi(canvas) {
@@ -186,13 +187,19 @@ export function createBlackbodyLab({ getState, setState }) {
 
     ctx.clearRect(0, 0, width, height);
 
-    const isNight = appState.nightVision;
+    const visualMode = getVisualMode();
+    const isNight = visualMode === 'night-vision';
+    const isLight = visualMode === 'light';
+    if (isNight || isLight) {
+      ctx.fillStyle = isNight ? '#060000' : '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+    }
     const rgb1 = blackbodyRgb(appState.tempK);
     const rgb2 = blackbodyRgb(labState.temp2K);
-    const curve1Stroke = isNight ? '#ff6b6b' : rgb1.hex;
-    const curve2Stroke = isNight ? 'rgba(255, 138, 101, 0.72)' : 'rgba(251, 191, 36, 0.80)';
-    const gridStroke = isNight ? 'rgba(255, 82, 82, 0.16)' : 'rgba(148, 163, 184, 0.14)';
-    const labelColor = isNight ? '#c95252' : '#94a3b8';
+    const curve1Stroke = isNight ? '#ef4444' : (isLight && rgb1.r > 205 && rgb1.g > 200 && rgb1.b > 170 ? '#0369a1' : rgb1.hex);
+    const curve2Stroke = isNight ? 'rgba(220, 38, 38, 0.72)' : (isLight ? 'rgba(180, 83, 9, 0.85)' : 'rgba(251, 191, 36, 0.80)');
+    const gridStroke = isNight ? 'rgba(220, 38, 38, 0.22)' : (isLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(148, 163, 184, 0.14)');
+    const labelColor = isNight ? '#dc2626' : (isLight ? '#334155' : '#94a3b8');
 
     const toX = (nm) => pad.left + ((nm - minNm) / (maxNm - minNm)) * plotW;
 
@@ -379,7 +386,7 @@ export function createBlackbodyLab({ getState, setState }) {
       const rad1 = planckRadiance(lam, appState.tempK);
       const hy1 = toY(rad1);
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.strokeStyle = isNight ? 'rgba(220, 38, 38, 0.5)' : (isLight ? 'rgba(15, 23, 42, 0.35)' : 'rgba(255, 255, 255, 0.45)');
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(hx, pad.top);
@@ -388,7 +395,7 @@ export function createBlackbodyLab({ getState, setState }) {
 
       ctx.beginPath();
       ctx.arc(hx, hy1, 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#fbbf24';
+      ctx.fillStyle = isNight ? '#fca5a5' : (isLight ? '#b45309' : '#fbbf24');
       ctx.fill();
 
       if (labState.showCompare) {
@@ -410,6 +417,9 @@ export function createBlackbodyLab({ getState, setState }) {
         ? `$T_1 = ${Math.round(appState.tempK).toLocaleString('en-US')}\\ \\mathrm{K}$ vs เส้นประ $T_2 = ${Math.round(labState.temp2K).toLocaleString('en-US')}\\ \\mathrm{K}$`
         : `$T_1 = ${Math.round(appState.tempK).toLocaleString('en-US')}\\ \\mathrm{K}$ • ${isLog ? 'สเกล Log' : 'สเกลเชิงเส้น'}`;
       renderRichMath(els.hoverChip, chipText);
+    }
+    if (isNight) {
+      applyNightVisionCanvasFilter(ctx, els.canvas);
     }
   }
 

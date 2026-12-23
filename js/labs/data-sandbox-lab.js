@@ -6,6 +6,7 @@
 import { linearRegressionOLS, SANDBOX_DATASETS } from '../physics/sandbox.js';
 import { parseNumericInput, gradeNumericAnswer } from '../curriculum/problems.js';
 import { resizeCanvasHiDpi } from './blackbody-lab.js';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js';
 import { renderLatex, renderInlineTex, renderRichMath, drawCanvasMath } from '../math-render.js';
 
 export function createDataSandboxLab({ getState }) {
@@ -99,9 +100,15 @@ export function createDataSandboxLab({ getState }) {
     if (!sized) return;
     const { ctx, width, height } = sized;
     const ds = getDataset();
-    const isNight = appState.nightVision;
+    const visualMode = getVisualMode();
+    const isNight = visualMode === 'night-vision';
+    const isLight = visualMode === 'light';
 
     ctx.clearRect(0, 0, width, height);
+    if (isNight || isLight) {
+      ctx.fillStyle = isNight ? '#060000' : '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+    }
 
     const isCompact = width < 460;
     const pad = { top: 26, right: 20, bottom: 44, left: 60 };
@@ -129,10 +136,10 @@ export function createDataSandboxLab({ getState }) {
     const toY = (y) => pad.top + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
 
     // Grid & ticks
-    ctx.strokeStyle = isNight ? 'rgba(255, 82, 82, 0.16)' : 'rgba(148, 163, 184, 0.14)';
+    ctx.strokeStyle = isNight ? 'rgba(220, 38, 38, 0.22)' : (isLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(148, 163, 184, 0.14)');
     ctx.lineWidth = 1;
     ctx.font = '11px "JetBrains Mono", monospace';
-    ctx.fillStyle = isNight ? '#c95252' : '#94a3b8';
+    ctx.fillStyle = isNight ? '#dc2626' : (isLight ? '#334155' : '#94a3b8');
 
     for (let i = 0; i <= 4; i += 1) {
       const f = i / 4;
@@ -171,7 +178,7 @@ export function createDataSandboxLab({ getState }) {
     ctx.rect(pad.left, pad.top, plotW, plotH);
     ctx.clip();
 
-    ctx.strokeStyle = isNight ? '#ff8a65' : '#fbbf24';
+    ctx.strokeStyle = isNight ? '#ef4444' : (isLight ? '#b45309' : '#fbbf24');
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.moveTo(toX(xMin), toY(labState.slope * xMin + labState.intercept));
@@ -185,7 +192,7 @@ export function createDataSandboxLab({ getState }) {
       const pyTop = toY(pt.y + pt.yErr);
       const pyBot = toY(pt.y - pt.yErr);
 
-      ctx.strokeStyle = isNight ? '#ff5252' : '#38bdf8';
+      ctx.strokeStyle = isNight ? '#dc2626' : (isLight ? '#0369a1' : '#38bdf8');
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(px, pyTop);
@@ -198,11 +205,14 @@ export function createDataSandboxLab({ getState }) {
 
       ctx.beginPath();
       ctx.arc(px, py, 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = isNight ? '#ff8a8a' : '#e0f2fe';
+      ctx.fillStyle = isNight ? '#fca5a5' : (isLight ? '#0284c7' : '#e0f2fe');
       ctx.fill();
     }
 
     ctx.restore();
+    if (isNight) {
+      applyNightVisionCanvasFilter(ctx, els.canvas);
+    }
   }
 
   function render() {

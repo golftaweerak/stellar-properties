@@ -1,4 +1,5 @@
-:root {
+:root,
+html[data-color-mode="dark"]:not([data-theme="night-vision"]) {
   /* Cosmic Dark Observatory Palette */
   --bg-space: #050814;
   --bg-space-deep: #03050d;
@@ -10,7 +11,7 @@
   /* Text Hierarchy */
   --text-primary: #f1f5f9;
   --text-secondary: #b8c4d9;
-  --text-muted: #7c8da8;
+  --text-muted: #94a3b8;
 
   /* Astronomy Accents */
   --accent-primary: #38bdf8;
@@ -18,11 +19,11 @@
   --accent-emerald: #34d399;
   --accent-purple: #a78bfa;
   --accent-rose: #fb7185;
-  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-subtle: rgba(148, 163, 184, 0.18);
   --border-accent: rgba(56, 189, 248, 0.42);
 
   /* Typography */
-  --font-sans: 'Noto Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'IBM Plex Sans Thai', 'Noto Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
 
   /* Spacing & Radii */
@@ -41,24 +42,49 @@
   --z-hud: 10;
   --z-header: 20;
   --z-modal: 50;
+  color-scheme: dark;
+}
+
+/* Light Mode — Clean Bright White Backdrop & High-Contrast Surfaces */
+html[data-color-mode="light"]:not([data-theme="night-vision"]) {
+  --bg-space: #f8fafc;
+  --bg-space-deep: #f1f5f9;
+  --surface-glass: rgba(255, 255, 255, 0.86);
+  --surface-glass-strong: rgba(255, 255, 255, 0.96);
+  --surface-card: rgba(255, 255, 255, 0.90);
+  --surface-subtle: rgba(15, 23, 42, 0.05);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --accent-primary: #0369a1;
+  --accent-gold: #b45309;
+  --accent-emerald: #047857;
+  --accent-purple: #6d28d9;
+  --accent-rose: #be123c;
+  --border-subtle: rgba(15, 23, 42, 0.13);
+  --border-accent: rgba(3, 105, 161, 0.45);
+  --shadow-glass: 0 12px 28px rgba(15, 23, 42, 0.12);
+  color-scheme: light;
 }
 
 /* Night Vision Mode (Red-light adaptation for outdoor telescope observation) */
+html[data-theme="night-vision"],
 [data-theme="night-vision"] {
-  --bg-space: #060101;
+  --bg-space: #050000;
   --bg-space-deep: #020000;
-  --surface-glass: rgba(24, 6, 6, 0.86);
-  --surface-glass-strong: rgba(34, 8, 8, 0.95);
-  --surface-card: rgba(38, 10, 10, 0.78);
-  --surface-subtle: rgba(255, 70, 70, 0.06);
-  --text-primary: #ff7a7a;
-  --text-secondary: #c95252;
-  --text-muted: #8a3434;
-  --accent-primary: #ff5252;
-  --accent-gold: #ff8a65;
-  --accent-emerald: #e57373;
-  --accent-purple: #ff6b6b;
-  --accent-rose: #ff5252;
-  --border-subtle: rgba(255, 82, 82, 0.24);
-  --border-accent: rgba(255, 82, 82, 0.56);
+  --surface-glass: rgba(24, 4, 4, 0.88);
+  --surface-glass-strong: rgba(34, 6, 6, 0.96);
+  --surface-card: rgba(36, 8, 8, 0.80);
+  --surface-subtle: rgba(255, 70, 70, 0.08);
+  --text-primary: #fca5a5;
+  --text-secondary: #f87171;
+  --text-muted: #dc2626;
+  --accent-primary: #ef4444;
+  --accent-gold: #f87171;
+  --accent-emerald: #ef4444;
+  --accent-purple: #f87171;
+  --accent-rose: #fca5a5;
+  --border-subtle: rgba(220, 38, 38, 0.30);
+  --border-accent: rgba(239, 68, 68, 0.56);
+  color-scheme: dark;
 }

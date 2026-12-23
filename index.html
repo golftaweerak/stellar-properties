@@ -1,88 +1,273 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" data-color-mode="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#050814">
+  <meta name="theme-color" content="#060b19">
   <meta name="description" content="ห้องปฏิบัติการสมบัติของดาวฤกษ์: แผนภาพ H–R พร้อมภาพจำลองดาว, กราฟพลังค์, ระบบดาวคู่อุปราคา, พารัลแลกซ์ และคลังโจทย์ IAU 2015">
   <title>สมบัติของดาวฤกษ์ — Stellar Properties Lab</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Kanit:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="styles/tokens.css">
-  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/tokens.css?v=15">
+  <link rel="stylesheet" href="styles/main.css?v=15">
+  <link rel="stylesheet" href="./share/aurora-shell.css?v=4">
 </head>
 <body>
-  <header class="app-header">
-    <div class="header-left">
-      <button type="button" id="toggleSidebarBtn" class="icon-btn" aria-expanded="true" aria-controls="controlSidebar" title="ซ่อน/แสดงแถบตั้งค่าดาว">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-          <path d="M15 4v16"></path>
-        </svg>
-        <span class="btn-label-hide-md">แถบค่าดาว</span>
+  <!-- Red-only luminance color matrix for Night Vision mode -->
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;">
+    <defs>
+      <filter id="nightVisionFilter" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="0.30 0.59 0.11 0 0
+                  0.00 0.00 0.00 0 0
+                  0.00 0.00 0.00 0 0
+                  0.00 0.00 0.00 1 0" />
+      </filter>
+    </defs>
+  </svg>
+
+  <header class="app-header gg-topbar">
+    <div class="gg-topbar-left header-left">
+      <button type="button" id="toggleSidebarBtn" class="gg-menu-pill" aria-expanded="true" aria-controls="controlSidebar" title="ซ่อน/แสดงแถบตั้งค่าดาว">
+        <span>☰</span>
+        <span class="gg-hide-mobile">ตั้งค่าดาว</span>
       </button>
 
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="5" fill="currentColor"/>
-            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <h1 class="brand-title">สมบัติของดาวฤกษ์</h1>
-      </div>
+      <a href="./" class="gg-brand-title gg-brand-link" title="กลับหน้ารวมห้องทดลอง">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="gg-brand-svg">
+          <circle cx="12" cy="12" r="5" fill="currentColor"/>
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-title">สมบัติของดาวฤกษ์</span>
+      </a>
     </div>
 
-    <nav class="main-tabs" role="tablist" aria-label="มุมมองห้องปฏิบัติการ">
+    <nav class="main-tabs gg-main-tabs" role="tablist" aria-label="มุมมองห้องปฏิบัติการ">
       <button type="button" class="view-tab" role="tab" id="tabHr" data-view="hr" aria-selected="true" aria-controls="hrPanel">
         แผนภาพ H–R
       </button>
       <button type="button" class="view-tab" role="tab" id="tabPlanck" data-view="planck" aria-selected="false" aria-controls="planckPanel">
-        สเปกตรัมพลังค์
+        การแผ่รังสีวัตถุดำ
       </button>
       <button type="button" class="view-tab" role="tab" id="tabBinary" data-view="binary" aria-selected="false" aria-controls="binaryPanel">
         ระบบดาวคู่
       </button>
       <button type="button" class="view-tab" role="tab" id="tabLab" data-view="lab" aria-selected="false" aria-controls="labPanel">
-        ระยะทาง &amp; ฝุ่น
+        โชติมาตร &amp; ระยะทาง
       </button>
       <button type="button" class="view-tab" role="tab" id="tabLearn" data-view="learn" aria-selected="false" aria-controls="learnPanel">
         บทเรียน &amp; ฝึกโจทย์
       </button>
     </nav>
 
-    <div class="header-controls">
-      <button type="button" id="formulaDrawerBtn" class="icon-btn" aria-expanded="false" aria-controls="referenceDrawer" title="เปิดแผงสูตรและค่าคงที่ IAU 2015">
-        สูตร IAU
+    <div class="gg-topbar-right header-controls">
+      <button type="button" id="formulaDrawerBtn" class="gg-icon-btn gg-hide-mobile" aria-expanded="false" aria-controls="referenceDrawer" aria-label="สมการและค่าคงที่อ้างอิง" title="สมการและค่าคงที่อ้างอิง">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 5H7l6 7-6 7h11"></path>
+        </svg>
       </button>
-      <button type="button" id="shareLinkBtn" class="icon-btn" title="คัดลอกลิงก์การทดลองปัจจุบัน">
-        แชร์ลิงก์
+      <button type="button" id="nightVisionBtn" class="gg-icon-btn" hidden data-disable-night-vision="true" aria-hidden="true" tabindex="-1" aria-pressed="false" aria-label="โหมดไฟฉายสีแดง">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
       </button>
-      <button type="button" id="nightVisionBtn" class="icon-btn" aria-pressed="false" title="สลับโหมดแสงแดงสำหรับดูดาว (Night Vision)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <button type="button" id="ggColorModeBtn" class="gg-icon-btn" aria-label="สลับโหมดสว่างหรือมืด" title="สลับโหมดสว่าง/มืด">
+        <svg class="gg-theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="gg-theme-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
         </svg>
-        <span class="btn-label-hide-lg">แสงแดง</span>
       </button>
-      <button type="button" id="fullscreenBtn" class="icon-btn" aria-pressed="false" title="ขยายเต็มจอ (F / Esc)">
+      <button type="button" id="shareLinkBtn" class="gg-icon-btn" aria-label="แชร์ลิงก์การทดลอง" title="คัดลอกลิงก์การทดลองปัจจุบัน">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"></circle>
+          <circle cx="6" cy="12" r="3"></circle>
+          <circle cx="18" cy="19" r="3"></circle>
+          <path d="m8.59 13.51 6.83 3.98m-.01-10.98-6.82 3.98"></path>
+        </svg>
+      </button>
+      <button type="button" id="fullscreenBtn" class="gg-icon-btn gg-hide-mobile" aria-pressed="false" aria-label="ขยายเต็มจอ" title="ขยายเต็มจอ (F / Esc)">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
         </svg>
       </button>
-      <button type="button" id="guideBtn" class="icon-btn" title="วิธีใช้งาน">
-        วิธีใช้
+      <button type="button" id="guideBtn" class="gg-icon-btn" aria-label="วิธีใช้งาน" title="วิธีใช้งาน">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <path d="M12 17h.01"></path>
+        </svg>
       </button>
     </div>
   </header>
 
   <div id="shareToast" class="share-toast" role="status" aria-live="polite" hidden></div>
+  <div id="ggSidebarBackdrop" class="gg-sidebar-backdrop"></div>
 
-  <main id="workspaceLayout" class="workspace-layout">
+  <main id="workspaceLayout" class="workspace-layout gg-workspace-main">
+    <aside id="controlSidebar" class="inspector-column gg-aurora-sidebar" aria-label="แผงเลือกดาวและค่าฟิสิกส์">
+      <div class="gg-aurora-surface">
+        <div class="gg-aurora-glow" aria-hidden="true"></div>
+        <div class="gg-sidebar-header">
+          <h2 class="gg-sidebar-title">
+            <svg class="gg-svg-icon gg-anim-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M19.07 4.93l-1.77 1.77M6.7 17.3l-1.77 1.77"></path></svg>
+            <span>แผงตั้งค่าดาวฤกษ์</span>
+          </h2>
+          <button type="button" id="ggSidebarCloseBtn" class="gg-icon-btn" style="width:34px;height:34px;" aria-label="พับเก็บแผงตั้งค่า">✕</button>
+        </div>
+
+        <div class="gg-sidebar-body">
+          <!-- Compact Star Preview + Dust Reddening Swatch (shown on Tabs 2-4 only) -->
+          <section class="panel-card sb-preview-card">
+            <div class="sb-preview-head">
+              <span class="sb-preview-label">ภาพจำลองดาวฤกษ์</span>
+              <div class="vis-mode-switch" role="group" aria-label="สลับมุมมองดาวขนาดย่อ">
+                <button type="button" id="sbViewSurfaceBtn" class="vis-mode-btn" aria-pressed="true">ขนาด &amp; ผิวดาว</button>
+                <button type="button" id="sbViewCutawayBtn" class="vis-mode-btn" aria-pressed="false">โครงสร้างภายใน</button>
+              </div>
+            </div>
+            <div class="sb-preview-canvas-box">
+              <canvas id="sidebarStarPreviewCanvas" class="stage-canvas" aria-label="ภาพจำลองดาวฤกษ์ขนาดย่อ"></canvas>
+            </div>
+            <div class="sb-reddening-row">
+              <span class="sb-swatch-item"><span id="sbReddeningIntrinsic" class="sb-swatch-dot"></span>สีผิวดาว</span>
+              <span class="sb-swatch-arrow" aria-hidden="true">→</span>
+              <span class="sb-swatch-item"><span id="sbReddeningObserved" class="sb-swatch-dot"></span>สีที่สังเกตได้</span>
+              <span id="sbReddeningAvLabel" class="sb-av-tag">Av 0.00</span>
+            </div>
+          </section>
+
+          <section class="panel-card">
+            <h2 class="panel-heading">
+              <span>เลือกดาว &amp; ปรับพารามิเตอร์</span>
+              <span id="spectralClassBadge" class="badge">Class G</span>
+            </h2>
+
+            <div class="star-select-wrap">
+              <label for="starSelect" class="info-label">ดาวฤกษ์มาตรฐาน (28 ดวง)</label>
+              <select id="starSelect" name="starSelect" class="star-select"></select>
+            </div>
+
+            <div class="star-identity">
+              <div id="starColorOrb" class="star-orb" aria-hidden="true"></div>
+              <div class="star-identity-text">
+                <div id="starIdentityName" class="star-identity-name">ดวงอาทิตย์ (Sun) • G2V</div>
+                <div id="starIdentityNote" class="star-identity-meta">ดาวฤกษ์มาตรฐานอ้างอิง IAU 2015</div>
+              </div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-row">
+                <div class="slider-header">
+                  <label for="tempSlider">อุณหภูมิยังผล <span data-tex-inline="T_{\mathrm{eff}}\ (\mathrm{K})">T_eff (K)</span></label>
+                  <output id="tempOut" for="tempSlider">5,772 K</output>
+                </div>
+                <input id="tempSlider" name="tempSlider" class="slider-input" type="range" min="2000" max="40000" step="10" value="5772">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-header">
+                  <label for="radiusLogSlider">รัศมีดาว <span data-tex-inline="R\ (R_\odot)">R (R_sun)</span></label>
+                  <output id="radiusOut" for="radiusLogSlider">1.000 R_sun</output>
+                </div>
+                <input id="radiusLogSlider" name="radiusLogSlider" class="slider-input" type="range" min="-2.301" max="3.000" step="0.005" value="0">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-header">
+                  <label for="distLogSlider">ระยะทาง <span data-tex-inline="d\ (\mathrm{pc})">d (pc)</span></label>
+                  <output id="distOut" for="distLogSlider">10.0 pc</output>
+                </div>
+                <input id="distLogSlider" name="distLogSlider" class="slider-input" type="range" min="0" max="3" step="0.005" value="1">
+              </div>
+            </div>
+
+            <details class="minimal-disclosure-inline">
+              <summary class="disclosure-summary-sm">การสูญสิ้นแสง <span data-tex-inline="A_V">A_V</span> &amp; รีเซ็ตค่า</summary>
+              <div class="slider-group" style="margin-top: 8px;">
+                <div class="slider-row">
+                  <div class="slider-header">
+                    <label for="extSlider">การสูญสิ้นแสง <span data-tex-inline="A_V\ (\mathrm{mag})">A_V (mag)</span></label>
+                    <output id="extOut" for="extSlider">0.00 mag</output>
+                  </div>
+                  <input id="extSlider" name="extSlider" class="slider-input" type="range" min="0" max="4" step="0.02" value="0">
+                </div>
+                <div class="reset-row">
+                  <button type="button" id="resetStarBtn" class="chip-toggle">คืนค่าดาวที่เลือก</button>
+                  <button type="button" id="resetSunBtn" class="chip-toggle">รีเซ็ตเป็นดวงอาทิตย์</button>
+                </div>
+              </div>
+            </details>
+          </section>
+
+          <section class="panel-card">
+            <h2 class="panel-heading">
+              <span>ค่าทางฟิสิกส์หลัก</span>
+              <span class="badge">IAU 2015</span>
+            </h2>
+
+            <div class="readout-grid">
+              <div class="readout-tile">
+                <div class="readout-tile-label"><span data-tex-inline="L\ (\mathrm{W})">L (W)</span></div>
+                <div id="roLumSi" class="readout-tile-val"></div>
+              </div>
+              <div class="readout-tile">
+                <div class="readout-tile-label">ฟลักซ์ผิว <span data-tex-inline="F = \sigma T^4">F = σT⁴</span></div>
+                <div id="roSurfFlux" class="readout-tile-val"></div>
+              </div>
+              <div class="readout-tile">
+                <div class="readout-tile-label"><span data-tex-inline="R\ (\mathrm{m})">R (m)</span></div>
+                <div id="roRadiusSi" class="readout-tile-val"></div>
+              </div>
+              <div class="readout-tile">
+                <div class="readout-tile-label">ระยะ <span data-tex-inline="d\ (\mathrm{ly})">d (ly)</span> &amp; <span data-tex-inline="p">p</span></div>
+                <div id="roDistLy" class="readout-tile-val"></div>
+              </div>
+            </div>
+
+            <details class="clean-disclosure">
+              <summary class="disclosure-summary-sm">ข้อมูลเชิงลึกเพิ่มเติม</summary>
+              <div class="readout-grid" style="margin-top: 8px;">
+                <div class="readout-tile">
+                  <div class="readout-tile-label">ฟลักซ์สังเกต <span data-tex-inline="f(d)">f(d)</span></div>
+                  <div id="roObsFlux" class="readout-tile-val"></div>
+                </div>
+                <div class="readout-tile">
+                  <div class="readout-tile-label"><span data-tex-inline="m_{\mathrm{bol}}\ (+A_V)">m_bol (+A_V)</span></div>
+                  <div id="roAppMbol" class="readout-tile-val"></div>
+                </div>
+                <div class="readout-tile">
+                  <div class="readout-tile-label"><span data-tex-inline="M_V">M_V</span> (ตามองเห็น)</div>
+                  <div id="roAbsMv" class="readout-tile-val"></div>
+                </div>
+                <div class="readout-tile">
+                  <div class="readout-tile-label"><span data-tex-inline="m_V\ (+A_V)">m_V (+A_V)</span></div>
+                  <div id="roAppMv" class="readout-tile-val"></div>
+                </div>
+                <div class="readout-tile">
+                  <div class="readout-tile-label">ความโน้มถ่วง <span data-tex-inline="\log g">log g</span></div>
+                  <div id="roLogG" class="readout-tile-val"></div>
+                </div>
+                <div class="readout-tile">
+                  <div class="readout-tile-label">ความหนาแน่น <span data-tex-inline="\bar{\rho}/\bar{\rho}_\odot">ρ/ρ☉</span></div>
+                  <div id="roDensity" class="readout-tile-val"></div>
+                </div>
+              </div>
+            </details>
+          </section>
+        </div>
+
+        <div id="ggLabSwitcherSlot" class="gg-sidebar-footer"></div>
+      </div>
+    </aside>
+
     <section class="stage-column" aria-label="เวทีจำลองเชิงโต้ตอบ">
       <div id="stageShell" class="stage-shell">
         <div class="stage-viewport">
@@ -94,29 +279,51 @@
                 <button type="button" id="hrAxisObsBtn" class="chip-toggle" aria-pressed="false">สังเกตการณ์ (<span data-tex-inline="M_V">M_V</span> vs <span data-tex-inline="B-V">B−V</span>)</button>
               </div>
               <div class="lab-subbar-group">
+                <button type="button" id="hrGuidesBtn" class="chip-toggle hr-guides-trigger" popovertarget="hrGuidesPopover" aria-haspopup="dialog">
+                  ตัวเลือกแสดงผล ▾
+                </button>
+              </div>
+            </div>
+
+            <div id="hrGuidesPopover" popover="auto" role="dialog" class="hr-guides-popover" aria-label="ตัวเลือกแสดงผลบนแผนภาพ H–R">
+              <div class="hr-guides-popover-head">
+                <span>ตัวเลือกแสดงผลบนแผนภาพ</span>
+                <button type="button" class="hr-guides-close" popovertarget="hrGuidesPopover" popovertargetaction="hide" aria-label="ปิดหน้าต่างตัวเลือกแสดงผลบนแผนภาพ">✕</button>
+              </div>
+              <div class="hr-guides-popover-grid">
                 <button type="button" id="hrToggleRadii" class="chip-toggle" aria-pressed="true">เส้นรัศมี <span data-tex-inline="R">R</span></button>
                 <button type="button" id="hrToggleLumClass" class="chip-toggle" aria-pressed="true">คลาส <span data-tex-inline="\mathrm{Ia\text{–}V}">Ia–V</span></button>
                 <button type="button" id="hrToggleMs" class="chip-toggle" aria-pressed="true">แถบลำดับหลัก</button>
                 <button type="button" id="hrFutureSunToggle" class="chip-toggle" aria-pressed="false">อนาคตดวงอาทิตย์</button>
-                <button type="button" id="hrIsochroneToggle" class="chip-toggle" aria-pressed="false">กระจุกดาว (Turnoff)</button>
+                <button type="button" id="hrIsochroneToggle" class="chip-toggle" aria-pressed="false">อายุกระจุกดาว</button>
               </div>
             </div>
 
             <div class="canvas-stage-wrap">
               <canvas id="hrCanvas" class="stage-canvas" aria-label="แผนภาพแฮร์ตสปรัง-รัสเซลล์ (H-R Diagram)"></canvas>
             </div>
-            <div id="hrHoverChip" class="canvas-status-strip">คลิกหรือลากบนแผนภาพเพื่อดูลักษณะดาวจริง</div>
+            <div id="hrHoverChip" class="canvas-status-strip">คลิกหรือลากบนแผนภาพเพื่อสำรวจสมบัติของดาวฤกษ์</div>
 
             <div id="hrStarPortraitCard" class="hr-portrait-card">
-              <div class="hr-portrait-canvas-box">
-                <canvas id="hrStarVisualCanvas" class="stage-canvas" aria-label="ภาพจำลองลักษณะและขนาดดาวเทียบดวงอาทิตย์"></canvas>
+              <div class="hr-portrait-visual-col">
+                <div class="hr-portrait-canvas-box">
+                  <canvas id="hrStarVisualCanvas" class="stage-canvas" aria-label="ภาพจำลองลักษณะและขนาดดาวเทียบดวงอาทิตย์"></canvas>
+                </div>
+                <div class="hr-absorption-box">
+                  <canvas id="hrAbsorptionCanvas" class="stage-canvas" aria-label="แถบสเปกตรัมดูดกลืน OBAFGKM"></canvas>
+                </div>
               </div>
               <div class="hr-portrait-info">
                 <div class="hr-portrait-head">
                   <span id="hrStarClassLabel" class="badge">ดาวแถบลำดับหลัก (Main Sequence)</span>
+                  <div class="vis-mode-switch" role="group" aria-label="สลับมุมมองลักษณะดาว">
+                    <button type="button" id="hrVisSurfaceBtn" class="vis-mode-btn" aria-pressed="true">ขนาด &amp; ผิวดาว</button>
+                    <button type="button" id="hrVisCutawayBtn" class="vis-mode-btn" aria-pressed="false">โครงสร้างภายใน</button>
+                  </div>
                 </div>
                 <p id="hrStarClassDesc" class="hr-portrait-desc">ช่วงเสถียรของการหลอมไฮโดรเจนเป็นฮีเลียมในแกนกลาง (สมดุลอุทกสถิต)</p>
                 <div id="hrStarMetrics" class="hr-portrait-metrics"></div>
+                <div id="hrHzSummaryLine" class="hr-hz-summary"></div>
               </div>
             </div>
 
@@ -493,9 +700,9 @@
           <div id="learnPanel" class="stage-panel lab-panel" role="tabpanel" aria-labelledby="tabLearn" hidden>
             <div class="trainer-subbar">
               <div class="lab-subbar-group" role="group" aria-label="สลับบทเรียน คลังโจทย์ และโหมดฝึกซ้อม">
-                <button type="button" id="trainerLessonsTab" class="chip-toggle" aria-pressed="true">สรุปเนื้อหา &amp; กับดักข้อสอบ</button>
+                <button type="button" id="trainerLessonsTab" class="chip-toggle" aria-pressed="true">สรุปเนื้อหา &amp; ข้อควรระวัง</button>
                 <button type="button" id="trainerProblemsTab" class="chip-toggle" aria-pressed="false">คลังโจทย์ฝึก (18 ข้อ)</button>
-                <button type="button" id="trainerDrillTab" class="chip-toggle" aria-pressed="false">สุ่มโจทย์ฝึกทำ (Drill)</button>
+                <button type="button" id="trainerDrillTab" class="chip-toggle" aria-pressed="false">สุ่มโจทย์ฝึกทำ</button>
               </div>
               <div class="lab-subbar-group">
                 <button type="button" class="chip-toggle trainer-level-btn" data-tlevel="all" aria-pressed="true">ทั้งหมด</button>
@@ -539,105 +746,6 @@
         </div>
       </div>
     </section>
-
-    <aside id="controlSidebar" class="inspector-column" aria-label="แผงเลือกดาวและค่าฟิสิกส์">
-      <section class="panel-card">
-        <h2 class="panel-heading">
-          <span>เลือกดาว &amp; ปรับพารามิเตอร์</span>
-          <span id="spectralClassBadge" class="badge">Class G</span>
-        </h2>
-
-        <div class="star-select-wrap">
-          <label for="starSelect" class="info-label">ดาวฤกษ์มาตรฐาน (28 ดวง)</label>
-          <select id="starSelect" name="starSelect" class="star-select"></select>
-        </div>
-
-        <div class="star-identity">
-          <div id="starColorOrb" class="star-orb" aria-hidden="true"></div>
-          <div class="star-identity-text">
-            <div id="starIdentityName" class="star-identity-name">ดวงอาทิตย์ (Sun) • G2V</div>
-            <div id="starIdentityNote" class="star-identity-meta">ดาวฤกษ์มาตรฐานอ้างอิง IAU 2015</div>
-          </div>
-        </div>
-
-        <div class="slider-group">
-          <div class="slider-row">
-            <div class="slider-header">
-              <label for="tempSlider">อุณหภูมิยังผล <span data-tex-inline="T_{\mathrm{eff}}\ (\mathrm{K})">T_eff (K)</span></label>
-              <output id="tempOut" for="tempSlider">5,772 K</output>
-            </div>
-            <input id="tempSlider" name="tempSlider" class="slider-input" type="range" min="2000" max="40000" step="10" value="5772">
-          </div>
-
-          <div class="slider-row">
-            <div class="slider-header">
-              <label for="radiusLogSlider">รัศมีดาว <span data-tex-inline="R\ (R_\odot)">R (R_sun)</span></label>
-              <output id="radiusOut" for="radiusLogSlider">1.000 R_sun</output>
-            </div>
-            <input id="radiusLogSlider" name="radiusLogSlider" class="slider-input" type="range" min="-2.301" max="3.000" step="0.005" value="0">
-          </div>
-
-          <div class="slider-row">
-            <div class="slider-header">
-              <label for="distLogSlider">ระยะทาง <span data-tex-inline="d\ (\mathrm{pc})">d (pc)</span></label>
-              <output id="distOut" for="distLogSlider">10.0 pc</output>
-            </div>
-            <input id="distLogSlider" name="distLogSlider" class="slider-input" type="range" min="0" max="3" step="0.005" value="1">
-          </div>
-        </div>
-
-        <details class="minimal-disclosure-inline">
-          <summary class="disclosure-summary-sm">การสูญสิ้นแสง <span data-tex-inline="A_V">A_V</span> &amp; รีเซ็ตค่า</summary>
-          <div class="slider-group" style="margin-top: 8px;">
-            <div class="slider-row">
-              <div class="slider-header">
-                <label for="extSlider">การสูญสิ้นแสง <span data-tex-inline="A_V\ (\mathrm{mag})">A_V (mag)</span></label>
-                <output id="extOut" for="extSlider">0.00 mag</output>
-              </div>
-              <input id="extSlider" name="extSlider" class="slider-input" type="range" min="0" max="4" step="0.02" value="0">
-            </div>
-            <div class="reset-row">
-              <button type="button" id="resetStarBtn" class="chip-toggle">คืนค่าดาวที่เลือก</button>
-              <button type="button" id="resetSunBtn" class="chip-toggle">รีเซ็ตเป็นดวงอาทิตย์</button>
-            </div>
-          </div>
-        </details>
-      </section>
-
-      <section class="panel-card">
-        <h2 class="panel-heading">
-          <span>ค่าทางฟิสิกส์หลัก</span>
-          <span class="badge">IAU 2015</span>
-        </h2>
-
-        <div class="readout-grid">
-          <div class="readout-tile">
-            <div class="readout-tile-label"><span data-tex-inline="L\ (\mathrm{W})">L (W)</span></div>
-            <div id="roLumSi" class="readout-tile-val"></div>
-          </div>
-          <div class="readout-tile">
-            <div class="readout-tile-label">ฟลักซ์ผิว <span data-tex-inline="F = \sigma T^4">F = σT⁴</span></div>
-            <div id="roSurfFlux" class="readout-tile-val"></div>
-          </div>
-          <div class="readout-tile">
-            <div class="readout-tile-label"><span data-tex-inline="R\ (\mathrm{m})">R (m)</span></div>
-            <div id="roRadiusSi" class="readout-tile-val"></div>
-          </div>
-          <div class="readout-tile">
-            <div class="readout-tile-label">ระยะ <span data-tex-inline="d\ (\mathrm{ly})">d (ly)</span> &amp; <span data-tex-inline="p">p</span></div>
-            <div id="roDistLy" class="readout-tile-val"></div>
-          </div>
-          <div class="readout-tile">
-            <div class="readout-tile-label">ฟลักซ์สังเกต <span data-tex-inline="f(d)">f(d)</span></div>
-            <div id="roObsFlux" class="readout-tile-val"></div>
-          </div>
-          <div class="readout-tile">
-            <div class="readout-tile-label"><span data-tex-inline="m_{\mathrm{bol}}\ (+A_V)">m_bol (+A_V)</span></div>
-            <div id="roAppMbol" class="readout-tile-val"></div>
-          </div>
-        </div>
-      </section>
-    </aside>
   </main>
 
   <footer class="app-footer">
@@ -647,7 +755,7 @@
   <div id="referenceDrawerBackdrop" class="ref-drawer-backdrop" hidden></div>
   <aside id="referenceDrawer" class="ref-drawer" role="dialog" aria-modal="true" aria-labelledby="refDrawerTitle" hidden>
     <div class="guide-header">
-      <h2 id="refDrawerTitle">สูตรลัด &amp; ค่าคงที่มาตรฐาน IAU 2015</h2>
+      <h2 id="refDrawerTitle">สมการฟิสิกส์ดาราศาสตร์และค่าคงที่อ้างอิง (IAU 2015)</h2>
       <button type="button" id="closeRefDrawerBtn" class="icon-btn" aria-label="ปิดแผงสูตรและค่าคงที่">ปิด</button>
     </div>
     <div class="ref-drawer-body">
@@ -704,15 +812,71 @@
       <p>สำรวจฟิสิกส์ของดาวฤกษ์ได้อิสระจาก 5 แท็บหลักด้านบน:</p>
       <ul>
         <li><strong>แผนภาพ H–R:</strong> คลิกหรือลากจุดใดก็ได้บนแผนภาพเพื่อดูลักษณะดาวจริง สี อุณหภูมิ รัศมีเทียบดวงอาทิตย์ และประเภทของดาวทันที</li>
-        <li><strong>สเปกตรัมพลังค์:</strong> ปรับสเกล Linear/Log เทียบดาวคู่และแถบฟิลเตอร์ <span data-tex-inline="U\text{-}B\text{-}V">U-B-V</span></li>
+        <li><strong>การแผ่รังสีวัตถุดำ:</strong> ปรับสเกล Linear/Log เทียบดาวคู่และแถบฟิลเตอร์ <span data-tex-inline="U\text{-}B\text{-}V">U-B-V</span></li>
         <li><strong>ระบบดาวคู่:</strong> ชมแอนิเมชันวงโคจรรอบจุดศูนย์กลางมวลพร้อมกราฟแสงอุปราคา (Light Curve) และเลือกเปิดกราฟความเร็วเชิงรัศมี RV ได้</li>
-        <li><strong>ระยะทาง &amp; ฝุ่น:</strong> คำนวณพารัลแลกซ์ ผลกระทบของม่านฝุ่น <span data-tex-inline="A_V">A_V</span> อุณหภูมิสมดุลดาวเคราะห์ และฟิตกราฟข้อมูลจำลอง</li>
+        <li><strong>โชติมาตร &amp; ระยะทาง:</strong> คำนวณพารัลแลกซ์ ผลกระทบของม่านฝุ่น <span data-tex-inline="A_V">A_V</span> อุณหภูมิสมดุลดาวเคราะห์ และฟิตกราฟข้อมูลจำลอง</li>
         <li><strong>บทเรียน &amp; ฝึกโจทย์:</strong> อ่านสรุปบทเรียนพร้อมปุ่ม <em>ทดลองบนกราฟ</em> ทำคลังโจทย์ 18 ข้อ หรือสุ่มโจทย์ฝึกทำพร้อมเฉลยละเอียด KaTeX</li>
         <li><strong>คีย์ลัด:</strong> กด <kbd>F</kbd> เพื่อขยายเต็มจอ และ <kbd>Esc</kbd> เพื่อออกจากเต็มจอหรือปิดแผงสูตร</li>
       </ul>
     </div>
   </dialog>
 
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=15"></script>
+  <script type="module">
+    import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js';
+
+    const root = document.documentElement;
+    const colorBtn = document.getElementById('ggColorModeBtn');
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+    function syncThemeColorMeta() {
+      if (!themeMeta) return;
+      if (root.getAttribute('data-color-mode') === 'light') themeMeta.setAttribute('content', '#f8fafc');
+      else themeMeta.setAttribute('content', '#060b19');
+    }
+
+    // Night-Vision Red is disabled on Stellar Properties (preserve localStorage for Planisphere)
+    if (root.getAttribute('data-theme') === 'night-vision') {
+      root.removeAttribute('data-theme');
+    }
+
+    const sidebarCtrl = initAuroraSidebar({
+      sidebarId: 'controlSidebar',
+      toggleBtnId: 'toggleSidebarBtn',
+      closeBtnId: 'ggSidebarCloseBtn',
+      backdropId: 'ggSidebarBackdrop',
+      defaultOpenDesktop: true,
+      edgeSwipePx: 24,
+      currentLab: 'stellar'
+    });
+    window.__ggSidebarCtrl = sidebarCtrl;
+    syncThemeColorMeta();
+
+    colorBtn?.addEventListener('click', () => {
+      toggleColorMode();
+      syncThemeColorMeta();
+    });
+
+    document.getElementById('controlSidebar')?.addEventListener('transitionend', (e) => {
+      if (e.propertyName === 'transform') {
+        window.dispatchEvent(new Event('resize'));
+      }
+    });
+
+    // Anchor #hrGuidesPopover directly below #hrGuidesBtn
+    const hrGuidesBtn = document.getElementById('hrGuidesBtn');
+    const hrGuidesPopover = document.getElementById('hrGuidesPopover');
+    if (hrGuidesBtn && hrGuidesPopover) {
+      hrGuidesPopover.addEventListener('toggle', () => {
+        if (!hrGuidesPopover.matches(':popover-open')) return;
+        const r = hrGuidesBtn.getBoundingClientRect();
+        const popW = hrGuidesPopover.offsetWidth || 260;
+        const left = Math.max(12, Math.min(window.innerWidth - popW - 12, r.right - popW));
+        const top = Math.min(window.innerHeight - 160, r.bottom + 8);
+        hrGuidesPopover.style.left = `${left}px`;
+        hrGuidesPopover.style.top = `${top}px`;
+      });
+    }
+  </script>
 </body>
 </html>
