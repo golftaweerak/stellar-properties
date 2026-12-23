@@ -330,8 +330,16 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
         });
         ctx.stroke();
 
-        // Subtle radius label in open space (0.1 R_sun moved to 5600 K, clear of Proxima Centauri)
-        const tLbl = rVal === 0.1 ? 5600 : 3200;
+        // Subtle radius label in open space (adjusted on compact screens to avoid star collisions)
+        let tLbl = rVal === 0.1 ? 5600 : 3200;
+        if (isCompact) {
+          if (rVal === 1000) tLbl = 5400;
+          else if (rVal === 100) tLbl = 6800;
+          else if (rVal === 10) tLbl = 3100;
+          else if (rVal === 1) tLbl = 3000;
+          else if (rVal === 0.1) tLbl = 6400;
+          else if (rVal === 0.01) tLbl = 14000;
+        }
         const lumLbl = luminositySolar(rVal, tLbl);
         const lx = toX({ tEffK: tLbl });
         const ly = toY({ luminositySolar: lumLbl, tEffK: tLbl });
@@ -347,12 +355,19 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
 
     // 2) Luminosity Classes (Ia, Ib, III, V, WD)
     if (labState.showLumClass) {
-      const regions = [
-        { label: 'Ia / Ib (ดาวยักษ์ใหญ่)', t: 8500, l: 1.5e5 },
-        { label: 'III (ดาวยักษ์)', t: 4300, l: 180 },
-        { label: 'V (แถบลำดับหลัก)', t: 7200, l: 0.45 },
-        { label: 'WD (ดาวแคระขาว)', t: 10500, l: 0.0022 },
-      ];
+      const regions = isCompact
+        ? [
+            { label: 'Ia–Ib', t: 8500, l: 1.5e5 },
+            { label: 'III', t: 4900, l: 260 },
+            { label: 'V', t: 7600, l: 0.35 },
+            { label: 'WD', t: 15500, l: 0.0012 },
+          ]
+        : [
+            { label: 'Ia / Ib (ดาวยักษ์ใหญ่)', t: 8500, l: 1.5e5 },
+            { label: 'III (ดาวยักษ์)', t: 4300, l: 180 },
+            { label: 'V (แถบลำดับหลัก)', t: 7200, l: 0.45 },
+            { label: 'WD (ดาวแคระขาว)', t: 10500, l: 0.0022 },
+          ];
       ctx.font = '600 11px "Noto Sans Thai", sans-serif';
       ctx.fillStyle = isNight ? 'rgba(255, 122, 122, 0.48)' : (isLight ? 'rgba(51, 65, 85, 0.58)' : 'rgba(203, 213, 225, 0.36)');
       ctx.textAlign = 'center';
@@ -488,9 +503,15 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
         let ly = sy + 4;
         if (star.id === 'vega') ly = sy - 10;
         else if (star.id === 'sirius-a') { lx = sx - 10; ly = sy + 14; ctx.textAlign = 'right'; }
-        else if (star.id === 'sirius-b') { lx = sx - 10; ly = sy - 10; ctx.textAlign = 'right'; }
+        else if (star.id === 'sirius-b') {
+          if (isCompact) { lx = sx + 8; ly = sy - 8; ctx.textAlign = 'left'; }
+          else { lx = sx - 10; ly = sy - 10; ctx.textAlign = 'right'; }
+        }
         else if (star.id === 'sun') { lx = sx + 14; ly = sy - 12; ctx.textAlign = 'left'; }
-        else if (star.id === 'proxima-centauri') { lx = sx - 8; ly = sy - 12; ctx.textAlign = 'right'; }
+        else if (star.id === 'proxima-centauri') {
+          if (isCompact) { lx = sx - 8; ly = sy + 14; ctx.textAlign = 'right'; }
+          else { lx = sx - 8; ly = sy - 12; ctx.textAlign = 'right'; }
+        }
         else if (star.id === 'betelgeuse') ly = sy - 9;
         else if (star.id === 'antares') ly = sy + 13;
         ctx.fillText(star.nameEn, lx, ly);
