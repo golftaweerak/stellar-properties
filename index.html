@@ -13,8 +13,8 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Kanit:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="styles/tokens.css?v=18">
-  <link rel="stylesheet" href="styles/main.css?v=18">
+  <link rel="stylesheet" href="styles/tokens.css?v=21">
+  <link rel="stylesheet" href="styles/main.css?v=21">
   <link rel="stylesheet" href="./share/aurora-shell.css?v=5">
 </head>
 <body>
@@ -33,8 +33,8 @@
   <header class="app-header gg-topbar">
     <div class="gg-topbar-left header-left">
       <button type="button" id="toggleSidebarBtn" class="gg-menu-pill" aria-expanded="true" aria-controls="controlSidebar" title="ซ่อน/แสดงแถบตั้งค่าดาว">
-        <span>☰</span>
-        <span class="gg-hide-mobile">ตั้งค่าดาว</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
+        <span class="sp-menu-label">ตั้งค่าดาว</span>
       </button>
 
       <a href="./" class="gg-brand-title gg-brand-link">
@@ -295,6 +295,14 @@
               </div>
             </div>
 
+            <div class="hr-quick-chips" id="hrQuickFilterChips" role="group" aria-label="ตัวช่วยแสดงผลด่วนบนแผนภาพ H-R">
+              <button type="button" id="hrQuickRadii" class="chip-toggle hr-quick-chip" aria-pressed="true">เส้นรัศมีคงที่</button>
+              <button type="button" id="hrQuickLumClass" class="chip-toggle hr-quick-chip" aria-pressed="true">คลาสกำลังส่องสว่าง</button>
+              <button type="button" id="hrQuickMs" class="chip-toggle hr-quick-chip" aria-pressed="true">แถบลำดับหลัก</button>
+              <button type="button" id="hrQuickFutureSun" class="chip-toggle hr-quick-chip" aria-pressed="false">วิวัฒนาการดวงอาทิตย์</button>
+              <button type="button" id="hrQuickIsochrone" class="chip-toggle hr-quick-chip" aria-pressed="false">อายุกระจุกดาว</button>
+            </div>
+
             <div id="hrGuidesPopover" popover="auto" role="dialog" class="hr-guides-popover" aria-label="ตัวเลือกแสดงผลบนแผนภาพ H–R">
               <div class="hr-guides-popover-head">
                 <span>ตัวเลือกแสดงผลบนแผนภาพ</span>
@@ -508,38 +516,44 @@
                   <input id="binIncSlider" name="binIncSlider" class="slider-input" type="range" min="0" max="90" step="0.5" value="88">
                 </div>
                 <div class="slider-row">
-                  <div class="slider-header"><label for="binM1Slider"><span data-tex-inline="M_1\ (M_\odot)">M₁ (M_sun)</span></label><output id="binM1Out">2.0 M_sun</output></div>
-                  <input id="binM1Slider" name="binM1Slider" class="slider-input" type="range" min="0.5" max="15.0" step="0.1" value="2.0">
-                </div>
-                <div class="slider-row">
-                  <div class="slider-header"><label for="binQSlider">อัตราส่วนมวล <span data-tex-inline="q = M_2/M_1">q</span></label><output id="binQOut">0.50</output></div>
-                  <input id="binQSlider" name="binQSlider" class="slider-input" type="range" min="0.15" max="1.0" step="0.05" value="0.50">
-                </div>
-                <div class="slider-row">
-                  <div class="slider-header"><label for="binR1Slider"><span data-tex-inline="R_1\ (R_\odot)">R₁ (R_sun)</span></label><output id="binR1Out">2.0 R_sun</output></div>
-                  <input id="binR1Slider" name="binR1Slider" class="slider-input" type="range" min="0.02" max="6.0" step="0.02" value="2.0">
-                </div>
-                <div class="slider-row">
-                  <div class="slider-header"><label for="binR2Slider"><span data-tex-inline="R_2\ (R_\odot)">R₂ (R_sun)</span></label><output id="binR2Out">1.0 R_sun</output></div>
-                  <input id="binR2Slider" name="binR2Slider" class="slider-input" type="range" min="0.3" max="5.0" step="0.1" value="1.0">
-                </div>
-                <div class="slider-row">
-                  <div class="slider-header"><label for="binT1Slider"><span data-tex-inline="T_1\ (\mathrm{K})">T₁ (K)</span></label><output id="binT1Out">9,000 K</output></div>
-                  <input id="binT1Slider" name="binT1Slider" class="slider-input" type="range" min="3000" max="30000" step="200" value="9000">
-                </div>
-                <div class="slider-row">
-                  <div class="slider-header"><label for="binT2Slider"><span data-tex-inline="T_2\ (\mathrm{K})">T₂ (K)</span></label><output id="binT2Out">5,000 K</output></div>
-                  <input id="binT2Slider" name="binT2Slider" class="slider-input" type="range" min="2600" max="20000" step="200" value="5000">
-                </div>
-                <div class="slider-row">
                   <div class="slider-header"><label for="binSepSlider">ระยะห่าง <span data-tex-inline="a\ (R_\odot)">a (R_sun)</span></label><output id="binSepOut">10.0 R_sun</output></div>
                   <input id="binSepSlider" name="binSepSlider" class="slider-input" type="range" min="3.5" max="30" step="0.2" value="10.0">
                 </div>
-                <div id="binVsysWrap" class="slider-row" hidden>
-                  <div class="slider-header"><label for="binVsysSlider"><span data-tex-inline="v_{\mathrm{sys}}\ (\mathrm{km/s})">v_sys (km/s)</span></label><output id="binVsysOut">+15 km/s</output></div>
-                  <input id="binVsysSlider" name="binVsysSlider" class="slider-input" type="range" min="-60" max="60" step="1" value="15">
+                <div class="slider-row">
+                  <div class="slider-header"><label for="binM1Slider"><span data-tex-inline="M_1\ (M_\odot)">M₁ (M_sun)</span></label><output id="binM1Out">2.0 M_sun</output></div>
+                  <input id="binM1Slider" name="binM1Slider" class="slider-input" type="range" min="0.5" max="15.0" step="0.1" value="2.0">
                 </div>
               </div>
+
+              <details class="clean-disclosure binary-adv-disclosure" id="binAdvancedDetails">
+                <summary class="disclosure-summary-sm">พารามิเตอร์ดาวคู่ขั้นสูง (อัตราส่วนมวล q, รัศมี R₁/R₂, อุณหภูมิ T₁/T₂)</summary>
+                <div class="field-grid" style="margin-top: 8px;">
+                  <div class="slider-row">
+                    <div class="slider-header"><label for="binQSlider">อัตราส่วนมวล <span data-tex-inline="q = M_2/M_1">q</span></label><output id="binQOut">0.50</output></div>
+                    <input id="binQSlider" name="binQSlider" class="slider-input" type="range" min="0.15" max="1.0" step="0.05" value="0.50">
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-header"><label for="binR1Slider"><span data-tex-inline="R_1\ (R_\odot)">R₁ (R_sun)</span></label><output id="binR1Out">2.0 R_sun</output></div>
+                    <input id="binR1Slider" name="binR1Slider" class="slider-input" type="range" min="0.02" max="6.0" step="0.02" value="2.0">
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-header"><label for="binR2Slider"><span data-tex-inline="R_2\ (R_\odot)">R₂ (R_sun)</span></label><output id="binR2Out">1.0 R_sun</output></div>
+                    <input id="binR2Slider" name="binR2Slider" class="slider-input" type="range" min="0.3" max="5.0" step="0.1" value="1.0">
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-header"><label for="binT1Slider"><span data-tex-inline="T_1\ (\mathrm{K})">T₁ (K)</span></label><output id="binT1Out">9,000 K</output></div>
+                    <input id="binT1Slider" name="binT1Slider" class="slider-input" type="range" min="3000" max="30000" step="200" value="9000">
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-header"><label for="binT2Slider"><span data-tex-inline="T_2\ (\mathrm{K})">T₂ (K)</span></label><output id="binT2Out">5,000 K</output></div>
+                    <input id="binT2Slider" name="binT2Slider" class="slider-input" type="range" min="2600" max="20000" step="200" value="5000">
+                  </div>
+                  <div id="binVsysWrap" class="slider-row" hidden>
+                    <div class="slider-header"><label for="binVsysSlider"><span data-tex-inline="v_{\mathrm{sys}}\ (\mathrm{km/s})">v_sys (km/s)</span></label><output id="binVsysOut">+15 km/s</output></div>
+                    <input id="binVsysSlider" name="binVsysSlider" class="slider-input" type="range" min="-60" max="60" step="1" value="15">
+                  </div>
+                </div>
+              </details>
 
               <div class="metric-pair-list">
                 <div class="metric-pair"><span>รัศมี Roche Lobe (Eggleton)</span><strong id="binRocheOut"></strong></div>
@@ -831,7 +845,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="js/app.js?v=18"></script>
+  <script type="module" src="js/app.js?v=21"></script>
   <script type="module">
     import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js';
 

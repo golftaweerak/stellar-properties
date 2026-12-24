@@ -70,6 +70,11 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     toggleRadii: document.getElementById('hrToggleRadii'),
     toggleLumClass: document.getElementById('hrToggleLumClass'),
     toggleMs: document.getElementById('hrToggleMs'),
+    quickRadii: document.getElementById('hrQuickRadii'),
+    quickLumClass: document.getElementById('hrQuickLumClass'),
+    quickMs: document.getElementById('hrQuickMs'),
+    quickFutureSun: document.getElementById('hrQuickFutureSun'),
+    quickIsochrone: document.getElementById('hrQuickIsochrone'),
     futureSunToggle: document.getElementById('hrFutureSunToggle'),
     futureSunDrawer: document.getElementById('hrFutureSunDrawer'),
     futureSunSlider: document.getElementById('hrFutureSunSlider'),
@@ -160,6 +165,11 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     els.toggleMs?.setAttribute('aria-pressed', String(labState.showMs));
     els.futureSunToggle?.setAttribute('aria-pressed', String(labState.showFutureSun));
     els.isochroneToggle?.setAttribute('aria-pressed', String(labState.showIsochrone));
+    els.quickRadii?.setAttribute('aria-pressed', String(labState.showRadii));
+    els.quickLumClass?.setAttribute('aria-pressed', String(labState.showLumClass));
+    els.quickMs?.setAttribute('aria-pressed', String(labState.showMs));
+    els.quickFutureSun?.setAttribute('aria-pressed', String(labState.showFutureSun));
+    els.quickIsochrone?.setAttribute('aria-pressed', String(labState.showIsochrone));
 
     if (els.futureSunDrawer) {
       els.futureSunDrawer.hidden = !labState.showFutureSun;
@@ -641,36 +651,35 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
       labState.axisMode = 'observational';
       render();
     });
-    els.toggleRadii?.addEventListener('click', () => {
-      labState.showRadii = !labState.showRadii;
-      render();
-    });
-    els.toggleLumClass?.addEventListener('click', () => {
-      labState.showLumClass = !labState.showLumClass;
-      render();
-    });
-    els.toggleMs?.addEventListener('click', () => {
-      labState.showMs = !labState.showMs;
-      render();
-    });
-    els.futureSunToggle?.addEventListener('click', () => {
+    const toggleRadiiFn = () => { labState.showRadii = !labState.showRadii; render(); };
+    const toggleLumClassFn = () => { labState.showLumClass = !labState.showLumClass; render(); };
+    const toggleMsFn = () => { labState.showMs = !labState.showMs; render(); };
+    const toggleFutureSunFn = () => {
       labState.showFutureSun = !labState.showFutureSun;
       if (labState.showFutureSun) {
         const st = SOLAR_EVOLUTION_STAGES[labState.futureSunIndex];
         if (st) setState({ tempK: st.tEffK, radiusSolar: st.radiusSolar });
       }
       render();
-    });
+    };
+    const toggleIsochroneFn = () => { labState.showIsochrone = !labState.showIsochrone; render(); };
+
+    els.toggleRadii?.addEventListener('click', toggleRadiiFn);
+    els.quickRadii?.addEventListener('click', toggleRadiiFn);
+    els.toggleLumClass?.addEventListener('click', toggleLumClassFn);
+    els.quickLumClass?.addEventListener('click', toggleLumClassFn);
+    els.toggleMs?.addEventListener('click', toggleMsFn);
+    els.quickMs?.addEventListener('click', toggleMsFn);
+    els.futureSunToggle?.addEventListener('click', toggleFutureSunFn);
+    els.quickFutureSun?.addEventListener('click', toggleFutureSunFn);
     els.futureSunSlider?.addEventListener('input', () => {
       labState.futureSunIndex = Number.parseInt(els.futureSunSlider.value, 10);
       const st = SOLAR_EVOLUTION_STAGES[labState.futureSunIndex];
       if (st) setState({ tempK: st.tEffK, radiusSolar: st.radiusSolar });
       render();
     });
-    els.isochroneToggle?.addEventListener('click', () => {
-      labState.showIsochrone = !labState.showIsochrone;
-      render();
-    });
+    els.isochroneToggle?.addEventListener('click', toggleIsochroneFn);
+    els.quickIsochrone?.addEventListener('click', toggleIsochroneFn);
     els.clusterAgeSlider?.addEventListener('input', () => {
       labState.clusterLogAgeYr = Number.parseFloat(els.clusterAgeSlider.value);
       render();
