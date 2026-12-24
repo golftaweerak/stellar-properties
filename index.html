@@ -13,8 +13,8 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Kanit:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="styles/tokens.css?v=17">
-  <link rel="stylesheet" href="styles/main.css?v=17">
+  <link rel="stylesheet" href="styles/tokens.css?v=18">
+  <link rel="stylesheet" href="styles/main.css?v=18">
   <link rel="stylesheet" href="./share/aurora-shell.css?v=4">
 </head>
 <body>
@@ -505,7 +505,7 @@
                 </div>
                 <div class="slider-row">
                   <div class="slider-header"><label for="binIncSlider">มุมเอียงระนาบ <span data-tex-inline="i">i</span></label><output id="binIncOut">88°</output></div>
-                  <input id="binIncSlider" name="binIncSlider" class="slider-input" type="range" min="15" max="90" step="0.5" value="88">
+                  <input id="binIncSlider" name="binIncSlider" class="slider-input" type="range" min="0" max="90" step="0.5" value="88">
                 </div>
                 <div class="slider-row">
                   <div class="slider-header"><label for="binM1Slider"><span data-tex-inline="M_1\ (M_\odot)">M₁ (M_sun)</span></label><output id="binM1Out">2.0 M_sun</output></div>
@@ -831,7 +831,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="js/app.js?v=17"></script>
+  <script type="module" src="js/app.js?v=18"></script>
   <script type="module">
     import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js';
 

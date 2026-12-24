@@ -314,6 +314,25 @@ test('Roche Lobe Eggleton geometry, L1 contour, proximity effects, and Type Ia S
   assert.ok(sn.dm15B >= 0.95 && sn.dm15B <= 1.30, `dm15(B) = ${sn.dm15B}`);
   const day100 = typeIaSupernovaStateAtDay(100, 0.6, sn.fPeak);
   assert.ok(day100.absMagB > -17.0 && day100.ejectaRadiusAu > 500);
+
+  // Face-on inclination (i = 0 deg) produces completely flat light curve & zero RV amplitudes even with proximity effects
+  const faceOnParams = {
+    m1Solar: 2.0,
+    m2Solar: 1.0,
+    r1Solar: 3.92,
+    r2Solar: 1.0,
+    t1K: 3000,
+    t2K: 20000,
+    separationSolar: 7.9,
+    inclinationDeg: 0,
+    effects: { gravityDarkening: true, reflection: true, limbDarkening: true },
+  };
+  const lcFaceOn = sampleEclipsingLightCurve(faceOnParams, 80);
+  const ampFaceOn = spectroscopicBinaryAmplitudes(faceOnParams);
+  assert.equal(lcFaceOn.isEclipsing, false);
+  assert.ok(Math.max(...lcFaceOn.points.map((p) => Math.abs(p.deltaMag))) < 1e-12);
+  assert.equal(ampFaceOn.k1KmS, 0);
+  assert.equal(ampFaceOn.k2KmS, 0);
 });
 
 test('Canvas LaTeX math tokenizer parses scripts, italics, roman groups, and scientific notation', () => {

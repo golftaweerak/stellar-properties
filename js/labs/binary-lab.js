@@ -295,13 +295,18 @@ export function createBinaryLab({ getState }) {
           els.depthOut,
           String.raw`\Delta m_{\mathrm{pri}} = ${lc.primaryDepthMag.toFixed(3)},\ \Delta m_{\mathrm{sec}} = ${lc.secondaryDepthMag.toFixed(3)}\ \mathrm{mag}\ (${lc.roche.lightCurveClass})`,
         );
-      } else if (lc.roche.morphology !== 'detached' && (labState.gravityDarkening || labState.reflection)) {
-        renderInlineTex(
-          els.depthOut,
-          String.raw`\text{ไม่มีอุปราคา แต่มี Ellipsoidal / Reflection}\ (${lc.roche.lightCurveClass})`,
-        );
       } else {
-        els.depthOut.textContent = 'ไม่เกิดอุปราคา ณ มุมเอียงนี้';
+        const maxDeltaMag = Math.max(0, ...lc.points.map((pt) => pt.deltaMag));
+        if (maxDeltaMag >= 0.002 && (labState.gravityDarkening || labState.reflection)) {
+          renderInlineTex(
+            els.depthOut,
+            String.raw`\text{ไม่มีอุปราคา แต่มี Ellipsoidal / Reflection}\ (\Delta m \approx ${maxDeltaMag.toFixed(3)}\ \mathrm{mag})`,
+          );
+        } else if (labState.inclinationDeg <= 0.05) {
+          els.depthOut.textContent = 'มุมมองด้านบนตรง (i = 0°) • กราฟแสงแบนราบ (Δm = 0.000 mag)';
+        } else {
+          els.depthOut.textContent = 'ไม่เกิดอุปราคา ณ มุมเอียงนี้';
+        }
       }
     }
 
@@ -535,11 +540,13 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
       { k1KmS: rvCurve.k1KmS, k2KmS: rvCurve.k2KmS, vSysKmS: labState.vSysKmS },
       labState.phase,
     );
-    const invMass = inverseBinaryMassSin3i({
-      periodDays: rvCurve.periodDays,
-      k1KmS: rvCurve.k1KmS,
-      k2KmS: rvCurve.k2KmS,
-    });
+    const invMass = rvCurve.k1KmS > 0 && rvCurve.k2KmS > 0
+      ? inverseBinaryMassSin3i({
+        periodDays: rvCurve.periodDays,
+        k1KmS: rvCurve.k1KmS,
+        k2KmS: rvCurve.k2KmS,
+      })
+      : { m1Sin3iSolar: 0, m2Sin3iSolar: 0, totalSin3iSolar: 0, q: labState.qRatio };
     const snLc = labState.sn1aExploded ? typeIaSupernovaLightCurve(120, 120, 0.6) : null;
     const snState = labState.sn1aExploded ? typeIaSupernovaStateAtDay(labState.sn1aDay, 0.6, snLc.fPeak) : null;
     const isNight = appState.nightVision;
