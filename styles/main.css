@@ -2317,27 +2317,19 @@ html[data-color-mode="light"]:not([data-theme="night-vision"]) .clean-disclosure
     height: 34px !important;
   }
 
-  #toggleSidebarBtn {
-    width: auto !important;
-    min-height: 36px !important;
-    height: 36px !important;
-    padding: 0 10px !important;
-    gap: 5px !important;
-    white-space: nowrap !important;
-  }
-
-  .sp-menu-label {
-    display: inline !important;
-    font-size: 0.78rem !important;
-    font-weight: 600 !important;
-  }
-
   .gg-brand-title {
     font-size: 0.86rem !important;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+}
+
+/* Landscape Viewport Rescue: remove bottom tab padding since tabs sit in 42px top header */
+@media (max-height: 540px) and (min-width: 560px) {
+  main#workspaceLayout.workspace-layout.gg-workspace-main {
+    padding: 8px 10px 14px !important;
   }
 }
 

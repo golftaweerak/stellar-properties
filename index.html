@@ -13,9 +13,9 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Kanit:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="styles/tokens.css?v=22">
-  <link rel="stylesheet" href="styles/main.css?v=22">
-  <link rel="stylesheet" href="./share/aurora-shell.css?v=5">
+  <link rel="stylesheet" href="styles/tokens.css?v=23">
+  <link rel="stylesheet" href="styles/main.css?v=23">
+  <link rel="stylesheet" href="./share/aurora-shell.css?v=8">
 </head>
 <body>
   <!-- Red-only luminance color matrix for Night Vision mode -->
@@ -32,9 +32,9 @@
 
   <header class="app-header gg-topbar">
     <div class="gg-topbar-left header-left">
-      <button type="button" id="toggleSidebarBtn" class="gg-menu-pill" aria-expanded="true" aria-controls="controlSidebar" title="ซ่อน/แสดงแถบตั้งค่าดาว">
+      <button type="button" id="toggleSidebarBtn" class="gg-menu-pill" aria-expanded="true" aria-controls="controlSidebar" aria-label="ตั้งค่า" title="ตั้งค่า">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
-        <span class="sp-menu-label">ตั้งค่าดาว</span>
+        <span class="sp-menu-label gg-sr-only">ตั้งค่าดาว</span>
       </button>
 
       <a href="./" class="gg-brand-title gg-brand-link">
@@ -845,7 +845,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="js/app.js?v=22"></script>
+  <script type="module" src="js/app.js?v=23"></script>
   <script type="module">
     import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js';
 
