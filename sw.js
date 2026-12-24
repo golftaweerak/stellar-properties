@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stellar-properties-v18';
+const CACHE_NAME = 'stellar-properties-v19';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -27,7 +27,8 @@ const PRECACHE_URLS = [
   './assets/icon-spectrum.svg',
   './manifest.webmanifest',
   './share/aurora-shell.css',
-  './share/aurora-sidebar.js'
+  './share/aurora-sidebar.js',
+  './share/sims-catalog.js'
 ];
 
 function isCodeAsset(pathname) {
