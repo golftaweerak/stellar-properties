@@ -1824,8 +1824,7 @@ html[data-color-mode="light"]:not([data-theme="night-vision"]) .bb-orb-item,
 html[data-color-mode="light"]:not([data-theme="night-vision"]) .bb-controls-drawer,
 html[data-color-mode="light"]:not([data-theme="night-vision"]) .hr-drawer,
 html[data-color-mode="light"]:not([data-theme="night-vision"]) .stage-info-bar,
-html[data-color-mode="light"]:not([data-theme="night-vision"]) .ref-drawer,
-html[data-color-mode="light"]:not([data-theme="night-vision"]) dialog.guide-dialog {
+html[data-color-mode="light"]:not([data-theme="night-vision"]) .ref-drawer {
   background: rgba(255, 255, 255, 0.90) !important;
   border-color: rgba(15, 23, 42, 0.13) !important;
   color: #0f172a !important;
