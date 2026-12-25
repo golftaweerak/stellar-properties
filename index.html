@@ -10,14 +10,16 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Kanit:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="styles/tokens.css?v=23">
-  <link rel="stylesheet" href="styles/main.css?v=23">
-  <link rel="stylesheet" href="./share/aurora-shell.css?v=8">
+  <link rel="stylesheet" href="styles/tokens.css?v=24">
+  <link rel="stylesheet" href="styles/main.css?v=24">
+  <link rel="stylesheet" href="./share/aurora-shell.css?v=9">
 </head>
 <body>
+  <a href="#mainContent" class="gg-skip-link">ข้ามไปยังเนื้อหาหลัก</a>
   <!-- Red-only luminance color matrix for Night Vision mode -->
   <svg aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;">
     <defs>
@@ -122,6 +124,7 @@
   <div id="ggSidebarBackdrop" class="gg-sidebar-backdrop"></div>
 
   <main id="workspaceLayout" class="workspace-layout gg-workspace-main">
+    <h1 id="mainContent" tabindex="-1" class="gg-sr-only">สมบัติของดาวฤกษ์</h1>
     <aside id="controlSidebar" class="inspector-column gg-aurora-sidebar" aria-label="แผงเลือกดาวและค่าฟิสิกส์">
       <div class="gg-aurora-surface">
         <div class="gg-aurora-glow" aria-hidden="true"></div>
@@ -278,7 +281,7 @@
       </div>
     </aside>
 
-    <section class="stage-column" aria-label="เวทีจำลองเชิงโต้ตอบ">
+    <section class="stage-column" aria-label="ภาพจำลองเชิงโต้ตอบ">
       <div id="stageShell" class="stage-shell">
         <div class="stage-viewport">
           <!-- LAB 1 (DEFAULT): H-R DIAGRAM + LIVE STAR PORTRAIT -->
@@ -713,7 +716,7 @@
                       <button type="button" id="sandboxHintBtn" class="chip-toggle">ขอคำใบ้</button>
                     </div>
                   </div>
-                  <div id="sandboxFeedback" class="problem-feedback"></div>
+                  <div id="sandboxFeedback" class="problem-feedback" aria-live="polite"></div>
                   <div id="sandboxSolutionMath" class="solution-box formula-math" hidden></div>
                 </div>
               </details>
@@ -845,9 +848,9 @@
     </div>
   </dialog>
 
-  <script type="module" src="js/app.js?v=23"></script>
+  <script type="module" src="js/app.js?v=24"></script>
   <script type="module">
-    import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js';
+    import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js?v=9';
 
     const root = document.documentElement;
     const colorBtn = document.getElementById('ggColorModeBtn');

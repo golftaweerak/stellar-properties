@@ -1,4 +1,4 @@
-import { CONSTANTS } from './physics/constants.js';
+import { CONSTANTS } from './physics/constants.js?v=24';
 import {
   wienPeakNm,
   stefanBoltzmannFlux,
@@ -6,30 +6,30 @@ import {
   luminositySolar,
   blackbodyRgb,
   bolometricCorrectionApprox,
-} from './physics/radiation.js';
+} from './physics/radiation.js?v=24';
 import {
   parallaxFromDistance,
   pcToLy,
   observedFluxFromSolar,
   apparentMagnitude,
   bolometricMagnitudeFromL,
-} from './physics/photometry.js';
-import { estimateStellarStructure } from './physics/evolution.js';
-import { drawStarPhysicalCanvas } from './labs/star-visual.js';
-import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js';
+} from './physics/photometry.js?v=24';
+import { estimateStellarStructure } from './physics/evolution.js?v=24';
+import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=24';
+import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=24';
 import {
   renderInlineTex,
   renderRichMath,
   formatNumberTex,
   renderStaticMathLabels,
   onKatexReady,
-} from './math-render.js';
-import { createBlackbodyLab } from './labs/blackbody-lab.js';
-import { createHrDiagramLab } from './labs/hr-diagram-lab.js';
-import { createBinaryLab } from './labs/binary-lab.js';
-import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js';
-import { createDataSandboxLab } from './labs/data-sandbox-lab.js';
-import { createTrainerUI } from './ui/trainer.js';
+} from './math-render.js?v=24';
+import { createBlackbodyLab } from './labs/blackbody-lab.js?v=24';
+import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=24';
+import { createBinaryLab } from './labs/binary-lab.js?v=24';
+import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=24';
+import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=24';
+import { createTrainerUI } from './ui/trainer.js?v=24';
 
 const state = {
   view: 'hr', // 'hr' | 'planck' | 'binary' | 'lab' | 'learn'
@@ -47,6 +47,9 @@ const dom = {};
 let labs = null;
 let trainerUi = null;
 let shareToastTimer = null;
+let sliderRafId = null;
+let urlSyncTimer = null;
+let lastRefDrawerTrigger = null;
 
 function collectDom() {
   const ids = [
@@ -252,13 +255,28 @@ function updateReadoutsAndIdentity() {
   }
 }
 
+function updateActiveView() {
+  if (state.view === 'hr') labs?.hr.render();
+  else if (state.view === 'planck') labs?.blackbody.render();
+  else if (state.view === 'binary') labs?.binary.render();
+  else if (state.view === 'lab') {
+    labs?.photometry.render();
+    labs?.sandbox.render();
+  }
+}
+
 function updateAll() {
   updateReadoutsAndIdentity();
-  labs?.blackbody.render();
-  labs?.hr.render();
-  labs?.binary.render();
-  labs?.photometry.render();
-  labs?.sandbox.render();
+  updateActiveView();
+}
+
+function scheduleSliderUpdate() {
+  if (sliderRafId !== null) return;
+  sliderRafId = window.requestAnimationFrame(() => {
+    sliderRafId = null;
+    updateAll();
+    syncUrlParams();
+  });
 }
 
 function setView(view) {
@@ -300,6 +318,12 @@ function toggleSidebar(forceOpen = null) {
 }
 
 function toggleNightVision(forceState = null) {
+  if (dom.nightVisionBtn?.getAttribute('data-disable-night-vision') === 'true') {
+    state.nightVision = false;
+    document.documentElement.removeAttribute('data-theme');
+    dom.nightVisionBtn?.setAttribute('aria-pressed', 'false');
+    return;
+  }
   state.nightVision = forceState === null ? !state.nightVision : Boolean(forceState);
   if (state.nightVision) {
     document.documentElement.setAttribute('data-theme', 'night-vision');
@@ -307,7 +331,7 @@ function toggleNightVision(forceState = null) {
     document.documentElement.removeAttribute('data-theme');
   }
   try { localStorage.setItem('gg_night_vision', state.nightVision ? '1' : '0'); } catch (_e) {}
-  dom.nightVisionBtn.setAttribute('aria-pressed', String(state.nightVision));
+  dom.nightVisionBtn?.setAttribute('aria-pressed', String(state.nightVision));
   updateAll();
 }
 
@@ -352,7 +376,7 @@ function handleResizeAll() {
   labs?.sandbox.handleResize();
 }
 
-function syncUrlParams() {
+function writeUrlParamsNow() {
   try {
     const existing = new URLSearchParams(window.location.search);
     const params = new URLSearchParams();
@@ -370,6 +394,21 @@ function syncUrlParams() {
   } catch {
     // Ignore restricted origin errors
   }
+}
+
+function syncUrlParams(immediate = false) {
+  if (urlSyncTimer !== null) {
+    window.clearTimeout(urlSyncTimer);
+    urlSyncTimer = null;
+  }
+  if (immediate) {
+    writeUrlParamsNow();
+    return;
+  }
+  urlSyncTimer = window.setTimeout(() => {
+    urlSyncTimer = null;
+    writeUrlParamsNow();
+  }, 250);
 }
 
 function applyInitialUrlParams() {
@@ -401,14 +440,35 @@ function applyInitialUrlParams() {
 function setReferenceDrawerOpen(open) {
   if (!dom.referenceDrawer || !dom.referenceDrawerBackdrop) return;
   const isOpen = Boolean(open);
-  dom.referenceDrawer.hidden = !isOpen;
-  dom.referenceDrawerBackdrop.hidden = !isOpen;
-  dom.formulaDrawerBtn?.setAttribute('aria-expanded', String(isOpen));
+  const topbar = document.querySelector('header.app-header');
+  const footer = document.querySelector('footer.app-footer');
+
   if (isOpen) {
+    if (dom.referenceDrawer.hidden && document.activeElement instanceof HTMLElement) {
+      lastRefDrawerTrigger = document.activeElement;
+    }
+    dom.referenceDrawer.hidden = false;
+    dom.referenceDrawerBackdrop.hidden = false;
+    dom.formulaDrawerBtn?.setAttribute('aria-expanded', 'true');
+    if (dom.workspaceLayout) dom.workspaceLayout.inert = true;
+    if (dom.controlSidebar) dom.controlSidebar.inert = true;
+    if (topbar) topbar.inert = true;
+    if (footer) footer.inert = true;
     renderStaticMathLabels(dom.referenceDrawer);
     dom.closeRefDrawerBtn?.focus();
   } else {
-    dom.formulaDrawerBtn?.focus();
+    dom.referenceDrawer.hidden = true;
+    dom.referenceDrawerBackdrop.hidden = true;
+    dom.formulaDrawerBtn?.setAttribute('aria-expanded', 'false');
+    if (dom.workspaceLayout) dom.workspaceLayout.inert = false;
+    if (dom.controlSidebar) dom.controlSidebar.inert = false;
+    if (topbar) topbar.inert = false;
+    if (footer) footer.inert = false;
+    const focusTarget = lastRefDrawerTrigger && typeof lastRefDrawerTrigger.focus === 'function'
+      ? lastRefDrawerTrigger
+      : dom.formulaDrawerBtn;
+    lastRefDrawerTrigger = null;
+    focusTarget?.focus();
   }
 }
 
@@ -423,7 +483,7 @@ function showShareToast(message) {
 }
 
 async function copyShareLink() {
-  syncUrlParams();
+  syncUrlParams(true);
   const shareUrl = window.location.href;
   try {
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -475,26 +535,22 @@ function bindEvents() {
 
   dom.tempSlider.addEventListener('input', () => {
     state.tempK = Number.parseFloat(dom.tempSlider.value);
-    updateAll();
-    syncUrlParams();
+    scheduleSliderUpdate();
   });
 
   dom.radiusLogSlider.addEventListener('input', () => {
     state.radiusSolar = 10 ** Number.parseFloat(dom.radiusLogSlider.value);
-    updateAll();
-    syncUrlParams();
+    scheduleSliderUpdate();
   });
 
   dom.distLogSlider.addEventListener('input', () => {
     state.distancePc = 10 ** Number.parseFloat(dom.distLogSlider.value);
-    updateAll();
-    syncUrlParams();
+    scheduleSliderUpdate();
   });
 
   dom.extSlider.addEventListener('input', () => {
     state.extinctionAv = Number.parseFloat(dom.extSlider.value);
-    updateAll();
-    syncUrlParams();
+    scheduleSliderUpdate();
   });
 
   dom.resetStarBtn.addEventListener('click', () => {
@@ -508,7 +564,7 @@ function bindEvents() {
     syncUrlParams();
   });
 
-  dom.nightVisionBtn.addEventListener('click', () => toggleNightVision());
+  dom.nightVisionBtn?.addEventListener('click', () => toggleNightVision());
   dom.fullscreenBtn.addEventListener('click', () => toggleFullscreen(false));
   dom.shareLinkBtn?.addEventListener('click', () => copyShareLink());
   dom.formulaDrawerBtn?.addEventListener('click', () => {

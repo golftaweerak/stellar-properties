@@ -3,8 +3,8 @@
  * Pure ES6 module with zero DOM dependencies.
  */
 
-import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js';
-import { planckRadiance } from './radiation.js';
+import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js?v=24';
+import { planckRadiance } from './radiation.js?v=24';
 
 const V_BAND_NM = 551;
 const DAY_S = 86400;

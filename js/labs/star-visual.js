@@ -4,8 +4,8 @@
  * Zero-Build ES Module (Canvas 2D).
  */
 
-import { blackbodyRgb } from '../physics/radiation.js';
-import { computeAbsorptionLines } from '../physics/evolution.js';
+import { blackbodyRgb } from '../physics/radiation.js?v=24';
+import { computeAbsorptionLines } from '../physics/evolution.js?v=24';
 
 export function getVisualMode() {
   if (typeof document !== 'undefined' && document.documentElement) {

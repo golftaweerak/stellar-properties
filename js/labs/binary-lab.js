@@ -4,7 +4,7 @@
  * and White-Dwarf Accretion -> Type Ia Supernova Simulation.
  */
 
-import { blackbodyRgb } from '../physics/radiation.js';
+import { blackbodyRgb } from '../physics/radiation.js?v=24';
 import {
   CHANDRASEKHAR_MASS_SOLAR,
   eclipsingBinaryPhaseState,
@@ -16,10 +16,10 @@ import {
   sampleRocheLobeContour,
   typeIaSupernovaStateAtDay,
   typeIaSupernovaLightCurve,
-} from '../physics/binary.js';
-import { resizeCanvasHiDpi } from './blackbody-lab.js';
-import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js';
-import { renderLatex, renderInlineTex, renderRichMath, drawCanvasMath } from '../math-render.js';
+} from '../physics/binary.js?v=24';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=24';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=24';
+import { renderLatex, renderInlineTex, renderRichMath, drawCanvasMath } from '../math-render.js?v=24';
 
 export const BINARY_PRESETS = Object.freeze({
   algol: {
@@ -97,12 +97,15 @@ export const BINARY_PRESETS = Object.freeze({
 });
 
 export function createBinaryLab({ getState }) {
+  const prefersReducedMotion = typeof window !== 'undefined'
+    && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+
   const labState = {
     presetId: 'algol',
     ...BINARY_PRESETS.algol,
     phase: 0.0,
     speed: 1,
-    playing: true,
+    playing: !prefersReducedMotion,
     showRv: false,
     showRoche: true,
     gravityDarkening: true,
@@ -113,8 +116,15 @@ export function createBinaryLab({ getState }) {
     sn1aDay: 0,
     rafId: null,
     lastFrameTs: 0,
+    lastReadoutTs: 0,
     isVisible: false,
   };
+
+  let cachedCurvesKey = '';
+  let cachedCurves = null;
+  let cachedRocheQKey = '';
+  let cachedRocheContour = null;
+  let cachedSnLc = null;
 
   const els = {
     presetSelect: document.getElementById('binPresetSelect'),
@@ -356,7 +366,12 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
   }
 
   function drawRocheContourAndL1(ctx, q, sinTheta, cosTheta, cosInc, cx, cy, scaleSep, isNight) {
-    const contour = sampleRocheLobeContour(q, 48);
+    const qKey = q.toFixed(6);
+    if (cachedRocheQKey !== qKey || !cachedRocheContour) {
+      cachedRocheQKey = qKey;
+      cachedRocheContour = sampleRocheLobeContour(q, 48);
+    }
+    const contour = cachedRocheContour;
     ctx.save();
     ctx.strokeStyle = isNight ? 'rgba(255, 138, 101, 0.42)' : 'rgba(148, 163, 184, 0.45)';
     ctx.lineWidth = 1.1;
@@ -502,7 +517,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
     drawCanvasMath(ctx, `ไม่มีแกนหลงเหลือ (Type Ia) • $t = ${day.toFixed(1)}$ วัน ($^{56}\\mathrm{Ni} \\to {}^{56}\\mathrm{Co}$)`, 12, 18);
   }
 
-  function drawCanvases() {
+  function drawCanvases(fromAnimTick = false) {
     const appState = getState();
     if (appState.view !== 'binary') return;
 
@@ -528,30 +543,66 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
       vSysKmS: labState.vSysKmS,
     };
 
-    const lc = sampleEclipsingLightCurve(eclParams, 180);
     const anyProximityFx = effects.gravityDarkening || effects.reflection || effects.limbDarkening;
-    const baseLc = anyProximityFx
-      ? sampleEclipsingLightCurve({ ...eclParams, effects: { gravityDarkening: false, reflection: false, limbDarkening: false } }, 180)
-      : null;
+    const curvesKey = [
+      m1Eff.toFixed(4),
+      m2Solar.toFixed(4),
+      labState.qRatio.toFixed(4),
+      labState.r1Solar.toFixed(4),
+      labState.r2Solar.toFixed(4),
+      Math.round(labState.t1K),
+      Math.round(labState.t2K),
+      labState.separationSolar.toFixed(4),
+      labState.inclinationDeg.toFixed(3),
+      labState.vSysKmS.toFixed(2),
+      effects.gravityDarkening ? 1 : 0,
+      effects.reflection ? 1 : 0,
+      effects.limbDarkening ? 1 : 0,
+    ].join('|');
 
-    const rvCurve = sampleRadialVelocityCurve(sbParams, 180);
+    if (cachedCurvesKey !== curvesKey || !cachedCurves) {
+      const lcMemo = sampleEclipsingLightCurve(eclParams, 180);
+      const baseLcMemo = anyProximityFx
+        ? sampleEclipsingLightCurve({ ...eclParams, effects: { gravityDarkening: false, reflection: false, limbDarkening: false } }, 180)
+        : null;
+      const rvCurveMemo = sampleRadialVelocityCurve(sbParams, 180);
+      const invMassMemo = rvCurveMemo.k1KmS > 0 && rvCurveMemo.k2KmS > 0
+        ? inverseBinaryMassSin3i({
+          periodDays: rvCurveMemo.periodDays,
+          k1KmS: rvCurveMemo.k1KmS,
+          k2KmS: rvCurveMemo.k2KmS,
+        })
+        : { m1Sin3iSolar: 0, m2Sin3iSolar: 0, totalSin3iSolar: 0, q: labState.qRatio };
+      cachedCurvesKey = curvesKey;
+      cachedCurves = {
+        lc: lcMemo,
+        baseLc: baseLcMemo,
+        rvCurve: rvCurveMemo,
+        invMass: invMassMemo,
+      };
+    }
+
+    const { lc, baseLc, rvCurve, invMass } = cachedCurves;
     const curEcl = eclipsingBinaryPhaseState({ ...eclParams, fluxRefOverride: lc.fRef }, labState.phase);
     const curRv = radialVelocityAtPhase(
       { k1KmS: rvCurve.k1KmS, k2KmS: rvCurve.k2KmS, vSysKmS: labState.vSysKmS },
       labState.phase,
     );
-    const invMass = rvCurve.k1KmS > 0 && rvCurve.k2KmS > 0
-      ? inverseBinaryMassSin3i({
-        periodDays: rvCurve.periodDays,
-        k1KmS: rvCurve.k1KmS,
-        k2KmS: rvCurve.k2KmS,
-      })
-      : { m1Sin3iSolar: 0, m2Sin3iSolar: 0, totalSin3iSolar: 0, q: labState.qRatio };
-    const snLc = labState.sn1aExploded ? typeIaSupernovaLightCurve(120, 120, 0.6) : null;
+    if (labState.sn1aExploded && !cachedSnLc) {
+      cachedSnLc = typeIaSupernovaLightCurve(120, 120, 0.6);
+    }
+    const snLc = labState.sn1aExploded ? cachedSnLc : null;
     const snState = labState.sn1aExploded ? typeIaSupernovaStateAtDay(labState.sn1aDay, 0.6, snLc.fPeak) : null;
     const isNight = appState.nightVision;
 
-    updateReadouts(lc, rvCurve, curEcl, curRv, invMass, snState);
+    const nowTs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (!fromAnimTick || nowTs - labState.lastReadoutTs >= 80) {
+      labState.lastReadoutTs = nowTs;
+      if (fromAnimTick && els.phaseSlider && !labState.sn1aExploded) {
+        els.phaseSlider.value = labState.phase.toFixed(3);
+      }
+      updateReadouts(lc, rvCurve, curEcl, curRv, invMass, snState);
+    }
 
     // 1. Hero Barycentric Orbit / Roche / SN Ia Canvas
     const visualMode = getVisualMode();
@@ -968,35 +1019,40 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
   }
 
   function stepAnimation(ts) {
-    if (!labState.playing || !labState.isVisible) {
+    if (!labState.playing || !labState.isVisible || (typeof document !== 'undefined' && document.hidden)) {
       labState.rafId = null;
+      return;
+    }
+    if (labState.lastFrameTs > 0 && ts - labState.lastFrameTs < 15.5) {
+      labState.rafId = window.requestAnimationFrame(stepAnimation);
       return;
     }
     if (labState.lastFrameTs > 0) {
       const dt = Math.min(0.1, (ts - labState.lastFrameTs) / 1000);
+      let forceReadout = false;
       if (labState.isWhiteDwarfSystem && labState.sn1aExploded) {
         if (labState.sn1aDay < 120) {
           labState.sn1aDay = Math.min(120, labState.sn1aDay + dt * 10 * labState.speed);
         }
       } else {
         labState.phase = (labState.phase + dt * 0.14 * labState.speed) % 1;
-        if (els.phaseSlider) els.phaseSlider.value = labState.phase.toFixed(3);
         if (labState.isWhiteDwarfSystem) {
           labState.wdMassSolar = Math.min(CHANDRASEKHAR_MASS_SOLAR, labState.wdMassSolar + dt * 0.012 * labState.speed);
           if (labState.wdMassSolar >= CHANDRASEKHAR_MASS_SOLAR) {
             labState.sn1aExploded = true;
             labState.sn1aDay = 0.5;
+            forceReadout = true;
           }
         }
       }
-      drawCanvases();
+      drawCanvases(!forceReadout);
     }
     labState.lastFrameTs = ts;
     labState.rafId = window.requestAnimationFrame(stepAnimation);
   }
 
   function updateAnimationLoop() {
-    const shouldRun = labState.playing && labState.isVisible;
+    const shouldRun = labState.playing && labState.isVisible && !(typeof document !== 'undefined' && document.hidden);
     if (shouldRun && labState.rafId === null) {
       labState.lastFrameTs = 0;
       labState.rafId = window.requestAnimationFrame(stepAnimation);
@@ -1007,7 +1063,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
   }
 
   function render() {
-    drawCanvases();
+    drawCanvases(false);
     updateAnimationLoop();
   }
 
@@ -1104,6 +1160,12 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
     bindSlider(els.sepSlider, 'separationSolar', true);
     bindSlider(els.incSlider, 'inclinationDeg');
     bindSlider(els.phaseSlider, 'phase');
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        updateAnimationLoop();
+      });
+    }
   }
 
   syncSliders();
@@ -1111,7 +1173,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
 
   return {
     render,
-    handleResize: drawCanvases,
+    handleResize: () => drawCanvases(false),
     setVisible(visible) {
       labState.isVisible = Boolean(visible);
       updateAnimationLoop();

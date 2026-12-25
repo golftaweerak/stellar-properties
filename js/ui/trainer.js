@@ -3,10 +3,10 @@
  * Persists solved problems cleanly in localStorage.
  */
 
-import { STUDY_LESSONS } from '../curriculum/lessons.js';
-import { PROBLEMS, parseNumericInput, gradeNumericAnswer } from '../curriculum/problems.js';
-import { DRILL_TIERS, generateDrillProblem } from '../curriculum/drill-generator.js';
-import { renderLatex, renderInlineTex, renderRichMath, formatNumberTex } from '../math-render.js';
+import { STUDY_LESSONS } from '../curriculum/lessons.js?v=24';
+import { PROBLEMS, parseNumericInput, gradeNumericAnswer } from '../curriculum/problems.js?v=24';
+import { DRILL_TIERS, generateDrillProblem } from '../curriculum/drill-generator.js?v=24';
+import { renderLatex, renderInlineTex, renderRichMath, formatNumberTex } from '../math-render.js?v=24';
 
 const STORAGE_KEY = 'stellar_lab_progress_v1';
 const DRILL_STATS_KEY = 'stellar_lab_drill_stats_v1';
@@ -23,7 +23,7 @@ function loadJson(key) {
     const raw = window.localStorage.getItem(key);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? parsed : {};
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
   } catch {
     return {};
   }
@@ -227,6 +227,7 @@ export function createTrainerUI({ getState, onApplyPreset }) {
 
       const feedbackBox = document.createElement('div');
       feedbackBox.className = 'problem-feedback';
+      feedbackBox.setAttribute('aria-live', 'polite');
       if (saved?.lastFeedback) {
         renderRichMath(feedbackBox, saved.lastFeedback);
       }
@@ -483,6 +484,7 @@ export function createTrainerUI({ getState, onApplyPreset }) {
     const feedbackBox = document.createElement('div');
     feedbackBox.id = 'drillFeedbackBox';
     feedbackBox.className = 'problem-feedback';
+    feedbackBox.setAttribute('aria-live', 'polite');
     if (uiState.drillFeedback) renderRichMath(feedbackBox, uiState.drillFeedback);
 
     const solBox = document.createElement('div');
@@ -501,7 +503,9 @@ export function createTrainerUI({ getState, onApplyPreset }) {
     const statsRow = document.createElement('div');
     statsRow.id = 'drillStatsRow';
     statsRow.className = 'drill-stats-row';
-    const statEntries = Object.entries(uiState.drillStats);
+    const statEntries = Object.entries(uiState.drillStats).filter(
+      ([, st]) => st && typeof st === 'object' && typeof st.topicTh === 'string' && Number.isFinite(st.attempts) && Number.isFinite(st.correct),
+    );
     if (statEntries.length === 0) {
       statsRow.textContent = 'สถิติรายหัวข้อ: ยังไม่มีประวัติการทำแบบฝึกหัด (บันทึกลง LocalStorage อัตโนมัติ)';
     } else {
@@ -546,7 +550,10 @@ export function createTrainerUI({ getState, onApplyPreset }) {
         return;
       }
       const res = gradeNumericAnswer(parsed, prob.answer, prob.tolerancePct);
-      const prev = uiState.drillStats[prob.topicId] ?? { topicTh: prob.topicTh, attempts: 0, correct: 0 };
+      const rawPrev = uiState.drillStats[prob.topicId];
+      const prev = (rawPrev && typeof rawPrev === 'object' && typeof rawPrev.topicTh === 'string' && Number.isFinite(rawPrev.attempts) && Number.isFinite(rawPrev.correct))
+        ? rawPrev
+        : { topicTh: prob.topicTh, attempts: 0, correct: 0 };
       prev.attempts += 1;
       if (res.correct) prev.correct += 1;
       uiState.drillStats[prob.topicId] = prev;

@@ -111,23 +111,26 @@ export function renderAllLatexNodes(root = document) {
 }
 
 export function onKatexReady(callback) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || typeof callback !== 'function') return;
   if (hasKatex()) {
     callback();
     return;
   }
 
-  let attempts = 0;
-  const maxAttempts = 40;
-  const timer = window.setInterval(() => {
-    attempts += 1;
-    if (hasKatex()) {
-      window.clearInterval(timer);
-      callback();
-    } else if (attempts >= maxAttempts) {
-      window.clearInterval(timer);
-    }
-  }, 150);
+  let called = false;
+  const invoke = () => {
+    if (called || !hasKatex()) return;
+    called = true;
+    callback();
+  };
+
+  const katexScript = typeof document !== 'undefined'
+    ? document.querySelector('script[src*="katex"]')
+    : null;
+  if (katexScript) {
+    katexScript.addEventListener('load', invoke, { once: true });
+  }
+  window.addEventListener('load', invoke, { once: true });
 }
 
 const MATH_MACROS = Object.freeze({

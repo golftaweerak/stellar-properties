@@ -3,7 +3,7 @@
  * Pure ES6 module using IAU 2015 & CODATA 2018 constants.
  */
 
-import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js';
+import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js?v=24';
 
 export const UBV_BANDS = Object.freeze({
   U: Object.freeze({ centerNm: 365, fwhmNm: 66, label: 'U', color: '#a855f7' }),
