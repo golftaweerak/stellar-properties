@@ -4,9 +4,9 @@
  * Pure ES6 module with zero DOM dependencies.
  */
 
-import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js?v=24';
-import { bvFromTemp, bolometricCorrectionApprox } from './radiation.js?v=24';
-import { bolometricMagnitudeFromL } from './photometry.js?v=24';
+import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js?v=25';
+import { bvFromTemp, bolometricCorrectionApprox } from './radiation.js?v=25';
+import { bolometricMagnitudeFromL } from './photometry.js?v=25';
 
 /**
  * Piecewise empirical Main-Sequence Mass-Luminosity relation (L / L_sun):

@@ -45,9 +45,13 @@ import {
   linearRegressionOLS,
   SANDBOX_DATASETS,
 } from '../js/physics/sandbox.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   parseCanvasMathTokens,
   formatSciCanvasTex,
+  plainFallbackFromTex,
 } from '../js/math-render.js';
 
 function assertClose(actual, expected, relTol = 1e-4, label = '') {
@@ -406,4 +410,42 @@ test('estimateStellarStructure handles MS, fully-convective, Giants, Supergiants
   assert.ok(hotO.heII > 0.7);
   assert.ok(starA.balmer > 0.95 && starA.balmer > hotO.balmer && starA.balmer > coolM.balmer);
   assert.ok(coolM.tio > 0.7);
+});
+
+test('v25: clean textbook math fallbacks, zero raw LaTeX/code strings in index.html, and cache v25', () => {
+  const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
+
+  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v25'"));
+  assert.ok(html.includes('src="js/app.js?v=25"'));
+  assert.ok(/\/share\/aurora-shell\.css\?v=9/.test(html));
+
+  // Verify plainFallbackFromTex strips LaTeX commands and formats Unicode exponents/subscripts
+  const lumFallback = plainFallbackFromTex('3.828 \\times 10^{26}\\ \\mathrm{W}');
+  assert.equal(lumFallback, '3.828 × 10²⁶ W');
+  const sigmaFallback = plainFallbackFromTex('5.6704 \\times 10^{-8}\\ \\mathrm{W\\,m^{-2}\\,K^{-4}}');
+  assert.ok(sigmaFallback.includes('10⁻⁸') && sigmaFallback.includes('m⁻²') && sigmaFallback.includes('K⁻⁴'));
+  assert.equal(plainFallbackFromTex('\\log L'), 'log L');
+  assert.equal(plainFallbackFromTex('\\lambda_1'), 'λ₁');
+  assert.equal(plainFallbackFromTex('\\bar{\\rho}/\\bar{\\rho}_\\odot'), 'ρ̄/ρ̄☉');
+  assert.equal(plainFallbackFromTex('\\left(\\frac{T}{5772\\ \\mathrm{K}}\\right)^4'), '((T)/(5772 K))⁴');
+  assert.equal(plainFallbackFromTex('\\log(\\text{อายุ/ปี})'), 'log(อายุ/ปี)');
+  assert.ok(!plainFallbackFromTex('\\log L').includes('\\'));
+
+  // Strip script/style/HTML tags and verify visible text has zero raw LaTeX/code tokens or emojis
+  const visibleText = html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<[^>]+>/g, ' ');
+  const forbidden = [
+    '\\log', '\\lambda', 'ratio1', 'ratio2',
+    'T_eff_sun', 'L_sun', 'R_sun', 'M_sun', 'M_bol_sun',
+    '3.828e26', '5.6704e-8', '6.957e8', '1.9884e30', '2.8978e-3',
+  ];
+  for (const tok of forbidden) {
+    assert.equal(visibleText.includes(tok), false, `Raw token "${tok}" leaked into visible index.html text`);
+  }
+  assert.equal(/\p{Extended_Pictographic}/gu.test(visibleText), false, 'index.html visible text must contain zero emojis');
 });

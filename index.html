@@ -14,8 +14,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="styles/tokens.css?v=24">
-  <link rel="stylesheet" href="styles/main.css?v=24">
+  <link rel="stylesheet" href="styles/tokens.css?v=25">
+  <link rel="stylesheet" href="styles/main.css?v=25">
   <link rel="stylesheet" href="./share/aurora-shell.css?v=9">
 </head>
 <body>
@@ -179,7 +179,7 @@
             <div class="slider-group">
               <div class="slider-row">
                 <div class="slider-header">
-                  <label for="tempSlider">อุณหภูมิยังผล <span data-tex-inline="T_{\mathrm{eff}}\ (\mathrm{K})">T_eff (K)</span></label>
+                  <label for="tempSlider">อุณหภูมิยังผล <span data-tex-inline="T_{\mathrm{eff}}\ (\mathrm{K})"><i>T</i><sub>eff</sub> (K)</span></label>
                   <output id="tempOut" for="tempSlider">5,772 K</output>
                 </div>
                 <input id="tempSlider" name="tempSlider" class="slider-input" type="range" min="2000" max="40000" step="10" value="5772">
@@ -187,8 +187,8 @@
 
               <div class="slider-row">
                 <div class="slider-header">
-                  <label for="radiusLogSlider">รัศมีดาว <span data-tex-inline="R\ (R_\odot)">R (R_sun)</span></label>
-                  <output id="radiusOut" for="radiusLogSlider">1.000 R_sun</output>
+                  <label for="radiusLogSlider">รัศมีดาว <span data-tex-inline="R\ (R_\odot)"><i>R</i> (<i>R</i><sub>☉</sub>)</span></label>
+                  <output id="radiusOut" for="radiusLogSlider">1.000 R☉</output>
                 </div>
                 <input id="radiusLogSlider" name="radiusLogSlider" class="slider-input" type="range" min="-2.301" max="3.000" step="0.005" value="0">
               </div>
@@ -203,11 +203,11 @@
             </div>
 
             <details class="minimal-disclosure-inline">
-              <summary class="disclosure-summary-sm">การสูญสิ้นแสง <span data-tex-inline="A_V">A_V</span> &amp; รีเซ็ตค่า</summary>
+              <summary class="disclosure-summary-sm">การสูญสิ้นแสง <span data-tex-inline="A_V"><i>A</i><sub>V</sub></span> &amp; รีเซ็ตค่า</summary>
               <div class="slider-group" style="margin-top: 8px;">
                 <div class="slider-row">
                   <div class="slider-header">
-                    <label for="extSlider">การสูญสิ้นแสง <span data-tex-inline="A_V\ (\mathrm{mag})">A_V (mag)</span></label>
+                    <label for="extSlider">การสูญสิ้นแสง <span data-tex-inline="A_V\ (\mathrm{mag})"><i>A</i><sub>V</sub> (mag)</span></label>
                     <output id="extOut" for="extSlider">0.00 mag</output>
                   </div>
                   <input id="extSlider" name="extSlider" class="slider-input" type="range" min="0" max="4" step="0.02" value="0">
@@ -253,15 +253,15 @@
                   <div id="roObsFlux" class="readout-tile-val"></div>
                 </div>
                 <div class="readout-tile">
-                  <div class="readout-tile-label"><span data-tex-inline="m_{\mathrm{bol}}\ (+A_V)">m_bol (+A_V)</span></div>
+                  <div class="readout-tile-label"><span data-tex-inline="m_{\mathrm{bol}}\ (+A_V)"><i>m</i><sub>bol</sub> (+<i>A</i><sub>V</sub>)</span></div>
                   <div id="roAppMbol" class="readout-tile-val"></div>
                 </div>
                 <div class="readout-tile">
-                  <div class="readout-tile-label"><span data-tex-inline="M_V">M_V</span> (ตามองเห็น)</div>
+                  <div class="readout-tile-label"><span data-tex-inline="M_V"><i>M</i><sub>V</sub></span> (ตามองเห็น)</div>
                   <div id="roAbsMv" class="readout-tile-val"></div>
                 </div>
                 <div class="readout-tile">
-                  <div class="readout-tile-label"><span data-tex-inline="m_V\ (+A_V)">m_V (+A_V)</span></div>
+                  <div class="readout-tile-label"><span data-tex-inline="m_V\ (+A_V)"><i>m</i><sub>V</sub> (+<i>A</i><sub>V</sub>)</span></div>
                   <div id="roAppMv" class="readout-tile-val"></div>
                 </div>
                 <div class="readout-tile">
@@ -288,8 +288,8 @@
           <div id="hrPanel" class="stage-panel" role="tabpanel" aria-labelledby="tabHr">
             <div class="lab-subbar">
               <div class="lab-subbar-group" role="group" aria-label="แกนแผนภาพ H-R">
-                <button type="button" id="hrAxisTheoBtn" class="chip-toggle" aria-pressed="true">ทฤษฎี (<span data-tex-inline="\log L">\log L</span> vs <span data-tex-inline="T_{\mathrm{eff}}">T_eff</span>)</button>
-                <button type="button" id="hrAxisObsBtn" class="chip-toggle" aria-pressed="false">สังเกตการณ์ (<span data-tex-inline="M_V">M_V</span> vs <span data-tex-inline="B-V">B−V</span>)</button>
+                <button type="button" id="hrAxisTheoBtn" class="chip-toggle" aria-pressed="true">ทฤษฎี (<span data-tex-inline="\log L">log <i>L</i></span> เทียบกับ <span data-tex-inline="T_{\mathrm{eff}}"><i>T</i><sub>eff</sub></span>)</button>
+                <button type="button" id="hrAxisObsBtn" class="chip-toggle" aria-pressed="false">สังเกตการณ์ (<span data-tex-inline="M_V"><i>M</i><sub>V</sub></span> เทียบกับ <span data-tex-inline="B-V"><i>B</i> − <i>V</i></span>)</button>
               </div>
               <div class="lab-subbar-group">
                 <button type="button" id="hrGuidesBtn" class="chip-toggle hr-guides-trigger" popovertarget="hrGuidesPopover" aria-haspopup="dialog">
@@ -365,7 +365,7 @@
             <div id="hrIsochroneDrawer" class="hr-drawer" hidden>
               <div class="slider-row">
                 <div class="slider-header">
-                  <label for="hrClusterAgeSlider">อายุกระจุกดาว <span data-tex-inline="\log(\mathrm{Age/yr})">\log(Age/yr)</span></label>
+                  <label for="hrClusterAgeSlider">อายุกระจุกดาว <span data-tex-inline="\log(\text{อายุ/ปี})">log(อายุ/ปี)</span></label>
                   <output id="hrClusterAgeOut" for="hrClusterAgeSlider">4.47 Gyr</output>
                 </div>
                 <input id="hrClusterAgeSlider" name="hrClusterAgeSlider" class="slider-input" type="range" min="7.0" max="10.1" step="0.02" value="9.65">
@@ -383,14 +383,14 @@
               <div class="lab-subbar-group" role="group" aria-label="สเกลแกนความเข้ม">
                 <button type="button" id="bbScaleLinearBtn" class="chip-toggle" aria-pressed="true">สเกลเชิงเส้น</button>
                 <button type="button" id="bbScaleLogBtn" class="chip-toggle" aria-pressed="false">สเกลลอการิทึม (Log)</button>
-                <button type="button" id="bbCompareToggle" class="chip-toggle" aria-pressed="true">เทียบดาวคู่ (<span data-tex-inline="T_1">T_1</span> vs <span data-tex-inline="T_2">T_2</span>)</button>
+                <button type="button" id="bbCompareToggle" class="chip-toggle" aria-pressed="true">เทียบดาวคู่ (<span data-tex-inline="T_1"><i>T</i><sub>1</sub></span> เทียบกับ <span data-tex-inline="T_2"><i>T</i><sub>2</sub></span>)</button>
                 <button type="button" id="bbUbvToggle" class="chip-toggle" aria-pressed="true">ฟิลเตอร์ <span data-tex-inline="U\text{-}B\text{-}V">U-B-V</span></button>
               </div>
             </div>
 
             <div class="canvas-stage-wrap">
               <canvas id="planckCanvas" class="stage-canvas" aria-label="กราฟการแผ่รังสีวัตถุดำของพลังค์"></canvas>
-              <div id="planckHoverChip" class="canvas-hud-chip">เลื่อนเมาส์บนกราฟเพื่ออ่าน <span data-tex-inline="\lambda">λ</span> และ <span data-tex-inline="B_\lambda">B_λ</span></div>
+              <div id="planckHoverChip" class="canvas-hud-chip">เลื่อนเมาส์บนกราฟเพื่ออ่าน <span data-tex-inline="\lambda">λ</span> และ <span data-tex-inline="B_\lambda"><i>B</i><sub>λ</sub></span></div>
             </div>
 
             <div class="bb-preview-strip">
@@ -421,18 +421,18 @@
 
               <div class="slider-row">
                 <div class="slider-header">
-                  <label for="bbRadius2LogSlider">รัศมีดาวเทียบ <span data-tex-inline="R_2\ (R_\odot)">R₂ (R_sun)</span></label>
-                  <output id="bbRadius2Out" for="bbRadius2LogSlider">1.00 R_sun</output>
+                  <label for="bbRadius2LogSlider">รัศมีดาวเทียบ <span data-tex-inline="R_2\ (R_\odot)"><i>R</i><sub>2</sub> (<i>R</i><sub>☉</sub>)</span></label>
+                  <output id="bbRadius2Out" for="bbRadius2LogSlider">1.00 R☉</output>
                 </div>
                 <input id="bbRadius2LogSlider" name="bbRadius2LogSlider" class="slider-input" type="range" min="-2.0" max="2.7" step="0.01" value="0">
               </div>
 
               <div class="inline-ratio-grid">
-                <label><span data-tex-inline="\lambda_1">\lambda_1</span> <input id="bbLam1Input" name="bbLam1Input" class="mini-num" type="number" min="100" max="2400" step="5" value="445"> <span data-tex-inline="\mathrm{nm}">nm</span></label>
-                <label><span data-tex-inline="\lambda_2">\lambda_2</span> <input id="bbLam2Input" name="bbLam2Input" class="mini-num" type="number" min="100" max="2400" step="5" value="551"> <span data-tex-inline="\mathrm{nm}">nm</span></label>
-                <span><span data-tex-inline="B(\lambda_1,T_1)/B(\lambda_2,T_1)">ratio1</span>: <strong id="bbRatioSameTOut">1.150 ×</strong></span>
-                <span><span data-tex-inline="B(\lambda_1,T_1)/B(\lambda_1,T_2)">ratio2</span>: <strong id="bbRatioDualTOut">1.000 ×</strong></span>
-                <span><span data-tex-inline="B - V">B−V</span>: <strong id="bbBvOut">+0.65 mag</strong></span>
+                <label><span data-tex-inline="\lambda_1">λ<sub>1</sub></span> <input id="bbLam1Input" name="bbLam1Input" class="mini-num" type="number" min="100" max="2400" step="5" value="445"> <span data-tex-inline="\mathrm{nm}">nm</span></label>
+                <label><span data-tex-inline="\lambda_2">λ<sub>2</sub></span> <input id="bbLam2Input" name="bbLam2Input" class="mini-num" type="number" min="100" max="2400" step="5" value="551"> <span data-tex-inline="\mathrm{nm}">nm</span></label>
+                <span>อัตราส่วนฟลักซ์ต่างคลื่น (<span data-tex-inline="B(\lambda_1,T_1)/B(\lambda_2,T_1)"><i>B</i>(λ<sub>1</sub>, <i>T</i><sub>1</sub>)/<i>B</i>(λ<sub>2</sub>, <i>T</i><sub>1</sub>)</span>): <strong id="bbRatioSameTOut">1.150 ×</strong></span>
+                <span>อัตราส่วนฟลักซ์ต่างดาว (<span data-tex-inline="B(\lambda_1,T_1)/B(\lambda_1,T_2)"><i>B</i>(λ<sub>1</sub>, <i>T</i><sub>1</sub>)/<i>B</i>(λ<sub>1</sub>, <i>T</i><sub>2</sub>)</span>): <strong id="bbRatioDualTOut">1.000 ×</strong></span>
+                <span><span data-tex-inline="B - V"><i>B</i> − <i>V</i></span>: <strong id="bbBvOut">+0.65 mag</strong></span>
               </div>
             </div>
           </div>
@@ -482,7 +482,7 @@
             <div id="binSn1aBar" class="sn1a-bar" hidden>
               <div class="sn1a-head">
                 <div class="sn1a-mass-wrap">
-                  <span id="binWdMassOut" class="sn1a-mass-label">M_WD = 1.320 M_sun / 1.44 M_sun (ขีดจำกัดจันทรสิกขาร์)</span>
+                  <span id="binWdMassOut" class="sn1a-mass-label"><i>M</i><sub>WD</sub> = 1.320 <i>M</i><sub>☉</sub> / 1.44 <i>M</i><sub>☉</sub> (ขีดจำกัดจันทรสิกขาร์)</span>
                   <div class="sn1a-meter" aria-hidden="true">
                     <div id="binWdMassBarFill" class="sn1a-meter-fill" style="width: 91.7%;"></div>
                   </div>
@@ -519,11 +519,11 @@
                   <input id="binIncSlider" name="binIncSlider" class="slider-input" type="range" min="0" max="90" step="0.5" value="88">
                 </div>
                 <div class="slider-row">
-                  <div class="slider-header"><label for="binSepSlider">ระยะห่าง <span data-tex-inline="a\ (R_\odot)">a (R_sun)</span></label><output id="binSepOut">10.0 R_sun</output></div>
+                  <div class="slider-header"><label for="binSepSlider">ระยะห่าง <span data-tex-inline="a\ (R_\odot)"><i>a</i> (<i>R</i><sub>☉</sub>)</span></label><output id="binSepOut">10.0 R☉</output></div>
                   <input id="binSepSlider" name="binSepSlider" class="slider-input" type="range" min="3.5" max="30" step="0.2" value="10.0">
                 </div>
                 <div class="slider-row">
-                  <div class="slider-header"><label for="binM1Slider"><span data-tex-inline="M_1\ (M_\odot)">M₁ (M_sun)</span></label><output id="binM1Out">2.0 M_sun</output></div>
+                  <div class="slider-header"><label for="binM1Slider"><span data-tex-inline="M_1\ (M_\odot)"><i>M</i><sub>1</sub> (<i>M</i><sub>☉</sub>)</span></label><output id="binM1Out">2.0 M☉</output></div>
                   <input id="binM1Slider" name="binM1Slider" class="slider-input" type="range" min="0.5" max="15.0" step="0.1" value="2.0">
                 </div>
               </div>
@@ -536,11 +536,11 @@
                     <input id="binQSlider" name="binQSlider" class="slider-input" type="range" min="0.15" max="1.0" step="0.05" value="0.50">
                   </div>
                   <div class="slider-row">
-                    <div class="slider-header"><label for="binR1Slider"><span data-tex-inline="R_1\ (R_\odot)">R₁ (R_sun)</span></label><output id="binR1Out">2.0 R_sun</output></div>
+                    <div class="slider-header"><label for="binR1Slider"><span data-tex-inline="R_1\ (R_\odot)"><i>R</i><sub>1</sub> (<i>R</i><sub>☉</sub>)</span></label><output id="binR1Out">2.0 R☉</output></div>
                     <input id="binR1Slider" name="binR1Slider" class="slider-input" type="range" min="0.02" max="6.0" step="0.02" value="2.0">
                   </div>
                   <div class="slider-row">
-                    <div class="slider-header"><label for="binR2Slider"><span data-tex-inline="R_2\ (R_\odot)">R₂ (R_sun)</span></label><output id="binR2Out">1.0 R_sun</output></div>
+                    <div class="slider-header"><label for="binR2Slider"><span data-tex-inline="R_2\ (R_\odot)"><i>R</i><sub>2</sub> (<i>R</i><sub>☉</sub>)</span></label><output id="binR2Out">1.0 R☉</output></div>
                     <input id="binR2Slider" name="binR2Slider" class="slider-input" type="range" min="0.3" max="5.0" step="0.1" value="1.0">
                   </div>
                   <div class="slider-row">
@@ -552,7 +552,7 @@
                     <input id="binT2Slider" name="binT2Slider" class="slider-input" type="range" min="2600" max="20000" step="200" value="5000">
                   </div>
                   <div id="binVsysWrap" class="slider-row" hidden>
-                    <div class="slider-header"><label for="binVsysSlider"><span data-tex-inline="v_{\mathrm{sys}}\ (\mathrm{km/s})">v_sys (km/s)</span></label><output id="binVsysOut">+15 km/s</output></div>
+                    <div class="slider-header"><label for="binVsysSlider"><span data-tex-inline="v_{\mathrm{sys}}\ (\mathrm{km/s})"><i>v</i><sub>sys</sub> (km/s)</span></label><output id="binVsysOut">+15 km/s</output></div>
                     <input id="binVsysSlider" name="binVsysSlider" class="slider-input" type="range" min="-60" max="60" step="1" value="15">
                   </div>
                 </div>
@@ -577,7 +577,7 @@
                 </div>
                 <div class="field-grid">
                   <label class="field-label">
-                    <span class="field-label-text"><span data-tex-inline="M_V\ (\mathrm{mag})">M_V (mag)</span></span>
+                    <span class="field-label-text"><span data-tex-inline="M_V\ (\mathrm{mag})"><i>M</i><sub>V</sub> (mag)</span></span>
                     <input id="labAbsMag" name="labAbsMag" class="field-input" type="number" step="0.01" value="4.83">
                   </label>
                   <label class="field-label">
@@ -593,17 +593,17 @@
                     <input id="labEbv" name="labEbv" class="field-input" type="number" step="0.01" min="0" max="5" value="0.20">
                   </label>
                   <label class="field-label">
-                    <span class="field-label-text"><span data-tex-inline="R_V">R_V</span></span>
+                    <span class="field-label-text"><span data-tex-inline="R_V"><i>R</i><sub>V</sub></span></span>
                     <input id="labRv" name="labRv" class="field-input" type="number" step="0.1" min="1" max="6" value="3.1">
                   </label>
                 </div>
                 <div class="metric-pair-list">
-                  <div class="metric-pair"><span>ระยะทางปีแสง (<span data-tex-inline="d_{\mathrm{ly}}">d_ly</span>)</span><strong id="labOutDistLy"></strong></div>
-                  <div class="metric-pair"><span>การสูญสิ้นแสง (<span data-tex-inline="A_V">A_V</span>)</span><strong id="labOutAv"></strong></div>
-                  <div class="metric-pair"><span>โมดูลัสระยะทาง (<span data-tex-inline="m_V - M_V">m_V − M_V</span>)</span><strong id="labOutMod"></strong></div>
-                  <div class="metric-pair"><span>โชติมาตรปรากฏ (<span data-tex-inline="m_V">m_V</span>)</span><strong id="labOutAppMag"></strong></div>
-                  <div class="metric-pair"><span>ระยะทางลวงถ้าลืมคิดฝุ่น (<span data-tex-inline="d_{\mathrm{naive}}">d_naive</span>)</span><strong id="labOutNaiveDist"></strong></div>
-                  <div class="metric-pair"><span>ฟลักซ์เทียบ Vega (<span data-tex-inline="f/f_{\mathrm{Vega}}">f/f_Vega</span>)</span><strong id="labOutVegaRatio"></strong></div>
+                  <div class="metric-pair"><span>ระยะทางปีแสง (<span data-tex-inline="d_{\mathrm{ly}}"><i>d</i><sub>ly</sub></span>)</span><strong id="labOutDistLy"></strong></div>
+                  <div class="metric-pair"><span>การสูญสิ้นแสง (<span data-tex-inline="A_V"><i>A</i><sub>V</sub></span>)</span><strong id="labOutAv"></strong></div>
+                  <div class="metric-pair"><span>โมดูลัสระยะทาง (<span data-tex-inline="m_V - M_V"><i>m</i><sub>V</sub> − <i>M</i><sub>V</sub></span>)</span><strong id="labOutMod"></strong></div>
+                  <div class="metric-pair"><span>โชติมาตรปรากฏ (<span data-tex-inline="m_V"><i>m</i><sub>V</sub></span>)</span><strong id="labOutAppMag"></strong></div>
+                  <div class="metric-pair"><span>ระยะทางลวงถ้าลืมคิดฝุ่น (<span data-tex-inline="d_{\mathrm{naive}}"><i>d</i><sub>naive</sub></span>)</span><strong id="labOutNaiveDist"></strong></div>
+                  <div class="metric-pair"><span>ฟลักซ์เทียบ Vega (<span data-tex-inline="f/f_{\mathrm{Vega}}"><i>f</i>/<i>f</i><sub>Vega</sub></span>)</span><strong id="labOutVegaRatio"></strong></div>
                 </div>
               </article>
 
@@ -611,7 +611,7 @@
                 <h2 class="lab-card-title">มวล–กำลังส่องสว่าง &amp; อายุขัย</h2>
                 <div class="field-grid">
                   <label class="field-label">
-                    <span class="field-label-text">มวล <span data-tex-inline="M\ (M_\odot)">M (M_sun)</span></span>
+                    <span class="field-label-text">มวล <span data-tex-inline="M\ (M_\odot)"><i>M</i> (<i>M</i><sub>☉</sub>)</span></span>
                     <input id="labMassSolar" name="labMassSolar" class="field-input" type="number" step="0.05" min="0.08" max="120" value="1.00">
                   </label>
                   <label class="field-label">
@@ -620,18 +620,18 @@
                   </label>
                 </div>
                 <div class="metric-pair-list">
-                  <div class="metric-pair"><span>กำลังส่องสว่าง <span data-tex-inline="L_{\mathrm{MS}}">L_MS</span></span><strong id="labOutLms"></strong></div>
-                  <div class="metric-pair"><span>อายุขัย <span data-tex-inline="\tau_{\mathrm{MS}}">τ_MS</span></span><strong id="labOutTau"></strong></div>
-                  <div class="metric-pair"><span data-tex-inline="M_{\mathrm{bol}}">M_bol</span><strong id="labOutMbol"></strong></div>
-                  <div class="metric-pair"><span data-tex-inline="M_V \approx M_{\mathrm{bol}} - BC">M_V</span><strong id="labOutEstMv"></strong></div>
+                  <div class="metric-pair"><span>กำลังส่องสว่าง <span data-tex-inline="L_{\mathrm{MS}}"><i>L</i><sub>MS</sub></span></span><strong id="labOutLms"></strong></div>
+                  <div class="metric-pair"><span>อายุขัย <span data-tex-inline="\tau_{\mathrm{MS}}">τ<sub>MS</sub></span></span><strong id="labOutTau"></strong></div>
+                  <div class="metric-pair"><span data-tex-inline="M_{\mathrm{bol}}"><i>M</i><sub>bol</sub></span><strong id="labOutMbol"></strong></div>
+                  <div class="metric-pair"><span data-tex-inline="M_V \approx M_{\mathrm{bol}} - BC"><i>M</i><sub>V</sub></span><strong id="labOutEstMv"></strong></div>
                 </div>
               </article>
 
               <article class="lab-card">
-                <h2 class="lab-card-title">อุณหภูมิสมดุลดาวเคราะห์ (<span data-tex-inline="T_{\mathrm{eq}}">T_eq</span> &amp; HZ)</h2>
+                <h2 class="lab-card-title">อุณหภูมิสมดุลดาวเคราะห์ (<span data-tex-inline="T_{\mathrm{eq}}"><i>T</i><sub>eq</sub></span> &amp; HZ)</h2>
                 <div class="field-grid">
                   <label class="field-label">
-                    <span class="field-label-text">ระยะโคจร <span data-tex-inline="a\ (\mathrm{AU})">a (AU)</span></span>
+                    <span class="field-label-text">ระยะโคจร <span data-tex-inline="a\ (\mathrm{AU})"><i>a</i> (AU)</span></span>
                     <input id="labPlanetAu" name="labPlanetAu" class="field-input" type="number" step="0.05" min="0.005" max="100" value="1.00">
                   </label>
                   <label class="field-label">
@@ -640,7 +640,7 @@
                   </label>
                 </div>
                 <div class="metric-pair-list">
-                  <div class="metric-pair"><span>อุณหภูมิสมดุล (<span data-tex-inline="T_{\mathrm{eq}}">T_eq</span>)</span><strong id="labOutTeq"></strong></div>
+                  <div class="metric-pair"><span>อุณหภูมิสมดุล (<span data-tex-inline="T_{\mathrm{eq}}"><i>T</i><sub>eq</sub></span>)</span><strong id="labOutTeq"></strong></div>
                   <div class="metric-pair"><span>เขตเอื้ออาศัย (HZ)</span><strong id="labOutHz"></strong></div>
                   <div class="metric-pair"><span>สถานะวงโคจร</span><strong id="labOutHzStatus"></strong></div>
                 </div>
@@ -658,18 +658,18 @@
                     <input id="labBinP" name="labBinP" class="field-input" type="number" step="0.1" min="0.01" value="79.91">
                   </label>
                   <label class="field-label">
-                    <span class="field-label-text"><span data-tex-inline="v_1\ (\mathrm{km/s})">v_1 (km/s)</span></span>
+                    <span class="field-label-text"><span data-tex-inline="v_1\ (\mathrm{km/s})"><i>v</i><sub>1</sub> (km/s)</span></span>
                     <input id="labBinV1" name="labBinV1" class="field-input" type="number" step="0.5" min="0.01" value="12.0">
                   </label>
                   <label class="field-label">
-                    <span class="field-label-text"><span data-tex-inline="v_2\ (\mathrm{km/s})">v_2 (km/s)</span></span>
+                    <span class="field-label-text"><span data-tex-inline="v_2\ (\mathrm{km/s})"><i>v</i><sub>2</sub> (km/s)</span></span>
                     <input id="labBinV2" name="labBinV2" class="field-input" type="number" step="0.5" min="0.01" value="14.2">
                   </label>
                 </div>
                 <div class="metric-pair-list">
-                  <div class="metric-pair"><span>มวลรวม <span data-tex-inline="M_1 + M_2">M_1 + M_2</span></span><strong id="labOutBinMtot"></strong></div>
-                  <div class="metric-pair"><span data-tex-inline="M_1">M_1</span><strong id="labOutBinM1"></strong></div>
-                  <div class="metric-pair"><span data-tex-inline="M_2">M_2</span><strong id="labOutBinM2"></strong></div>
+                  <div class="metric-pair"><span>มวลรวม <span data-tex-inline="M_1 + M_2"><i>M</i><sub>1</sub> + <i>M</i><sub>2</sub></span></span><strong id="labOutBinMtot"></strong></div>
+                  <div class="metric-pair"><span data-tex-inline="M_1"><i>M</i><sub>1</sub></span><strong id="labOutBinM1"></strong></div>
+                  <div class="metric-pair"><span data-tex-inline="M_2"><i>M</i><sub>2</sub></span><strong id="labOutBinM2"></strong></div>
                 </div>
               </article>
 
@@ -751,23 +751,23 @@
 
         <div id="stageInfoBar" class="stage-info-bar" aria-label="แถบสรุปค่าฟิสิกส์หลัก">
           <div class="info-cell">
-            <span class="info-label"><span data-tex-inline="T_{\mathrm{eff}}">T_eff</span> / สเปกตรัม</span>
+            <span class="info-label"><span data-tex-inline="T_{\mathrm{eff}}"><i>T</i><sub>eff</sub></span> / สเปกตรัม</span>
             <span id="hudTemp" class="info-value"></span>
           </div>
           <div class="info-cell">
-            <span class="info-label">ยอดคลื่นวีน <span data-tex-inline="\lambda_{\max}">λ_max</span></span>
+            <span class="info-label">ยอดคลื่นวีน <span data-tex-inline="\lambda_{\max}">λ<sub>max</sub></span></span>
             <span id="hudWien" class="info-value"></span>
           </div>
           <div class="info-cell">
-            <span class="info-label">กำลังส่องสว่าง <span data-tex-inline="L">L</span></span>
+            <span class="info-label">กำลังส่องสว่าง <span data-tex-inline="L"><i>L</i></span></span>
             <span id="hudLum" class="info-value"></span>
           </div>
           <div class="info-cell">
-            <span class="info-label">รัศมี <span data-tex-inline="R">R</span></span>
+            <span class="info-label">รัศมี <span data-tex-inline="R"><i>R</i></span></span>
             <span id="hudRadius" class="info-value"></span>
           </div>
           <div class="info-cell">
-            <span class="info-label">โชติมาตร <span data-tex-inline="M_{\mathrm{bol}}">M_bol</span></span>
+            <span class="info-label">โชติมาตร <span data-tex-inline="M_{\mathrm{bol}}"><i>M</i><sub>bol</sub></span></span>
             <span id="hudMbol" class="info-value"></span>
           </div>
         </div>
@@ -796,15 +796,15 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td>อุณหภูมิยังผลดวงอาทิตย์ (<span data-tex-inline="T_{\mathrm{eff},\odot}">T_eff_sun</span>)</td><td><span data-tex-inline="5772\ \mathrm{K}">5772 K</span></td></tr>
-            <tr><td>กำลังส่องสว่างดวงอาทิตย์ (<span data-tex-inline="L_\odot">L_sun</span>)</td><td><span data-tex-inline="3.828 \times 10^{26}\ \mathrm{W}">3.828e26 W</span></td></tr>
-            <tr><td>รัศมีดวงอาทิตย์ (<span data-tex-inline="R_\odot">R_sun</span>)</td><td><span data-tex-inline="6.957 \times 10^{8}\ \mathrm{m}">6.957e8 m</span></td></tr>
-            <tr><td>มวลดวงอาทิตย์ (<span data-tex-inline="M_\odot">M_sun</span>)</td><td><span data-tex-inline="1.9884 \times 10^{30}\ \mathrm{kg}">1.9884e30 kg</span></td></tr>
-            <tr><td>โชติมาตรโบโลเมตริก (<span data-tex-inline="M_{\mathrm{bol},\odot}">M_bol_sun</span>)</td><td><span data-tex-inline="4.74\ \mathrm{mag}">4.74 mag</span></td></tr>
-            <tr><td>ค่าคงที่สเตฟาน–โบลต์ซมันน์ (<span data-tex-inline="\sigma">sigma</span>)</td><td><span data-tex-inline="5.6704 \times 10^{-8}\ \mathrm{W\,m^{-2}\,K^{-4}}">5.6704e-8</span></td></tr>
-            <tr><td>ค่าคงที่วีน (<span data-tex-inline="b">b</span>)</td><td><span data-tex-inline="2.8978 \times 10^{-3}\ \mathrm{m\cdot K}">2.8978e-3</span></td></tr>
-            <tr><td>ระยะ 1 พาร์เซก (<span data-tex-inline="1\ \mathrm{pc}">1 pc</span>)</td><td><span data-tex-inline="3.2616\ \mathrm{ly} = 206{,}265\ \mathrm{AU}">3.2616 ly</span></td></tr>
-            <tr><td>อัตราส่วนฝุ่นมาตรฐาน (<span data-tex-inline="R_V">R_V</span>)</td><td><span data-tex-inline="3.1\ (A_V = R_V E(B-V))">3.1</span></td></tr>
+            <tr><td>อุณหภูมิยังผลดวงอาทิตย์ (<span data-tex-inline="T_{\mathrm{eff},\odot}"><i>T</i><sub>eff,☉</sub></span>)</td><td><span data-tex-inline="5772\ \mathrm{K}">5,772 K</span></td></tr>
+            <tr><td>กำลังส่องสว่างดวงอาทิตย์ (<span data-tex-inline="L_\odot"><i>L</i><sub>☉</sub></span>)</td><td><span data-tex-inline="3.828 \times 10^{26}\ \mathrm{W}">3.828 × 10<sup>26</sup> W</span></td></tr>
+            <tr><td>รัศมีดวงอาทิตย์ (<span data-tex-inline="R_\odot"><i>R</i><sub>☉</sub></span>)</td><td><span data-tex-inline="6.957 \times 10^{8}\ \mathrm{m}">6.957 × 10<sup>8</sup> m</span></td></tr>
+            <tr><td>มวลดวงอาทิตย์ (<span data-tex-inline="M_\odot"><i>M</i><sub>☉</sub></span>)</td><td><span data-tex-inline="1.9884 \times 10^{30}\ \mathrm{kg}">1.9884 × 10<sup>30</sup> kg</span></td></tr>
+            <tr><td>โชติมาตรโบโลเมตริก (<span data-tex-inline="M_{\mathrm{bol},\odot}"><i>M</i><sub>bol,☉</sub></span>)</td><td><span data-tex-inline="4.74\ \mathrm{mag}">4.74 mag</span></td></tr>
+            <tr><td>ค่าคงที่สเตฟาน–โบลต์ซมันน์ (<span data-tex-inline="\sigma">σ</span>)</td><td><span data-tex-inline="5.6704 \times 10^{-8}\ \mathrm{W\,m^{-2}\,K^{-4}}">5.6704 × 10<sup>−8</sup> W·m<sup>−2</sup>·K<sup>−4</sup></span></td></tr>
+            <tr><td>ค่าคงที่วีน (<span data-tex-inline="b"><i>b</i></span>)</td><td><span data-tex-inline="2.8978 \times 10^{-3}\ \mathrm{m\cdot K}">2.8978 × 10<sup>−3</sup> m·K</span></td></tr>
+            <tr><td>ระยะ 1 พาร์เซก (<span data-tex-inline="1\ \mathrm{pc}">1 pc</span>)</td><td><span data-tex-inline="3.2616\ \mathrm{ly} = 206{,}265\ \mathrm{AU}">3.2616 ly = 206,265 AU</span></td></tr>
+            <tr><td>อัตราส่วนฝุ่นมาตรฐาน (<span data-tex-inline="R_V"><i>R</i><sub>V</sub></span>)</td><td><span data-tex-inline="3.1\ (A_V = R_V E(B-V))">3.1 (<i>A</i><sub>V</sub> = <i>R</i><sub>V</sub><i>E</i>(<i>B</i>−<i>V</i>))</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -841,14 +841,14 @@
         <li><strong>แผนภาพ H–R:</strong> คลิกหรือลากจุดใดก็ได้บนแผนภาพเพื่อดูลักษณะดาวจริง สี อุณหภูมิ รัศมีเทียบดวงอาทิตย์ และประเภทของดาวทันที</li>
         <li><strong>การแผ่รังสีวัตถุดำ:</strong> ปรับสเกล Linear/Log เทียบดาวคู่และแถบฟิลเตอร์ <span data-tex-inline="U\text{-}B\text{-}V">U-B-V</span></li>
         <li><strong>ระบบดาวคู่:</strong> ชมแอนิเมชันวงโคจรรอบจุดศูนย์กลางมวลพร้อมกราฟแสงอุปราคา (Light Curve) และเลือกเปิดกราฟความเร็วเชิงรัศมี RV ได้</li>
-        <li><strong>โชติมาตร &amp; ระยะทาง:</strong> คำนวณพารัลแลกซ์ ผลกระทบของม่านฝุ่น <span data-tex-inline="A_V">A_V</span> อุณหภูมิสมดุลดาวเคราะห์ และฟิตกราฟข้อมูลจำลอง</li>
+        <li><strong>โชติมาตร &amp; ระยะทาง:</strong> คำนวณพารัลแลกซ์ ผลกระทบของม่านฝุ่น <span data-tex-inline="A_V"><i>A</i><sub>V</sub></span> อุณหภูมิสมดุลดาวเคราะห์ และฟิตกราฟข้อมูลจำลอง</li>
         <li><strong>บทเรียน &amp; ฝึกโจทย์:</strong> อ่านสรุปบทเรียนพร้อมปุ่ม <em>ทดลองบนกราฟ</em> ทำคลังโจทย์ 18 ข้อ หรือสุ่มโจทย์ฝึกทำพร้อมเฉลยละเอียด KaTeX</li>
         <li><strong>คีย์ลัด:</strong> กด <kbd>F</kbd> เพื่อขยายเต็มจอ และ <kbd>Esc</kbd> เพื่อออกจากเต็มจอหรือปิดแผงสูตร</li>
       </ul>
     </div>
   </dialog>
 
-  <script type="module" src="js/app.js?v=24"></script>
+  <script type="module" src="js/app.js?v=25"></script>
   <script type="module">
     import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js?v=9';
 

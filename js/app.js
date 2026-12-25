@@ -1,4 +1,4 @@
-import { CONSTANTS } from './physics/constants.js?v=24';
+import { CONSTANTS } from './physics/constants.js?v=25';
 import {
   wienPeakNm,
   stefanBoltzmannFlux,
@@ -6,30 +6,30 @@ import {
   luminositySolar,
   blackbodyRgb,
   bolometricCorrectionApprox,
-} from './physics/radiation.js?v=24';
+} from './physics/radiation.js?v=25';
 import {
   parallaxFromDistance,
   pcToLy,
   observedFluxFromSolar,
   apparentMagnitude,
   bolometricMagnitudeFromL,
-} from './physics/photometry.js?v=24';
-import { estimateStellarStructure } from './physics/evolution.js?v=24';
-import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=24';
-import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=24';
+} from './physics/photometry.js?v=25';
+import { estimateStellarStructure } from './physics/evolution.js?v=25';
+import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=25';
+import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=25';
 import {
   renderInlineTex,
   renderRichMath,
   formatNumberTex,
   renderStaticMathLabels,
   onKatexReady,
-} from './math-render.js?v=24';
-import { createBlackbodyLab } from './labs/blackbody-lab.js?v=24';
-import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=24';
-import { createBinaryLab } from './labs/binary-lab.js?v=24';
-import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=24';
-import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=24';
-import { createTrainerUI } from './ui/trainer.js?v=24';
+} from './math-render.js?v=25';
+import { createBlackbodyLab } from './labs/blackbody-lab.js?v=25';
+import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=25';
+import { createBinaryLab } from './labs/binary-lab.js?v=25';
+import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=25';
+import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=25';
+import { createTrainerUI } from './ui/trainer.js?v=25';
 
 const state = {
   view: 'hr', // 'hr' | 'planck' | 'binary' | 'lab' | 'learn'

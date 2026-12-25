@@ -7,6 +7,49 @@ function hasKatex() {
   return typeof window !== 'undefined' && window.katex && typeof window.katex.render === 'function';
 }
 
+const SUP_DIGITS = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻', '−': '⁻' };
+const SUB_DIGITS = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉', '+': '₊', '-': '₋', '−': '₋' };
+
+function mapScriptChars(str, map) {
+  return [...str].map((ch) => map[ch] ?? ch).join('');
+}
+
+/**
+ * Clean readable plain-text fallback when KaTeX CDN is offline or unavailable.
+ */
+export function plainFallbackFromTex(texString) {
+  let s = String(texString ?? '');
+  if (!s) return '';
+  s = s.replace(/\\left|\\right/g, '');
+  s = s.replace(/\\bar\{\\rho\}/g, 'ρ̄');
+  s = s.replace(/\\(?:mathrm|text|operatorname)\{([^{}]*)\}/g, '$1');
+  s = s.replace(/\\(?:quad|qquad)/g, ' ');
+  s = s.replace(/\\[,;:\s]/g, ' ');
+  s = s.replace(/\\!/g, '');
+  const cmds = {
+    lambda: 'λ', sigma: 'σ', odot: '☉', times: '×', cdot: '·',
+    approx: '≈', pm: '±', le: '≤', ge: '≥', varphi: 'φ', phi: 'φ',
+    pi: 'π', Delta: 'Δ', rho: 'ρ', tau: 'τ', star: '★',
+    log: 'log', sin: 'sin', cos: 'cos', tan: 'tan', ln: 'ln',
+    max: 'max', min: 'min', exp: 'exp',
+  };
+  s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)');
+  s = s.replace(/\\([A-Za-z]+)/g, (m, cmd) => (cmd === 'frac' ? m : (cmds[cmd] ?? cmd)));
+  // One more pass for any nested \frac after command replacement
+  s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)');
+  s = s.replace(/\^\{([^{}]+)\}/g, (_, g) => mapScriptChars(g, SUP_DIGITS));
+  s = s.replace(/\^([0-9+\-])/g, (_, ch) => SUP_DIGITS[ch] ?? ch);
+  s = s.replace(/_\{([^{}]+)\}/g, (_, g) => {
+    const mapped = mapScriptChars(g, SUB_DIGITS);
+    return /^[0-9+\-−]+$/.test(g) ? mapped : `_${g}`;
+  });
+  s = s.replace(/_☉/g, '☉');
+  s = s.replace(/_([0-9])/g, (_, ch) => SUB_DIGITS[ch] ?? `_${ch}`);
+  s = s.replace(/\{([^{}]+)\}/g, '$1');
+  s = s.replace(/\s+/g, ' ').trim();
+  return s;
+}
+
 export function renderLatex(el, texString, displayMode = true) {
   if (!el) return;
   if (hasKatex()) {
@@ -18,7 +61,7 @@ export function renderLatex(el, texString, displayMode = true) {
     });
     return;
   }
-  el.textContent = texString;
+  el.textContent = plainFallbackFromTex(texString);
 }
 
 export function renderInlineTex(el, texString) {
@@ -85,16 +128,25 @@ export function renderRichMath(el, text) {
 }
 
 export function renderStaticMathLabels(root = document) {
+  const ready = hasKatex();
   const inlineNodes = root.querySelectorAll('[data-tex-inline]');
   for (const node of inlineNodes) {
     const tex = node.getAttribute('data-tex-inline') ?? '';
-    renderLatex(node, tex, false);
+    if (ready) {
+      renderLatex(node, tex, false);
+    } else if (!node.textContent.trim()) {
+      node.textContent = plainFallbackFromTex(tex);
+    }
   }
   const displayNodes = root.querySelectorAll('[data-tex]');
   for (const node of displayNodes) {
     const tex = node.getAttribute('data-tex') ?? '';
     const display = node.getAttribute('data-display') !== 'false';
-    renderLatex(node, tex, display);
+    if (ready) {
+      renderLatex(node, tex, display);
+    } else if (!node.textContent.trim()) {
+      node.textContent = plainFallbackFromTex(tex);
+    }
   }
   const richNodes = root.querySelectorAll('[data-rich-math]');
   for (const node of richNodes) {
