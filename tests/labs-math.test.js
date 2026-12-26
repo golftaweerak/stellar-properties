@@ -417,7 +417,7 @@ test('v25: clean textbook math fallbacks, zero raw LaTeX/code strings in index.h
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
 
-  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v26'"));
+  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v27'"));
   assert.ok(html.includes('src="js/app.js?v=25"'));
   assert.ok(/\/share\/aurora-shell\.css\?v=10/.test(html));
 
