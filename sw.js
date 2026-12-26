@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'stellar-';
-const CACHE_NAME = 'stellar-properties-v29';
+const CACHE_NAME = 'stellar-properties-v30';
 const PRECACHE_URLS = [
   './',
   './index.html',
