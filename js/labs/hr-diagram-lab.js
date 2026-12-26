@@ -2,7 +2,7 @@
  * Lab 2: Interactive H-R Diagram, Future Sun T_eq & Cluster Turnoff Isochrone.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=25';
+import { CONSTANTS } from '../physics/constants.js?v=33';
 import {
   luminositySolar,
   radiusSolarFromLT,
@@ -11,11 +11,11 @@ import {
   bvFromTemp,
   tempFromBV,
   bolometricCorrectionApprox,
-} from '../physics/radiation.js?v=25';
+} from '../physics/radiation.js?v=33';
 import {
   bolometricMagnitudeFromL,
   luminositySolarFromMbol,
-} from '../physics/photometry.js?v=25';
+} from '../physics/photometry.js?v=33';
 import {
   massFromLuminositySolar,
   mainSequenceLifetimeGyr,
@@ -26,16 +26,16 @@ import {
   SOLAR_EVOLUTION_STAGES,
   classifyHrStar,
   estimateStellarStructure,
-} from '../physics/evolution.js?v=25';
-import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=25';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=25';
+} from '../physics/evolution.js?v=33';
+import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=33';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=33';
 import {
   getVisualMode,
   applyNightVisionCanvasFilter,
   drawStarPhysicalCanvas,
   drawAbsorptionStrip,
-} from './star-visual.js?v=25';
-import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=25';
+} from './star-visual.js?v=33';
+import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=33';
 
 function formatCompact(v) {
   if (!Number.isFinite(v)) return '—';
@@ -59,6 +59,8 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     dragMoved: false,
     dragStartX: 0,
     dragStartY: 0,
+    starYawDeg: 24,
+    starPitchDeg: 16,
     pointsCache: [],
   };
 
@@ -616,6 +618,8 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
       structure,
       mode: visualMode,
       compact: false,
+      yawDeg: labState.starYawDeg,
+      pitchDeg: labState.starPitchDeg,
     });
     drawAbsorptionStrip(els.absorptionCanvas, appState.tempK);
   }
@@ -756,6 +760,11 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
       }
     });
 
+    els.canvas?.addEventListener('pointercancel', () => {
+      labState.draggingTestStar = false;
+      labState.dragMoved = false;
+    });
+
     els.canvas?.addEventListener('pointerleave', () => {
       if (labState.hoverStarId !== null) {
         labState.hoverStarId = null;
@@ -763,6 +772,26 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
         renderCanvas();
       }
     });
+
+    // Direct 3D orbit drag on portrait/cutaway star canvas
+    if (els.portraitCanvas) {
+      let sDrag = false;
+      let sLx = 0; let sLy = 0;
+      els.portraitCanvas.addEventListener('pointerdown', (e) => {
+        sDrag = true; sLx = e.clientX; sLy = e.clientY;
+        els.portraitCanvas.setPointerCapture?.(e.pointerId);
+      });
+      els.portraitCanvas.addEventListener('pointermove', (e) => {
+        if (!sDrag) return;
+        labState.starYawDeg = (labState.starYawDeg + (e.clientX - sLx) * 0.65) % 360;
+        labState.starPitchDeg = Math.max(-60, Math.min(60, labState.starPitchDeg + (e.clientY - sLy) * 0.55));
+        sLx = e.clientX; sLy = e.clientY;
+        drawStarPortrait();
+      });
+      const endStarDrag = () => { sDrag = false; };
+      els.portraitCanvas.addEventListener('pointerup', endStarDrag);
+      els.portraitCanvas.addEventListener('pointercancel', endStarDrag);
+    }
   }
 
   bindEvents();

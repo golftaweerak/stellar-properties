@@ -4,9 +4,9 @@
  * Pure ES6 module with zero DOM dependencies.
  */
 
-import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js?v=25';
-import { bvFromTemp, bolometricCorrectionApprox } from './radiation.js?v=25';
-import { bolometricMagnitudeFromL } from './photometry.js?v=25';
+import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js?v=33';
+import { bvFromTemp, bolometricCorrectionApprox } from './radiation.js?v=33';
+import { bolometricMagnitudeFromL } from './photometry.js?v=33';
 
 /**
  * Piecewise empirical Main-Sequence Mass-Luminosity relation (L / L_sun):
@@ -350,7 +350,7 @@ export function classifyHrStar(tempK, lumSolar, radiusSolar) {
       surfaceStyle: 'compact-intense',
     };
   }
-  if (lumSolar >= 1e4 && tempK >= 7500) {
+  if (lumSolar >= 1e4 && tempK >= 7500 && radiusSolar >= 15) {
     return {
       kindId: 'blue-supergiant',
       labelTh: 'ดาวยักษ์ใหญ่สีน้ำเงิน-ขาว',
@@ -359,7 +359,16 @@ export function classifyHrStar(tempK, lumSolar, radiusSolar) {
       surfaceStyle: 'uv-halo',
     };
   }
-  if (lumSolar >= 1e4 && tempK < 7500) {
+  if (lumSolar >= 1e4 && tempK >= 5000 && tempK < 7500) {
+    return {
+      kindId: 'yellow-supergiant',
+      labelTh: 'ดาวยักษ์ใหญ่เหลือง-ขาว',
+      labelEn: 'Yellow-White Supergiant',
+      descTh: 'ดาวมวลมากที่กำลังวิวัฒนาการผ่านแถบเหลือง-ขาว กำลังส่องสว่างสูงมากและเปลือกชั้นนอกเริ่มขยายตัว',
+      surfaceStyle: 'smooth-glow',
+    };
+  }
+  if (lumSolar >= 1e4 && tempK < 5000) {
     return {
       kindId: 'red-supergiant',
       labelTh: 'ดาวยักษ์ใหญ่แดง',
@@ -432,7 +441,7 @@ export function estimateStellarStructure(tempK, lumSolar, radiusSolar, catalogSt
     massSolar = useCatMass ? catalogStar.massSolar : 0.60;
     massSource = useCatMass ? 'catalog' : 'typical';
     lifetimeLabelTh = 'ไม่มีปฏิกิริยาฟิวชัน (ค่อยๆ เย็นตัว)';
-  } else if (cls.kindId === 'red-supergiant' || cls.kindId === 'blue-supergiant') {
+  } else if (cls.kindId === 'red-supergiant' || cls.kindId === 'yellow-supergiant' || cls.kindId === 'blue-supergiant') {
     massSolar = useCatMass ? catalogStar.massSolar : Math.min(40, Math.max(10, 10 + Math.log10(Math.max(1e4, lumSolar)) * 3.5 - 10));
     massSource = useCatMass ? 'catalog' : 'evolved';
     lifetimeLabelTh = 'หลังลำดับหลัก (ไม่กี่ล้านปี)';
@@ -461,7 +470,10 @@ export function estimateStellarStructure(tempK, lumSolar, radiusSolar, catalogSt
   if (cls.kindId === 'white-dwarf') {
     structureType = 'white-dwarf';
     coreLabelTh = 'แก่น C–O เสื่อมสถานะอิเล็กตรอน (ไร้ฟิวชัน)';
-  } else if (cls.kindId === 'giant' || cls.kindId === 'subgiant' || cls.kindId === 'red-supergiant' || cls.kindId === 'blue-supergiant') {
+  } else if (cls.kindId === 'blue-supergiant') {
+    structureType = 'blue-supergiant';
+    coreLabelTh = 'แก่น He / C พาความร้อน → เขตแผ่รังสีสีฟ้า';
+  } else if (cls.kindId === 'giant' || cls.kindId === 'subgiant' || cls.kindId === 'red-supergiant' || cls.kindId === 'yellow-supergiant') {
     structureType = 'giant-supergiant';
     coreLabelTh = cls.kindId === 'red-supergiant'
       ? 'แก่น He / ธาตุหนัก + เปลือกฟิวชัน'

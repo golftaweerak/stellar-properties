@@ -277,12 +277,46 @@ a:focus-visible {
 }
 
 .binary-hero-box {
+  position: relative;
   width: 100%;
-  height: clamp(240px, 34vh, 320px);
+  height: clamp(260px, 36vh, 340px);
   border-radius: var(--radius-md);
   background: rgba(4, 7, 18, 0.92);
   border: 1px solid var(--border-subtle);
   overflow: hidden;
+}
+
+#hrCanvas,
+#hrStarVisualCanvas,
+#binaryOrbitCanvas {
+  touch-action: none;
+}
+
+#planckCanvas {
+  touch-action: pan-y;
+}
+
+#binPlayBtn.is-playing #binPlayIcon {
+  display: none !important;
+}
+
+#binPlayBtn:not(.is-playing) #binPauseIcon {
+  display: none !important;
+}
+
+#hrStarVisualCanvas,
+#binaryOrbitCanvas {
+  cursor: grab;
+}
+
+#hrStarVisualCanvas:active,
+#binaryOrbitCanvas:active {
+  cursor: grabbing;
+}
+
+#binPlayIcon[hidden],
+#binPauseIcon[hidden] {
+  display: none !important;
 }
 
 .binary-rv-box {
@@ -718,14 +752,20 @@ a:focus-visible {
 }
 
 .share-toast {
-  align-self: flex-end;
-  padding: 6px 12px;
+  position: fixed;
+  left: 50%;
+  top: calc(var(--gg-header-height, 58px) + 12px);
+  transform: translateX(-50%);
+  z-index: 120;
+  padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(52, 211, 153, 0.16);
+  background: rgba(15, 23, 42, 0.90);
   border: 1px solid rgba(52, 211, 153, 0.45);
-  color: var(--accent-emerald);
+  color: #6ee7b7;
+  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45);
   font-size: 0.78rem;
   font-weight: 600;
+  pointer-events: none;
 }
 
 .share-toast[hidden] {
@@ -938,21 +978,27 @@ a:focus-visible {
 
 .metric-pair {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  gap: 4px 10px;
   font-size: 0.8rem;
+  min-width: 0;
 }
 
 .metric-pair span:first-child {
   color: var(--text-secondary);
+  flex: 0 1 auto;
 }
 
 .metric-pair strong {
   font-family: var(--font-mono);
   font-weight: 600;
   color: var(--accent-gold);
-  white-space: nowrap;
+  white-space: normal;
+  text-align: right;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 /* Fixed-Height Stage Info Bar (prevents CLS on live updates) */
@@ -2307,12 +2353,26 @@ html[data-color-mode="light"]:not([data-theme="night-vision"]) .clean-disclosure
 
   html.gg-embed-mode .gg-topbar .gg-main-tabs,
   :fullscreen .gg-topbar .gg-main-tabs,
-  .stage-shell.is-pseudo-fullscreen ~ .gg-main-tabs {
+  body:has(.stage-shell.is-pseudo-fullscreen) .gg-topbar .gg-main-tabs {
     display: none !important;
   }
 
   main#workspaceLayout.workspace-layout.gg-workspace-main {
     padding: 10px 10px calc(86px + env(safe-area-inset-bottom)) !important;
+    max-width: 100vw !important;
+    overflow-x: clip !important;
+  }
+
+  .stage-shell,
+  .lab-grid,
+  .binary-grid,
+  .hr-layout,
+  .bb-layout,
+  .trainer-grid,
+  .lab-card {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow-x: clip;
   }
 }
 
@@ -2335,10 +2395,41 @@ html[data-color-mode="light"]:not([data-theme="night-vision"]) .clean-disclosure
   }
 }
 
-/* Landscape Viewport Rescue: remove bottom tab padding since tabs sit in 42px top header */
+/* Landscape Viewport Rescue: maximize stage canvas height (>= 75% of 360px) */
 @media (max-height: 540px) and (min-width: 560px) {
   main#workspaceLayout.workspace-layout.gg-workspace-main {
-    padding: 8px 10px 14px !important;
+    padding: 4px 8px 6px !important;
+  }
+
+  .stage-viewport {
+    min-height: 0 !important;
+  }
+
+  .lab-subbar {
+    padding: 3px 8px !important;
+    gap: 4px !important;
+    min-height: 0 !important;
+  }
+
+  .lab-subbar .chip-toggle,
+  .hr-quick-chip {
+    min-height: 26px !important;
+    padding: 2px 8px !important;
+    font-size: 0.72rem !important;
+  }
+
+  .hr-quick-chips {
+    display: none !important;
+  }
+
+  .canvas-stage-wrap {
+    height: calc(100dvh - 84px) !important;
+    min-height: 274px !important;
+  }
+
+  .binary-hero-box {
+    height: calc(100dvh - 88px) !important;
+    min-height: 270px !important;
   }
 }
 

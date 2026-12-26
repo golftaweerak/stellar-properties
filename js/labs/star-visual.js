@@ -4,8 +4,66 @@
  * Zero-Build ES Module (Canvas 2D).
  */
 
-import { blackbodyRgb } from '../physics/radiation.js?v=25';
-import { computeAbsorptionLines } from '../physics/evolution.js?v=25';
+import { blackbodyRgb } from '../physics/radiation.js?v=33';
+import { computeAbsorptionLines } from '../physics/evolution.js?v=33';
+import { renderStar3D } from '../../share/realworld/astro-bodies-3d.js?v=10';
+
+function drawHaloText(ctx, text, x, y, fill, halo = 'rgba(6, 11, 25, 0.85)', maxWidth = undefined) {
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.miterLimit = 2;
+  ctx.lineWidth = 3.2;
+  ctx.strokeStyle = halo;
+  ctx.fillStyle = fill;
+  if (maxWidth !== undefined) {
+    ctx.strokeText(text, x, y, maxWidth);
+    ctx.fillText(text, x, y, maxWidth);
+  } else {
+    ctx.strokeText(text, x, y);
+    ctx.fillText(text, x, y);
+  }
+  ctx.restore();
+}
+
+function getCutawayLayerSpecs(stType, isNight) {
+  const layerSpecs = {
+    'white-dwarf': [
+      { f: 1.0, fill: isNight ? '#991b1b' : '#bae6fd', label: 'ชั้นบรรยากาศบาง H/He' },
+      { f: 0.90, fill: isNight ? '#dc2626' : '#e0f2fe', label: 'แก่น C–O เสื่อมสถานะ (ไม่มีฟิวชัน)' },
+    ],
+    'fully-convective': [
+      { f: 1.0, fill: isNight ? '#7f1d1d' : '#c2410c', label: 'พาความร้อนทั่วทั้งดวง' },
+      { f: 0.65, fill: isNight ? '#dc2626' : '#ea580c', label: 'กระแสพาความร้อน' },
+      { f: 0.24, fill: isNight ? '#fca5a5' : '#fde047', label: 'แก่นดาว (pp-chain)' },
+    ],
+    'solar-type': [
+      { f: 1.0, fill: isNight ? '#991b1b' : '#ea580c', label: 'เขตพาความร้อน' },
+      { f: 0.72, fill: isNight ? '#dc2626' : '#f59e0b', label: 'เขตแผ่รังสี' },
+      { f: 0.28, fill: isNight ? '#fca5a5' : '#fef9c3', label: 'แก่นดาว (pp-chain)' },
+    ],
+    'massive-ms': [
+      { f: 1.0, fill: isNight ? '#991b1b' : '#0284c7', label: 'เขตแผ่รังสี' },
+      { f: 0.42, fill: isNight ? '#fca5a5' : '#e0f2fe', label: 'แก่นพาความร้อน (CNO)' },
+    ],
+    'blue-supergiant': [
+      { f: 1.0, fill: isNight ? '#991b1b' : '#0369a1', label: 'เขตแผ่รังสีอุณหภูมิสูง' },
+      { f: 0.22, fill: isNight ? '#fca5a5' : '#e0f2fe', label: 'แก่นฮีเลียม / ธาตุหนัก' },
+    ],
+    'giant-supergiant': [
+      { f: 1.0, fill: isNight ? '#7f1d1d' : '#9a3412', label: 'เขตพาความร้อนขนาดใหญ่' },
+      { f: 0.28, fill: isNight ? '#dc2626' : '#fb923c', label: 'เปลือกเผาไหม้ไฮโดรเจน' },
+      { f: 0.14, fill: isNight ? '#fca5a5' : '#fef08a', label: 'แก่นฮีเลียม / ธาตุหนัก' },
+    ],
+  };
+  return layerSpecs[stType] || layerSpecs['solar-type'];
+}
+
+function getGiantOrbitStatus(rAU) {
+  if (rAU >= 1.52) return { text: 'ขยายเกินวงโคจรดาวอังคาร', color: '#fca5a5' };
+  if (rAU >= 1.00) return { text: 'ขยายเกินวงโคจรโลก', color: '#fca5a5' };
+  if (rAU >= 0.39) return { text: 'ขยายเกินวงโคจรดาวพุธ', color: '#fcd34d' };
+  return { text: 'อยู่ในวงโคจรดาวพุธ', color: '#86efac' };
+}
 
 export function getVisualMode() {
   if (typeof document !== 'undefined' && document.documentElement) {
@@ -179,34 +237,7 @@ function drawCutawayDiagram(ctx, w, h, structure, rgb, compact, isNight) {
   ctx.fill();
 
   // 90° top-right cutaway wedge
-  const layerSpecs = {
-    'white-dwarf': [
-      { f: 1.0, fill: isNight ? '#991b1b' : '#bae6fd', label: 'ชั้นบรรยากาศบาง' },
-      { f: 0.90, fill: isNight ? '#dc2626' : '#e0f2fe', label: 'แก่น C–O เสื่อมสถานะ' },
-      { f: 0.35, fill: isNight ? '#fca5a5' : '#ffffff', label: 'ไม่มีฟิวชัน' },
-    ],
-    'fully-convective': [
-      { f: 1.0, fill: isNight ? '#7f1d1d' : '#c2410c', label: 'พาความร้อนทั่วทั้งดวง' },
-      { f: 0.65, fill: isNight ? '#dc2626' : '#ea580c', label: 'กระแสพาความร้อน' },
-      { f: 0.24, fill: isNight ? '#fca5a5' : '#fde047', label: 'แก่นดาว (pp-chain)' },
-    ],
-    'solar-type': [
-      { f: 1.0, fill: isNight ? '#991b1b' : '#ea580c', label: 'เขตพาความร้อน' },
-      { f: 0.72, fill: isNight ? '#dc2626' : '#f59e0b', label: 'เขตแผ่รังสี' },
-      { f: 0.28, fill: isNight ? '#fca5a5' : '#fef9c3', label: 'แก่นดาว (pp-chain)' },
-    ],
-    'massive-ms': [
-      { f: 1.0, fill: isNight ? '#991b1b' : '#0284c7', label: 'เขตแผ่รังสี' },
-      { f: 0.42, fill: isNight ? '#fca5a5' : '#e0f2fe', label: 'แก่นพาความร้อน (CNO)' },
-    ],
-    'giant-supergiant': [
-      { f: 1.0, fill: isNight ? '#7f1d1d' : '#9a3412', label: 'เขตพาความร้อนขนาดใหญ่' },
-      { f: 0.28, fill: isNight ? '#dc2626' : '#fb923c', label: 'เปลือกเผาไหม้ไฮโดรเจน' },
-      { f: 0.14, fill: isNight ? '#fca5a5' : '#fef08a', label: 'แก่นฮีเลียม / ธาตุหนัก' },
-    ],
-  };
-
-  const layers = layerSpecs[stType] || layerSpecs['solar-type'];
+  const layers = getCutawayLayerSpecs(stType, isNight);
   for (const ly of layers) {
     ctx.beginPath();
     ctx.moveTo(cx, cy);
@@ -312,6 +343,9 @@ export function drawStarPhysicalCanvas(canvas, {
   structure,
   mode = 'surface',
   compact = false,
+  yawDeg = 24,
+  pitchDeg = 16,
+  timeSec = 0,
 }) {
   const sized = sizeCanvas(canvas);
   if (!sized) return;
@@ -319,9 +353,86 @@ export function drawStarPhysicalCanvas(canvas, {
   const visualMode = getVisualMode();
   const isNight = visualMode === 'night-vision';
   const rgb = blackbodyRgb(tempK);
+  const dpr = typeof window !== 'undefined' ? Math.min(2, window.devicePixelRatio || 1) : 1;
 
   ctx.clearRect(0, 0, w, h);
   drawSpaceBackdrop(ctx, w, h, visualMode);
+
+  // WebGL2 3D boiling photosphere + corona + 3D cutaway wedge
+  const star3D = renderStar3D(ctx, { x: 0, y: 0, w, h }, {
+    tempK,
+    radiusSolar,
+    lumSolar,
+    structure,
+    mode,
+    compact,
+    yawDeg,
+    pitchDeg,
+    timeSec,
+    visualMode,
+    dpr,
+  });
+
+  if (star3D.rendered) {
+    if (mode === 'cutaway') {
+      const layers = getCutawayLayerSpecs(structure.structureType, isNight);
+      const labelX = compact ? w * 0.54 : w * 0.50;
+      const maxTextW = Math.max(40, w - labelX - 10);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = compact ? '600 9.5px "Noto Sans Thai", sans-serif' : '600 11.5px "Noto Sans Thai", sans-serif';
+      drawHaloText(ctx, 'โครงสร้างภายในดาวฤกษ์ (3 มิติ)', labelX, compact ? h * 0.19 : h * 0.20, isNight ? '#fca5a5' : '#f8fafc', 'rgba(6,11,25,0.85)', maxTextW);
+      ctx.font = compact ? '500 9px "Noto Sans Thai", sans-serif' : '500 10.5px "Noto Sans Thai", sans-serif';
+      const startY = h * 0.38;
+      const stepY = compact ? Math.min(18, (h - startY - 12) / Math.max(1, layers.length - 0.5)) : 20;
+      for (let i = 0; i < layers.length; i += 1) {
+        const ly = layers[i];
+        const rowY = startY + i * stepY;
+        ctx.fillStyle = ly.fill;
+        ctx.beginPath();
+        ctx.arc(labelX + 5, rowY, compact ? 3.5 : 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+        drawHaloText(ctx, ly.label, labelX + 13, rowY + 0.5, isNight ? '#f87171' : '#e2e8f0', 'rgba(6,11,25,0.85)', maxTextW - 13);
+      }
+      if (!compact) {
+        ctx.textAlign = 'right';
+        ctx.font = '500 9.5px "Noto Sans Thai", sans-serif';
+        drawHaloText(ctx, 'ลากเพื่อหมุน 360°', w - 8, h - 10, 'rgba(148,163,184,0.82)');
+      }
+    } else if (radiusSolar > 15) {
+      const rAU = radiusSolar / 215.032;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const lx = compact ? w * 0.54 : w * 0.51;
+      const maxW = Math.max(40, w - lx - 12);
+      ctx.font = compact ? '600 9.5px "Noto Sans Thai", sans-serif' : '600 11px "Noto Sans Thai", sans-serif';
+      drawHaloText(ctx, 'สเกลวงโคจร (3 มิติ)', lx, h * 0.22, isNight ? '#fca5a5' : '#f8fafc', 'rgba(6,11,25,0.85)', maxW);
+      ctx.font = compact ? '500 9px "Noto Sans Thai", sans-serif' : '500 10.5px "Noto Sans Thai", sans-serif';
+      drawHaloText(ctx, `R ≈ ${rAU.toFixed(2)} AU (×${radiusSolar.toFixed(0)} R☉)`, lx, h * 0.41, isNight ? '#fca5a5' : '#e2e8f0', 'rgba(6,11,25,0.85)', maxW);
+      drawHaloText(ctx, '--- พุธ 0.39 • โลก 1.0 • อังคาร 1.52 AU', lx, h * 0.60, isNight ? '#f87171' : '#cbd5e1', 'rgba(6,11,25,0.85)', maxW);
+      const orbStatus = getGiantOrbitStatus(rAU);
+      drawHaloText(ctx, orbStatus.text, lx, h * 0.79, isNight ? '#fca5a5' : orbStatus.color, 'rgba(6,11,25,0.85)', maxW);
+    } else {
+      const refLabel = radiusSolar < 0.05 ? 'โลก (1 R⊕)' : 'ดวงอาทิตย์ (1 R☉)';
+      const refRatio = radiusSolar < 0.05 ? radiusSolar / 0.00916 : radiusSolar;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.font = compact ? '500 9.5px "Noto Sans Thai", sans-serif' : '500 10.5px "Noto Sans Thai", sans-serif';
+      const lblY = h - (compact ? 16 : 20);
+      drawHaloText(ctx, refLabel, w * 0.72, lblY, isNight ? '#fca5a5' : '#e2e8f0', 'rgba(6,11,25,0.85)', w * 0.42);
+      drawHaloText(ctx, `ดาวที่เลือก (×${refRatio.toFixed(2)})`, w * 0.28, lblY, isNight ? '#fca5a5' : '#e2e8f0', 'rgba(6,11,25,0.85)', w * 0.42);
+      if (!compact) {
+        ctx.textAlign = 'right';
+        ctx.font = '500 9.5px "Noto Sans Thai", sans-serif';
+        drawHaloText(ctx, 'ลากหมุน 3 มิติ', w - 8, 8, 'rgba(148,163,184,0.82)');
+      }
+    }
+    if (isNight) applyNightVisionCanvasFilter(ctx, canvas);
+    return;
+  }
 
   if (mode === 'cutaway') {
     drawCutawayDiagram(ctx, w, h, structure, rgb, compact, isNight);
@@ -393,13 +504,9 @@ export function drawStarPhysicalCanvas(canvas, {
     ctx.fillText(`R ≈ ${rAU.toFixed(2)} AU (×${rSun.toFixed(0)} R☉)`, lx, h * 0.41, maxW);
     ctx.fillStyle = isNight ? '#f87171' : '#cbd5e1';
     ctx.fillText('--- พุธ 0.39 • โลก 1.0 • อังคาร 1.52 AU', lx, h * 0.60, maxW);
-    ctx.fillStyle = isNight ? '#fca5a5' : (rAU >= 1 ? '#fca5a5' : '#86efac');
-    ctx.fillText(
-      rAU >= 1 ? 'ขยายเกินวงโคจรโลก' : 'อยู่ในวงโคจรดาวพุธ',
-      lx,
-      h * 0.79,
-      maxW,
-    );
+    const orbStatus = getGiantOrbitStatus(rAU);
+    ctx.fillStyle = isNight ? '#fca5a5' : orbStatus.color;
+    ctx.fillText(orbStatus.text, lx, h * 0.79, maxW);
     if (isNight) applyNightVisionCanvasFilter(ctx, canvas);
     return;
   }
@@ -506,12 +613,12 @@ export function drawAbsorptionStrip(canvas, tempK) {
   ctx.lineWidth = 1;
   ctx.strokeRect(0.5, padTop + 0.5, w - 1, stripH - 1);
 
-  // Dominant spectral feature caption below strip
+  // Dominant spectral feature caption below strip (check TiO Class M BEFORE Ca II so Betelgeuse labels properly!)
   const caption = lines.heII > 0.35 ? 'He II / He I เด่น (Class O)'
     : lines.heI > 0.55 ? 'He I เด่น (Class B)'
       : lines.balmer > 0.65 ? 'Balmer Hα–Hδ เข้มสุด (Class A)'
-        : lines.caII > 0.55 ? 'Ca II H&K / โลหะเด่น (Class F–G–K)'
-          : lines.tio > 0.25 ? 'แถบโมเลกุล TiO เด่น (Class M)'
+        : lines.tio > 0.25 ? 'แถบโมเลกุล TiO เด่น (Class M)'
+          : lines.caII > 0.55 ? 'Ca II H&K / โลหะเด่น (Class F–G–K)'
             : 'สเปกตรัมต่อเนื่อง + เส้นดูดกลืนโลหะ';
 
   ctx.font = '500 10px "Noto Sans Thai", sans-serif';

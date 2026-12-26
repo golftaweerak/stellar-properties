@@ -14,8 +14,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="styles/tokens.css?v=25">
-  <link rel="stylesheet" href="styles/main.css?v=25">
+  <link rel="stylesheet" href="styles/tokens.css?v=33">
+  <link rel="stylesheet" href="styles/main.css?v=33">
   <link rel="stylesheet" href="./share/aurora-shell.css?v=10">
 </head>
 <body>
@@ -34,12 +34,12 @@
 
   <header class="app-header gg-topbar">
     <div class="gg-topbar-left header-left">
-      <button type="button" id="toggleSidebarBtn" class="gg-menu-pill" aria-expanded="true" aria-controls="controlSidebar" aria-label="ตั้งค่า" title="ตั้งค่า">
+      <button type="button" id="toggleSidebarBtn" class="gg-menu-pill" aria-expanded="true" aria-controls="controlSidebar" aria-label="ตั้งค่า" data-tooltip="ตั้งค่า" data-tooltip-pos="bottom">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
         <span class="sp-menu-label gg-sr-only">ตั้งค่าดาว</span>
       </button>
 
-      <a href="./" class="gg-brand-title gg-brand-link">
+      <a href="./" class="gg-brand-title gg-brand-link" data-tooltip="กลับหน้ารวมห้องทดลอง" data-tooltip-pos="bottom">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="gg-brand-svg">
           <circle cx="12" cy="12" r="5" fill="currentColor"/>
           <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
@@ -77,7 +77,7 @@
     </nav>
 
     <div class="gg-topbar-right header-controls">
-      <button type="button" id="formulaDrawerBtn" class="gg-icon-btn" aria-expanded="false" aria-controls="referenceDrawer" aria-label="สมการและค่าคงที่อ้างอิง" title="สมการและค่าคงที่อ้างอิง">
+      <button type="button" id="formulaDrawerBtn" class="gg-icon-btn" aria-expanded="false" aria-controls="referenceDrawer" aria-label="สมการและค่าคงที่อ้างอิง" data-tooltip="สมการและค่าคงที่อ้างอิง" data-tooltip-pos="bottom">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M18 5H7l6 7-6 7h11"></path>
         </svg>
@@ -88,7 +88,7 @@
           <circle cx="12" cy="12" r="3"></circle>
         </svg>
       </button>
-      <button type="button" id="ggColorModeBtn" class="gg-icon-btn" aria-label="สลับโหมดสว่างหรือมืด" title="สลับโหมดสว่าง/มืด">
+      <button type="button" id="ggColorModeBtn" class="gg-icon-btn" aria-label="สลับโหมดสว่างหรือมืด" data-tooltip="สลับโหมดสว่าง/มืด" data-tooltip-pos="bottom">
         <svg class="gg-theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4"></circle>
           <path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
@@ -97,7 +97,7 @@
           <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
         </svg>
       </button>
-      <button type="button" id="shareLinkBtn" class="gg-icon-btn" aria-label="แชร์ลิงก์การทดลอง" title="คัดลอกลิงก์การทดลองปัจจุบัน">
+      <button type="button" id="shareLinkBtn" class="gg-icon-btn" aria-label="แชร์ลิงก์การทดลอง" data-tooltip="คัดลอกลิงก์การทดลองปัจจุบัน" data-tooltip-pos="bottom">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="18" cy="5" r="3"></circle>
           <circle cx="6" cy="12" r="3"></circle>
@@ -105,12 +105,12 @@
           <path d="m8.59 13.51 6.83 3.98m-.01-10.98-6.82 3.98"></path>
         </svg>
       </button>
-      <button type="button" id="fullscreenBtn" class="gg-icon-btn gg-hide-mobile" aria-pressed="false" aria-label="ขยายเต็มจอ" title="ขยายเต็มจอ (F / Esc)">
+      <button type="button" id="fullscreenBtn" class="gg-icon-btn gg-hide-mobile" aria-pressed="false" aria-label="ขยายเต็มจอ" data-tooltip="ขยายเต็มจอ" data-tooltip-kbd="F" data-tooltip-pos="bottom">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
         </svg>
       </button>
-      <button type="button" id="guideBtn" class="gg-icon-btn" aria-label="วิธีใช้งาน" title="วิธีใช้งาน">
+      <button type="button" id="guideBtn" class="gg-icon-btn" aria-label="วิธีใช้งาน" data-tooltip="วิธีใช้งาน" data-tooltip-pos="bottom">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="12" cy="12" r="10"></circle>
           <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
@@ -450,7 +450,11 @@
                   <option value="twins">ดาวคู่แฝด (Equal Twins)</option>
                   <option value="non-eclipsing">ไม่บังกัน (i = 45°)</option>
                 </select>
-                <button type="button" id="binPlayBtn" class="chip-toggle" aria-pressed="true">หยุดวงโคจร</button>
+                <button type="button" id="binPlayBtn" class="chip-toggle" aria-pressed="false" style="display:inline-flex;align-items:center;gap:5px;">
+                  <svg id="binPlayIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                  <svg id="binPauseIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" hidden aria-hidden="true"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                  <span id="binPlayLabel">เล่นวงโคจร</span>
+                </button>
                 <select id="binSpeedSelect" name="binSpeedSelect" class="mini-select" aria-label="ความเร็ววงโคจร">
                   <option value="0.5">0.5×</option>
                   <option value="1" selected>1×</option>
@@ -739,7 +743,7 @@
               </div>
               <div class="lab-subbar-group">
                 <span id="trainerProgressPill" class="badge">ผ่านแล้ว 0 / 18 ข้อ</span>
-                <button type="button" id="trainerResetBtn" class="chip-toggle" title="ล้างสถิติทั้งหมด">รีเซ็ตสถิติ</button>
+                <button type="button" id="trainerResetBtn" class="chip-toggle" data-tooltip="ล้างสถิติทั้งหมด">รีเซ็ตสถิติ</button>
               </div>
             </div>
 
@@ -848,7 +852,13 @@
     </div>
   </dialog>
 
-  <script type="module" src="js/app.js?v=25"></script>
+  <div id="appTooltip" class="app-tooltip" popover="hint" role="tooltip" data-placement="top">
+    <span id="appTooltipText" class="app-tooltip-text"></span>
+    <kbd id="appTooltipKbd" class="app-tooltip-kbd" hidden></kbd>
+  </div>
+
+  <script defer src="./share/tooltip.js?v=10"></script>
+  <script type="module" src="js/app.js?v=33"></script>
   <script type="module">
     import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js?v=10';
 

@@ -254,6 +254,8 @@ test('Barycentric binary coordinates and H-R star visual classifier', () => {
   assert.equal(classifyHrStar(25200, 0.0256, 0.0084).kindId, 'white-dwarf');
   assert.equal(classifyHrStar(3600, 126000, 887).kindId, 'red-supergiant');
   assert.equal(classifyHrStar(12100, 120000, 78.9).kindId, 'blue-supergiant');
+  assert.equal(classifyHrStar(7400, 13619, 71).kindId, 'yellow-supergiant');
+  assert.equal(classifyHrStar(25300, 20500, 7.5).kindId, 'main-sequence');
   assert.equal(classifyHrStar(4286, 170, 25.4).kindId, 'giant');
   assert.equal(classifyHrStar(3042, 0.0017, 0.154).kindId, 'red-dwarf');
 });
@@ -398,9 +400,9 @@ test('estimateStellarStructure handles MS, fully-convective, Giants, Supergiants
   assert.ok(bet.logG < 0.5, `Expected low log g for supergiant, got ${bet.logG}`);
   assert.equal(bet.earth1AuStatus, 'swallowed');
 
-  // Rigel: massive blue supergiant
+  // Rigel: massive blue supergiant (radiative envelope cutaway)
   const rig = estimateStellarStructure(12100, 120000, 78.9, { massSolar: 21, tEffK: 12100, radiusSolar: 78.9 });
-  assert.equal(rig.structureType, 'giant-supergiant');
+  assert.equal(rig.structureType, 'blue-supergiant');
   assert.equal(rig.earth1AuStatus, 'too-hot');
 
   // Absorption lines peak physics
@@ -412,14 +414,20 @@ test('estimateStellarStructure handles MS, fully-convective, Giants, Supergiants
   assert.ok(coolM.tio > 0.7);
 });
 
-test('v25: clean textbook math fallbacks, zero raw LaTeX/code strings in index.html, and cache v25', () => {
+test('v31: clean textbook math fallbacks, zero raw LaTeX/code strings in index.html, WebGL2 astro-bodies-3d & cache v31', () => {
   const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
 
-  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v30'"));
-  assert.ok(html.includes('src="js/app.js?v=25"'));
+  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v33'"));
+  assert.ok(sw.includes('share/tooltip.js'));
+  assert.ok(sw.includes('share/realworld/diorama-core.js'));
+  assert.ok(sw.includes('share/realworld/astro-bodies-3d.js'));
+  assert.equal(sw.includes('topojson'), false, 'stellar-properties must not precache unused TopoJSON');
+  assert.ok(html.includes('src="js/app.js?v=33"'));
   assert.ok(/\/share\/aurora-shell\.css\?v=10/.test(html));
+  assert.ok(fs.readFileSync(path.join(rootDir, 'js/labs/star-visual.js'), 'utf8').includes('renderStar3D'));
+  assert.ok(fs.readFileSync(path.join(rootDir, 'js/labs/binary-lab.js'), 'utf8').includes('renderBinaryOrbit3D'));
 
   // Verify plainFallbackFromTex strips LaTeX commands and formats Unicode exponents/subscripts
   const lumFallback = plainFallbackFromTex('3.828 \\times 10^{26}\\ \\mathrm{W}');

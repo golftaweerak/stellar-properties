@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'stellar-';
-const CACHE_NAME = 'stellar-properties-v30';
+const CACHE_NAME = 'stellar-properties-v33';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -30,6 +30,11 @@ const PRECACHE_URLS = [
   './share/aurora-shell.css',
   './share/aurora-sidebar.js',
   './share/sims-catalog.js',
+  './share/tooltip.js',
+  './share/vendor/three.module.min.js',
+  './share/vendor/three.core.min.js',
+  './share/realworld/diorama-core.js',
+  './share/realworld/astro-bodies-3d.js',
 ];
 
 function isCodeAsset(pathname) {

@@ -4,7 +4,7 @@
  * and White-Dwarf Accretion -> Type Ia Supernova Simulation.
  */
 
-import { blackbodyRgb } from '../physics/radiation.js?v=25';
+import { blackbodyRgb } from '../physics/radiation.js?v=33';
 import {
   CHANDRASEKHAR_MASS_SOLAR,
   eclipsingBinaryPhaseState,
@@ -16,10 +16,11 @@ import {
   sampleRocheLobeContour,
   typeIaSupernovaStateAtDay,
   typeIaSupernovaLightCurve,
-} from '../physics/binary.js?v=25';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=25';
-import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=25';
-import { renderLatex, renderInlineTex, renderRichMath, drawCanvasMath } from '../math-render.js?v=25';
+} from '../physics/binary.js?v=33';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=33';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=33';
+import { renderLatex, renderInlineTex, renderRichMath, drawCanvasMath } from '../math-render.js?v=33';
+import { renderBinaryOrbit3D } from '../../share/realworld/astro-bodies-3d.js?v=10';
 
 export const BINARY_PRESETS = Object.freeze({
   algol: {
@@ -103,9 +104,9 @@ export function createBinaryLab({ getState }) {
   const labState = {
     presetId: 'algol',
     ...BINARY_PRESETS.algol,
-    phase: 0.0,
+    phase: 0.12,
     speed: 1,
-    playing: !prefersReducedMotion,
+    playing: false,
     showRv: false,
     showRoche: true,
     gravityDarkening: true,
@@ -237,7 +238,14 @@ export function createBinaryLab({ getState }) {
 
     if (els.playBtn) {
       els.playBtn.setAttribute('aria-pressed', String(labState.playing));
-      els.playBtn.textContent = labState.playing ? 'หยุดวงโคจร' : 'เล่นวงโคจร';
+      els.playBtn.classList.toggle('is-playing', labState.playing);
+      const pIcon = document.getElementById('binPlayIcon');
+      const paIcon = document.getElementById('binPauseIcon');
+      const pLbl = document.getElementById('binPlayLabel');
+      pIcon?.toggleAttribute('hidden', labState.playing);
+      paIcon?.toggleAttribute('hidden', !labState.playing);
+      if (pLbl) pLbl.textContent = labState.playing ? 'หยุดวงโคจร' : 'เล่นวงโคจร';
+      else if (!pIcon) els.playBtn.textContent = labState.playing ? 'หยุดวงโคจร' : 'เล่นวงโคจร';
     }
     if (els.showRvToggle) els.showRvToggle.setAttribute('aria-pressed', String(labState.showRv));
     if (els.rocheToggle) els.rocheToggle.setAttribute('aria-pressed', String(labState.showRoche));
@@ -616,7 +624,76 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
         ctx.fillRect(0, 0, width, height);
       }
 
-      if (labState.sn1aExploded && snState) {
+      const qKey = labState.qRatio.toFixed(6);
+      if (cachedRocheQKey !== qKey || !cachedRocheContour) {
+        cachedRocheQKey = qKey;
+        cachedRocheContour = sampleRocheLobeContour(labState.qRatio, 48);
+      }
+      const dpr = typeof window !== 'undefined' ? Math.min(2, window.devicePixelRatio || 1) : 1;
+      const bin3D = renderBinaryOrbit3D(ctx, { x: 0, y: 0, w: width, h: height }, {
+        qRatio: labState.qRatio,
+        r1Solar: labState.r1Solar,
+        r2Solar: labState.r2Solar,
+        t1K: labState.t1K,
+        t2K: labState.t2K,
+        separationSolar: labState.separationSolar,
+        inclinationDeg: labState.inclinationDeg,
+        phase: labState.phase,
+        roche: lc.roche,
+        rocheContour: cachedRocheContour,
+        showRoche: labState.showRoche,
+        gravityDarkening: labState.gravityDarkening,
+        reflection: labState.reflection,
+        limbDarkening: labState.limbDarkening,
+        isWhiteDwarfSystem: labState.isWhiteDwarfSystem,
+        sn1aExploded: labState.sn1aExploded,
+        snState,
+        timeSec: labState.phase * 12.0,
+        dpr,
+      });
+
+      if (bin3D.rendered) {
+        const haloDraw = (str, x, y, fill, align = 'center', font = '600 11px "Noto Sans Thai", sans-serif') => {
+          ctx.save();
+          ctx.font = font;
+          ctx.textAlign = align;
+          ctx.lineJoin = 'round';
+          ctx.miterLimit = 2;
+          ctx.shadowColor = 'rgba(6, 11, 25, 0.96)';
+          ctx.shadowBlur = 5;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 0;
+          ctx.fillStyle = fill;
+          drawCanvasMath(ctx, str, x, y);
+          ctx.restore();
+        };
+        if (bin3D.mode === 'sn1a') {
+          if (bin3D.anchors.surv?.visible) {
+            haloDraw('ดาวคู่ที่รอดจากการระเบิด', Math.min(width - 10, bin3D.anchors.surv.sx + 24), Math.min(height - 14, bin3D.anchors.surv.sy + 30), isNight ? '#ff8a8a' : '#cbd5e1', 'right', '500 10px "Noto Sans Thai", sans-serif');
+          }
+          haloDraw(`ไม่มีแกนหลงเหลือ (Type Ia) • $t = ${snState.day.toFixed(1)}$ วัน ($^{56}\\mathrm{Ni} \\to {}^{56}\\mathrm{Co}$)`, 12, 18, isNight ? '#ff8a8a' : '#fde68a', 'left');
+        } else {
+          const m1Lbl = labState.isWhiteDwarfSystem ? `WD ($${m1Eff.toFixed(2)}\\,M_\\odot$)` : `$M_1$ ($${m1Eff.toFixed(1)}\\,M_\\odot$)`;
+          const m2Lbl = `$M_2$ ($${m2Solar.toFixed(1)}\\,M_\\odot$)`;
+          if (bin3D.anchors.star1?.visible) {
+            const r1Off = (bin3D.anchors.r1Px || 28);
+            const y1Below = bin3D.anchors.star1.sy + r1Off + 14;
+            const y1 = y1Below > height - 22 ? Math.max(32, bin3D.anchors.star1.sy - r1Off - 10) : y1Below;
+            haloDraw(m1Lbl, bin3D.anchors.star1.sx, y1, isNight ? '#ff8a8a' : '#e2e8f0');
+          }
+          if (bin3D.anchors.star2?.visible) {
+            const r2Off = (bin3D.anchors.r2Px || 28);
+            const y2Above = bin3D.anchors.star2.sy - r2Off - 10;
+            const y2 = y2Above < 32 ? Math.min(height - 22, bin3D.anchors.star2.sy + r2Off + 14) : y2Above;
+            haloDraw(m2Lbl, bin3D.anchors.star2.sx, y2, isNight ? '#ff8a8a' : '#e2e8f0');
+          }
+          if (labState.showRoche && bin3D.anchors.l1?.visible) {
+            haloDraw('$L_1$', bin3D.anchors.l1.sx, bin3D.anchors.l1.sy - 8, isNight ? '#ff8a65' : '#fcd34d', 'center', '600 10px "Noto Sans Thai", sans-serif');
+          }
+          haloDraw(`จุดศูนย์กลางมวล (+) • คาบ $P = ${rvCurve.periodDays.toFixed(2)}$ วัน • $i = ${labState.inclinationDeg.toFixed(0)}^\\circ$`, 12, 18, isNight ? '#ff8a8a' : '#94a3b8', 'left');
+          haloDraw('ลากเพื่อเอียง $i$ / หมุนเฟส $\\varphi$', width - 10, height - 10, 'rgba(148,163,184,0.82)', 'right', '500 9.5px "Noto Sans Thai", sans-serif');
+        }
+      } else if (labState.sn1aExploded && snState) {
         drawSn1aExplosion(ctx, width, height, snState, isNight);
       } else {
         const cx = width / 2;
@@ -945,9 +1022,9 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
           ctx.fillRect(0, 0, width, height);
         }
 
-        const pad = { top: 26, right: 16, bottom: 32, left: 52 };
+        const pad = { top: 26, right: 16, bottom: 54, left: 52 };
         const plotW = Math.max(80, width - pad.left - pad.right);
-        const plotH = Math.max(60, height - pad.top - pad.bottom);
+        const plotH = Math.max(54, height - pad.top - pad.bottom);
 
         const maxAmp = Math.max(20, rvCurve.k2KmS, rvCurve.k1KmS) * 1.18;
         const vMin = labState.vSysKmS - maxAmp;
@@ -1013,6 +1090,45 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
         ctx.fillStyle = isNight ? '#ff8a8a' : '#cbd5e1';
         ctx.textAlign = 'left';
         drawCanvasMath(ctx, 'กราฟความเร็วเชิงรัศมี RV (km/s): $v_1$ (ฟ้า) / $v_2$ (ส้ม)', pad.left, 15);
+
+        // Live Doppler Shift Spectral Strip (H-alpha 656.3 nm rest vs shifted Star 1 & Star 2)
+        const stripY = height - 22;
+        const stripH = 14;
+        const restX = pad.left + plotW * 0.5;
+        const sGrad = ctx.createLinearGradient(pad.left, 0, pad.left + plotW, 0);
+        sGrad.addColorStop(0.0, isNight ? '#450a0a' : '#991b1b');
+        sGrad.addColorStop(0.5, isNight ? '#991b1b' : '#dc2626');
+        sGrad.addColorStop(1.0, isNight ? '#450a0a' : '#7f1d1d');
+        ctx.fillStyle = sGrad;
+        ctx.fillRect(pad.left, stripY, plotW, stripH);
+
+        // Rest-frame dashed H-alpha marker
+        ctx.save();
+        ctx.setLineDash([2, 2]);
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(restX, stripY - 2); ctx.lineTo(restX, stripY + stripH + 2); ctx.stroke();
+        ctx.restore();
+
+        // Shifted lines proportional to radial velocity (km/s), accounting for |vSys| and clamped strictly inside plot
+        const shiftScale = (plotW * 0.42) / Math.max(60, maxAmp + Math.abs(labState.vSysKmS));
+        const x1 = Math.max(pad.left + 2, Math.min(pad.left + plotW - 2, restX + curRv.v1KmS * shiftScale));
+        const x2 = Math.max(pad.left + 2, Math.min(pad.left + plotW - 2, restX + curRv.v2KmS * shiftScale));
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(x1 - 1.5, stripY, 3, stripH);
+        ctx.fillStyle = '#fb923c';
+        ctx.fillRect(x2 - 1.5, stripY, 3, stripH);
+        ctx.font = '500 9.5px "Noto Sans Thai", sans-serif';
+        ctx.fillStyle = isNight ? '#fca5a5' : '#94a3b8';
+        ctx.textAlign = 'right';
+        ctx.fillText('Hα', pad.left - 8, stripY + 11);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#7dd3fc';
+        ctx.fillText(plotW >= 340 ? '← น้ำเงิน (เข้าหา)' : '← น้ำเงิน', pad.left + 6, stripY + 10);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#fca5a5';
+        ctx.fillText(plotW >= 340 ? '(ออกห่าง) แดง →' : 'แดง →', pad.left + plotW - 6, stripY + 10);
+
         if (isNight) applyNightVisionCanvasFilter(ctx, els.rvCanvas);
       }
     }
@@ -1165,6 +1281,30 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
       document.addEventListener('visibilitychange', () => {
         updateAnimationLoop();
       });
+    }
+
+    // Direct 3D drag on #binaryOrbitCanvas: vertical tilts inclination i, horizontal scrubs phase
+    if (els.orbitCanvas) {
+      let bDrag = false;
+      let bLx = 0; let bLy = 0;
+      els.orbitCanvas.addEventListener('pointerdown', (e) => {
+        if (labState.sn1aExploded) return;
+        bDrag = true; bLx = e.clientX; bLy = e.clientY;
+        els.orbitCanvas.setPointerCapture?.(e.pointerId);
+      });
+      els.orbitCanvas.addEventListener('pointermove', (e) => {
+        if (!bDrag) return;
+        const dx = e.clientX - bLx;
+        const dy = e.clientY - bLy;
+        bLx = e.clientX; bLy = e.clientY;
+        labState.phase = (((labState.phase + dx * 0.0032) % 1) + 1) % 1;
+        labState.inclinationDeg = Math.max(0, Math.min(90, labState.inclinationDeg - dy * 0.35));
+        syncSliders();
+        render();
+      });
+      const endBinDrag = () => { bDrag = false; };
+      els.orbitCanvas.addEventListener('pointerup', endBinDrag);
+      els.orbitCanvas.addEventListener('pointercancel', endBinDrag);
     }
   }
 
