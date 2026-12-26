@@ -851,7 +851,9 @@ a:focus-visible {
 }
 
 .ref-drawer .formula-math {
-  font-size: 0.88rem;
+  font-size: clamp(0.74rem, 2.8vw, 0.88rem);
+  overflow-x: auto;
+  max-width: 100%;
 }
 
 .const-table-wrap {

@@ -369,7 +369,7 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     if (labState.showLumClass) {
       const regions = isCompact
         ? [
-            { label: 'Ia–Ib', t: 8500, l: 1.5e5, dx: 0, dy: -10, clampTop: true },
+            { label: 'Ia–Ib', t: 6400, l: 1.5e5, dx: 0, dy: -10, clampTop: true },
             { label: 'III', t: 4900, l: 260, dx: 0, dy: -10 },
             { label: 'V', t: 7600, l: 0.35, dx: 18, dy: 12 },
             { label: 'WD', t: 15500, l: 0.0012, dx: 0, dy: 14 },
@@ -464,8 +464,13 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
 
       ctx.font = '600 11px "Noto Sans Thai", sans-serif';
       ctx.fillStyle = '#e9d5ff';
-      ctx.textAlign = 'left';
-      drawCanvasMath(ctx, `Turnoff ($${iso.turnoff.massSolar.toFixed(2)}\\,M_\\odot$)`, tx + 10, ty - 6);
+      if (isCompact) {
+        ctx.textAlign = 'right';
+        drawCanvasMath(ctx, `Turnoff ($${iso.turnoff.massSolar.toFixed(2)}\\,M_\\odot$)`, tx - 8, ty - 14);
+      } else {
+        ctx.textAlign = 'left';
+        drawCanvasMath(ctx, `Turnoff ($${iso.turnoff.massSolar.toFixed(2)}\\,M_\\odot$)`, tx + 10, ty - 6);
+      }
     }
 
     // 6) Catalog Stars (all 28)
