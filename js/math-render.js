@@ -89,21 +89,17 @@ export function formatNumberTex(value, unitTex = '', digits = 3) {
 }
 
 /**
- * Safely render Thai/English prose containing $$...$$ (display) and $...$ (inline) math
- * into DOM nodes without innerHTML.
+ * Safely render Thai/English prose containing $$...$$ (display), $...$ (inline) math,
+ * and balanced **...** Markdown bold segments into DOM nodes without innerHTML.
  */
-export function renderRichMath(el, text) {
-  if (!el) return;
-  const source = String(text ?? '');
-  el.replaceChildren();
-
+function appendRichMathSegments(parent, source) {
   const tokenRegex = /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$)/g;
   let lastIdx = 0;
   let match;
 
   while ((match = tokenRegex.exec(source)) !== null) {
     if (match.index > lastIdx) {
-      el.appendChild(document.createTextNode(source.slice(lastIdx, match.index)));
+      parent.appendChild(document.createTextNode(source.slice(lastIdx, match.index)));
     }
     const token = match[0];
     if (token.startsWith('$$') && token.endsWith('$$')) {
@@ -111,19 +107,43 @@ export function renderRichMath(el, text) {
       const block = document.createElement('div');
       block.className = 'rich-math-block';
       renderLatex(block, inner, true);
-      el.appendChild(block);
+      parent.appendChild(block);
     } else {
       const inner = token.slice(1, -1).trim();
       const span = document.createElement('span');
       span.className = 'rich-math-inline';
       renderLatex(span, inner, false);
-      el.appendChild(span);
+      parent.appendChild(span);
     }
     lastIdx = tokenRegex.lastIndex;
   }
 
   if (lastIdx < source.length) {
-    el.appendChild(document.createTextNode(source.slice(lastIdx)));
+    parent.appendChild(document.createTextNode(source.slice(lastIdx)));
+  }
+}
+
+export function renderRichMath(el, text) {
+  if (!el) return;
+  const source = String(text ?? '');
+  el.replaceChildren();
+
+  const boldRegex = /\*\*([\s\S]+?)\*\*/g;
+  let lastIdx = 0;
+  let match;
+
+  while ((match = boldRegex.exec(source)) !== null) {
+    if (match.index > lastIdx) {
+      appendRichMathSegments(el, source.slice(lastIdx, match.index));
+    }
+    const strong = document.createElement('strong');
+    appendRichMathSegments(strong, match[1]);
+    el.appendChild(strong);
+    lastIdx = boldRegex.lastIndex;
+  }
+
+  if (lastIdx < source.length) {
+    appendRichMathSegments(el, source.slice(lastIdx));
   }
 }
 

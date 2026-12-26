@@ -611,7 +611,14 @@ function bindEvents() {
   });
 
   if (typeof ResizeObserver !== 'undefined') {
-    const ro = new ResizeObserver(handleResizeAll);
+    let roRaf = 0;
+    const ro = new ResizeObserver(() => {
+      if (roRaf) return;
+      roRaf = requestAnimationFrame(() => {
+        roRaf = 0;
+        handleResizeAll();
+      });
+    });
     ro.observe(dom.stageShell);
   } else {
     window.addEventListener('resize', handleResizeAll);

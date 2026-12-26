@@ -52,6 +52,7 @@ import {
   parseCanvasMathTokens,
   formatSciCanvasTex,
   plainFallbackFromTex,
+  renderRichMath,
 } from '../js/math-render.js';
 
 function assertClose(actual, expected, relTol = 1e-4, label = '') {
@@ -419,7 +420,7 @@ test('v31: clean textbook math fallbacks, zero raw LaTeX/code strings in index.h
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
 
-  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v36'"));
+  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v37'"));
   assert.ok(sw.includes('share/tooltip.js'));
   assert.ok(sw.includes('share/realworld/diorama-core.js'));
   assert.ok(sw.includes('share/realworld/astro-bodies-3d.js'));
@@ -456,4 +457,41 @@ test('v31: clean textbook math fallbacks, zero raw LaTeX/code strings in index.h
     assert.equal(visibleText.includes(tok), false, `Raw token "${tok}" leaked into visible index.html text`);
   }
   assert.equal(/\p{Extended_Pictographic}/gu.test(visibleText), false, 'index.html visible text must contain zero emojis');
+});
+
+test('v37: lessons.js and problems.js have balanced ** markers and renderRichMath converts **...** to <strong>', () => {
+  const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  for (const rel of ['js/curriculum/lessons.js', 'js/curriculum/problems.js']) {
+    const rawSrc = fs.readFileSync(path.join(rootDir, rel), 'utf8');
+    const src = rawSrc.replace(/\/\*[\s\S]*?\*\//g, '');
+    const count = (src.match(/\*\*/g) || []).length;
+    assert.equal(count % 2, 0, `${rel} has unmatched ** markers (${count})`);
+  }
+
+  // Minimal DOM mock to verify renderRichMath produces <strong> nodes with zero raw **
+  const prevDoc = globalThis.document;
+  const makeNode = (tag, text = '') => ({
+    tag,
+    textContent: text,
+    className: '',
+    children: [],
+    appendChild(child) { this.children.push(child); },
+    replaceChildren() { this.children = []; },
+  });
+  globalThis.document = {
+    createTextNode: (t) => makeNode('#text', t),
+    createElement: (tag) => makeNode(tag),
+  };
+  try {
+    const target = makeNode('p');
+    renderRichMath(target, 'ทิศ**ขวา**ของกราฟ และ **$d$ = 1 ปีแสง**');
+    const strongNodes = target.children.filter((c) => c.tag === 'strong');
+    assert.equal(strongNodes.length, 2, 'Expected 2 <strong> elements');
+    const serialize = (n) => (n.tag === '#text' ? n.textContent : (n.textContent || n.children.map(serialize).join('')));
+    const flatText = serialize(target);
+    assert.equal(flatText.includes('**'), false, `Raw ** leaked in rendered output: ${flatText}`);
+    assert.ok(flatText.includes('ขวา') && flatText.includes('ปีแสง'));
+  } finally {
+    globalThis.document = prevDoc;
+  }
 });

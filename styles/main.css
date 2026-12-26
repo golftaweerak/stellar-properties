@@ -809,7 +809,7 @@ a:focus-visible {
 .ref-drawer-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 48;
+  z-index: 115 !important;
   background: rgba(2, 4, 12, 0.65);
   backdrop-filter: blur(4px);
 }
@@ -823,7 +823,7 @@ a:focus-visible {
   top: 0;
   right: 0;
   bottom: 0;
-  z-index: var(--z-modal);
+  z-index: 120 !important;
   width: min(460px, 100vw);
   display: flex;
   flex-direction: column;
@@ -842,6 +842,12 @@ a:focus-visible {
   overflow-y: auto;
   overscroll-behavior: contain;
   flex: 1 1 auto;
+}
+
+@media (max-width: 1099px) {
+  .ref-drawer-body {
+    padding-bottom: 96px;
+  }
 }
 
 .ref-drawer .formula-math {

@@ -690,7 +690,15 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
           if (labState.showRoche && bin3D.anchors.l1?.visible) {
             haloDraw('$L_1$', bin3D.anchors.l1.sx, bin3D.anchors.l1.sy - 8, isNight ? '#ff8a65' : '#fcd34d', 'center', '600 10px "Noto Sans Thai", sans-serif');
           }
-          haloDraw(`จุดศูนย์กลางมวล (+) • คาบ $P = ${rvCurve.periodDays.toFixed(2)}$ วัน • $i = ${labState.inclinationDeg.toFixed(0)}^\\circ$`, 12, 18, isNight ? '#ff8a8a' : '#94a3b8', 'left');
+          haloDraw(
+            width < 420
+              ? `CM (+) • $P = ${rvCurve.periodDays.toFixed(1)}$d • $i = ${labState.inclinationDeg.toFixed(0)}^\\circ$`
+              : `จุดศูนย์กลางมวล (+) • คาบ $P = ${rvCurve.periodDays.toFixed(2)}$ วัน • $i = ${labState.inclinationDeg.toFixed(0)}^\\circ$`,
+            12,
+            18,
+            isNight ? '#ff8a8a' : '#94a3b8',
+            'left',
+          );
           haloDraw('ลากเพื่อเอียง $i$ / หมุนเฟส $\\varphi$', width - 10, height - 10, 'rgba(148,163,184,0.82)', 'right', '500 9.5px "Noto Sans Thai", sans-serif');
         }
       } else if (labState.sn1aExploded && snState) {
@@ -1003,7 +1011,9 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
         ctx.textAlign = 'left';
         drawCanvasMath(
           ctx,
-          baseLc ? 'กราฟแสง $\\Delta m_V$ (ทึบ = รวมเอฟเฟกต์ • ประ = ทรงกลม)' : 'กราฟแสงอุปราคา $\\Delta m_V$ (mag) เทียบเฟสวงโคจร $\\varphi$',
+          width < 420
+            ? (baseLc ? 'กราฟแสง $\\Delta m_V$ (ทึบ=รวม • ประ=กลม)' : 'กราฟแสง $\\Delta m_V$ เทียบเฟส $\\varphi$')
+            : (baseLc ? 'กราฟแสง $\\Delta m_V$ (ทึบ = รวมเอฟเฟกต์ • ประ = ทรงกลม)' : 'กราฟแสงอุปราคา $\\Delta m_V$ (mag) เทียบเฟสวงโคจร $\\varphi$'),
           pad.left,
           15,
         );

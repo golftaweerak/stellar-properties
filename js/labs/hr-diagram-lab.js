@@ -369,24 +369,25 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     if (labState.showLumClass) {
       const regions = isCompact
         ? [
-            { label: 'Ia–Ib', t: 8500, l: 1.5e5 },
-            { label: 'III', t: 4900, l: 260 },
-            { label: 'V', t: 7600, l: 0.35 },
-            { label: 'WD', t: 15500, l: 0.0012 },
+            { label: 'Ia–Ib', t: 8500, l: 1.5e5, dx: 0, dy: -10, clampTop: true },
+            { label: 'III', t: 4900, l: 260, dx: 0, dy: -10 },
+            { label: 'V', t: 7600, l: 0.35, dx: 18, dy: 12 },
+            { label: 'WD', t: 15500, l: 0.0012, dx: 0, dy: 14 },
           ]
         : [
-            { label: 'Ia / Ib (ดาวยักษ์ใหญ่)', t: 8500, l: 1.5e5 },
-            { label: 'III (ดาวยักษ์)', t: 4300, l: 180 },
-            { label: 'V (แถบลำดับหลัก)', t: 7200, l: 0.45 },
-            { label: 'WD (ดาวแคระขาว)', t: 10500, l: 0.0022 },
+            { label: 'Ia / Ib (ดาวยักษ์ใหญ่)', t: 8500, l: 1.5e5, dx: 0, dy: -10, clampTop: true },
+            { label: 'III (ดาวยักษ์)', t: 4300, l: 180, dx: 0, dy: -10 },
+            { label: 'V (แถบลำดับหลัก)', t: 7200, l: 0.45, dx: 26, dy: 14 },
+            { label: 'WD (ดาวแคระขาว)', t: 10500, l: 0.0022, dx: 0, dy: 16 },
           ];
       ctx.font = '600 11px "Noto Sans Thai", sans-serif';
       ctx.fillStyle = isNight ? 'rgba(255, 122, 122, 0.48)' : (isLight ? 'rgba(51, 65, 85, 0.58)' : 'rgba(203, 213, 225, 0.36)');
       ctx.textAlign = 'center';
       for (const reg of regions) {
-        const rx = toX({ tEffK: reg.t });
-        const ry = toY({ luminositySolar: reg.l, tEffK: reg.t });
-        ctx.fillText(reg.label, rx, ry - 10);
+        const rx = toX({ tEffK: reg.t }) + (reg.dx || 0);
+        const rawY = toY({ luminositySolar: reg.l, tEffK: reg.t }) + (reg.dy || 0);
+        const ry = reg.clampTop ? Math.max(pad.top + 14, rawY) : rawY;
+        ctx.fillText(reg.label, rx, ry);
       }
     }
 

@@ -205,7 +205,7 @@ export function createPhotometryBinaryLab({ getState }) {
     ctx.fill();
     ctx.font = '11px "Noto Sans Thai", sans-serif';
     ctx.fillStyle = labelColor;
-    drawCanvasMath(ctx, `$M_V = ${vals.mAbs.toFixed(1)}$`, srcX, beamY + 28);
+    drawCanvasMath(ctx, `$M_V = ${vals.mAbs.toFixed(1)}$`, srcX, beamY + 24);
 
     const redR = Math.min(255, rgbInt.r + Math.round(vals.ebv * 65));
     const redG = Math.max(70, rgbInt.g - Math.round(vals.ebv * 55));
@@ -217,13 +217,13 @@ export function createPhotometryBinaryLab({ getState }) {
     ctx.fillStyle = obsColor;
     ctx.fill();
     ctx.fillStyle = labelColor;
-    drawCanvasMath(ctx, `$m_V = ${vals.appM.toFixed(2)}$`, obsX, beamY + 28);
+    drawCanvasMath(ctx, `$m_V = ${vals.appM.toFixed(2)}$`, obsX, beamY + 24);
     ctx.font = '10px "Noto Sans Thai", sans-serif';
     drawCanvasMath(
       ctx,
       `$(B - V)_0 = ${bv0.toFixed(2)} \\to ${(bv0 + vals.ebv).toFixed(2)}$ (+${vals.errPct.toFixed(0)}% ระยะลวง)`,
       width / 2,
-      beamY + 34,
+      beamY + 42,
     );
     if (isNight) {
       applyNightVisionCanvasFilter(ctx, els.dustCanvas);
