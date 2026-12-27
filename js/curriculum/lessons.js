@@ -1,10 +1,10 @@
 /**
  * Structured Thai Astronomy Lessons with KaTeX Derivations, Common Exam Traps & Lab Presets.
- * Organized into 3 tiers: ipst (สสวท./รอบแรก), camp1 (สอวน. ค่าย 1), tao (ค่าย 2 / TAO).
+ * Organized into 3 tiers: ipst (พื้นฐาน/รอบแรก), camp1 (ค่าย 1), tao (ค่าย 2 / TAO).
  */
 
 export const STUDY_LESSONS = Object.freeze([
-  // ---------------- LEVEL 1: IPST / สสวท. ----------------
+  // ---------------- LEVEL 1: BASIC / พื้นฐาน ----------------
   {
     id: 'ipst-blackbody-wien',
     level: 'ipst',
@@ -98,7 +98,7 @@ export const STUDY_LESSONS = Object.freeze([
     },
   },
 
-  // ---------------- LEVEL 2: CAMP 1 / สอวน. ค่าย 1 ----------------
+  // ---------------- LEVEL 2: CAMP 1 / ค่าย 1 ----------------
   {
     id: 'camp1-pogson-bc',
     level: 'camp1',
@@ -149,7 +149,7 @@ export const STUDY_LESSONS = Object.freeze([
       },
     ],
     examTraps: [
-      'ข้อหลอกยอดฮิตใน สอวน.: ให้ $m_V, M_V$ และ $E(B-V)$ มา หากลืมลบ $A_V = 3.1 E(B-V)$ จะได้ระยะทาง $d_{\\mathrm{naive}}$ มากกว่าความจริงถึง $10^{A_V/5}$ เท่า (เช่น $A_V = 1.5\\ \\mathrm{mag}$ คลาดเคลื่อนเกือบ $2$ เท่า!)',
+      'ข้อหลอกยอดฮิตในข้อสอบ: ให้ $m_V, M_V$ และ $E(B-V)$ มา หากลืมลบ $A_V = 3.1 E(B-V)$ จะได้ระยะทาง $d_{\\mathrm{naive}}$ มากกว่าความจริงถึง $10^{A_V/5}$ เท่า (เช่น $A_V = 1.5\\ \\mathrm{mag}$ คลาดเคลื่อนเกือบ $2$ เท่า!)',
       'ค่า $M_V$ ที่แท้จริงของดาวไม่เปลี่ยนเมื่อผ่านฝุ่น มีเพียง $m_V$ และ $(B-V)_{\\mathrm{obs}}$ เท่านั้นที่เพิ่มขึ้น',
     ],
     labPreset: {

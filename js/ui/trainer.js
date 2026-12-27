@@ -380,7 +380,7 @@ export function createTrainerUI({ getState, onApplyPreset }) {
     const card = document.createElement('article');
     card.className = 'lab-card problem-card';
 
-    // Tier selector bar (4 tiers: สสวท., เตรียมค่าย 1, ค่าย 1–2, TAO)
+    // Tier selector bar (4 tiers: พื้นฐาน, เตรียมค่าย 1, ค่าย 1–2, TAO)
     const tierRow = document.createElement('div');
     tierRow.className = 'lab-subbar-group';
     for (const tier of DRILL_TIERS) {

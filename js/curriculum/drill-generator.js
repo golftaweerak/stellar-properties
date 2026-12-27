@@ -28,7 +28,7 @@ import {
 import { inverseBinaryMassSin3i } from '../physics/binary.js?v=33';
 
 export const DRILL_TIERS = Object.freeze([
-  { id: 'ipst', labelTh: 'สสวท.' },
+  { id: 'ipst', labelTh: 'พื้นฐาน' },
   { id: 'prep', labelTh: 'เตรียมค่าย 1' },
   { id: 'camp12', labelTh: 'ค่าย 1–2' },
   { id: 'tao', labelTh: 'TAO' },

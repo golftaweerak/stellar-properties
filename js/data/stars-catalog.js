@@ -105,7 +105,7 @@ export const STARS_CATALOG = Object.freeze([
     bvColor: 1.23,
     distancePc: 11.26,
     parallaxArcsec: 0.08883,
-    noteTh: 'ดาวยักษ์แดงสว่างที่สุดในซีกฟ้าเหนือ ใช้เป็นโจทย์เปรียบเทียบรัศมีใน สอวน.',
+    noteTh: 'ดาวยักษ์แดงสว่างที่สุดในซีกฟ้าเหนือ มักใช้เป็นโจทย์เปรียบเทียบรัศมีดาวฤกษ์',
   },
   {
     id: 'betelgeuse',

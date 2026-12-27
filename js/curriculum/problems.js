@@ -85,7 +85,7 @@ export function gradeNumericAnswer(userVal, expected, tolerancePct = 2) {
 }
 
 export const PROBLEMS = Object.freeze([
-  // ==================== LEVEL 1: สสวท. / รอบแรก (6 ข้อ) ====================
+  // ==================== LEVEL 1: พื้นฐาน / รอบแรก (6 ข้อ) ====================
   {
     id: 'ipst-q1',
     level: 'ipst',
@@ -253,7 +253,7 @@ export const PROBLEMS = Object.freeze([
     labPreset: { view: 'planck', level: 'ipst', starId: 'regulus', tempK: 11544, radiusSolar: 3.09, distancePc: 24.3, extinctionAv: 0 },
   },
 
-  // ==================== LEVEL 2: สอวน. ค่าย 1 (6 ข้อ) ====================
+  // ==================== LEVEL 2: ค่าย 1 (6 ข้อ) ====================
   {
     id: 'camp1-q1',
     level: 'camp1',
