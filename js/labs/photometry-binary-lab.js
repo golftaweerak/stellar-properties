@@ -3,12 +3,12 @@
  * & Planetary Equilibrium Temperature (openly accessible, no tier gating).
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=45';
+import { CONSTANTS } from '../physics/constants.js?v=46';
 import {
   blackbodyRgb,
   bvFromTemp,
   luminositySolar,
-} from '../physics/radiation.js?v=45';
+} from '../physics/radiation.js?v=46';
 import {
   distanceFromParallax,
   parallaxFromDistance,
@@ -20,7 +20,7 @@ import {
   bolometricMagnitudeFromL,
   naiveDistanceWithoutExtinction,
   extinctionDistanceErrorPercent,
-} from '../physics/photometry.js?v=45';
+} from '../physics/photometry.js?v=46';
 import {
   massLuminositySolar,
   mainSequenceLifetimeGyr,
@@ -28,10 +28,10 @@ import {
   habitableZoneAU,
   binaryTotalMassSolar,
   binaryIndividualMasses,
-} from '../physics/evolution.js?v=45';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=45';
-import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=45';
-import { renderInlineTex, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=45';
+} from '../physics/evolution.js?v=46';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=46';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=46';
+import { renderInlineTex, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=46';
 
 function formatSci(value, digits = 3) {
   if (!Number.isFinite(value)) return '—';

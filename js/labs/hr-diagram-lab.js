@@ -2,7 +2,7 @@
  * Lab 2: Interactive H-R Diagram, Future Sun T_eq & Cluster Turnoff Isochrone.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=45';
+import { CONSTANTS } from '../physics/constants.js?v=46';
 import {
   luminositySolar,
   radiusSolarFromLT,
@@ -11,11 +11,11 @@ import {
   bvFromTemp,
   tempFromBV,
   bolometricCorrectionApprox,
-} from '../physics/radiation.js?v=45';
+} from '../physics/radiation.js?v=46';
 import {
   bolometricMagnitudeFromL,
   luminositySolarFromMbol,
-} from '../physics/photometry.js?v=45';
+} from '../physics/photometry.js?v=46';
 import {
   massFromLuminositySolar,
   mainSequenceLifetimeGyr,
@@ -26,16 +26,16 @@ import {
   SOLAR_EVOLUTION_STAGES,
   classifyHrStar,
   estimateStellarStructure,
-} from '../physics/evolution.js?v=45';
-import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=45';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=45';
+} from '../physics/evolution.js?v=46';
+import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=46';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=46';
 import {
   getVisualMode,
   applyNightVisionCanvasFilter,
   drawStarPhysicalCanvas,
   drawAbsorptionStrip,
-} from './star-visual.js?v=45';
-import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=45';
+} from './star-visual.js?v=46';
+import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=46';
 
 function formatCompact(v) {
   if (!Number.isFinite(v)) return '—';
@@ -201,9 +201,10 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     const ageGyr = 10 ** labState.clusterLogAgeYr / 1e9;
     const iso = generateClusterIsochrone(ageGyr, 36);
     if (els.clusterAgeOut) {
+      const linLabel = ageGyr >= 1 ? `${ageGyr.toFixed(2)}\\ \\mathrm{Gyr}` : `${(ageGyr * 1000).toFixed(0)}\\ \\mathrm{Myr}`;
       renderInlineTex(
         els.clusterAgeOut,
-        ageGyr >= 1 ? `${ageGyr.toFixed(2)}\\ \\mathrm{Gyr}` : `${(ageGyr * 1000).toFixed(0)}\\ \\mathrm{Myr}`,
+        `\\log_{10}(\\text{อายุ/ปี}) = ${labState.clusterLogAgeYr.toFixed(2)}\\ (${linLabel})`,
       );
     }
     if (els.turnoffOut) {

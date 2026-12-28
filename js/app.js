@@ -1,4 +1,4 @@
-import { CONSTANTS } from './physics/constants.js?v=45';
+import { CONSTANTS } from './physics/constants.js?v=46';
 import {
   wienPeakNm,
   stefanBoltzmannFlux,
@@ -6,30 +6,30 @@ import {
   luminositySolar,
   blackbodyRgb,
   bolometricCorrectionApprox,
-} from './physics/radiation.js?v=45';
+} from './physics/radiation.js?v=46';
 import {
   parallaxFromDistance,
   pcToLy,
   observedFluxFromSolar,
   apparentMagnitude,
   bolometricMagnitudeFromL,
-} from './physics/photometry.js?v=45';
-import { estimateStellarStructure } from './physics/evolution.js?v=45';
-import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=45';
-import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=45';
+} from './physics/photometry.js?v=46';
+import { estimateStellarStructure } from './physics/evolution.js?v=46';
+import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=46';
+import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=46';
 import {
   renderInlineTex,
   renderRichMath,
   formatNumberTex,
   renderStaticMathLabels,
   onKatexReady,
-} from './math-render.js?v=45';
-import { createBlackbodyLab } from './labs/blackbody-lab.js?v=45';
-import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=45';
-import { createBinaryLab } from './labs/binary-lab.js?v=45';
-import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=45';
-import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=45';
-import { createTrainerUI } from './ui/trainer.js?v=45';
+} from './math-render.js?v=46';
+import { createBlackbodyLab } from './labs/blackbody-lab.js?v=46';
+import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=46';
+import { createBinaryLab } from './labs/binary-lab.js?v=46';
+import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=46';
+import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=46';
+import { createTrainerUI } from './ui/trainer.js?v=46';
 import { disposeAstroBodies3D } from '../share/realworld/astro-bodies-3d.js?v=10';
 
 const state = {

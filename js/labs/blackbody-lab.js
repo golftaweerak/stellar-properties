@@ -2,7 +2,7 @@
  * Lab 1: Blackbody, Wien Displacement & Planck Spectrum Explorer.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=45';
+import { CONSTANTS } from '../physics/constants.js?v=46';
 import {
   UBV_BANDS,
   planckRadiance,
@@ -12,9 +12,9 @@ import {
   samplePlanckSpectrum,
   blackbodyRgb,
   bvFromTemp,
-} from '../physics/radiation.js?v=45';
-import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=45';
-import { renderInlineTex, renderRichMath, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=45';
+} from '../physics/radiation.js?v=46';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=46';
+import { renderInlineTex, renderRichMath, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=46';
 
 export function resizeCanvasHiDpi(canvas) {
   if (!canvas) return null;

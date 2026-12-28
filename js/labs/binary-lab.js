@@ -4,7 +4,7 @@
  * and White-Dwarf Accretion -> Type Ia Supernova Simulation.
  */
 
-import { blackbodyRgb } from '../physics/radiation.js?v=45';
+import { blackbodyRgb } from '../physics/radiation.js?v=46';
 import {
   CHANDRASEKHAR_MASS_SOLAR,
   eclipsingBinaryPhaseState,
@@ -16,10 +16,10 @@ import {
   sampleRocheLobeContour,
   typeIaSupernovaStateAtDay,
   typeIaSupernovaLightCurve,
-} from '../physics/binary.js?v=45';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=45';
-import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=45';
-import { renderLatex, renderInlineTex, renderRichMath, drawCanvasMath } from '../math-render.js?v=45';
+} from '../physics/binary.js?v=46';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=46';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=46';
+import { renderLatex, renderInlineTex, renderRichMath, drawCanvasMath } from '../math-render.js?v=46';
 import { renderBinaryOrbit3D } from '../../share/realworld/astro-bodies-3d.js?v=10';
 
 export const BINARY_PRESETS = Object.freeze({
