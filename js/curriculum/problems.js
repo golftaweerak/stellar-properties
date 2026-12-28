@@ -1,14 +1,14 @@
 /**
- * Interactive POSN / TAO Olympiad Problem Bank (18 Original Problems: 6 per Level)
+ * Interactive POSN / ระดับท้าทาย Olympiad Problem Bank (18 Original Problems: 6 per Level)
  * Every numerical problem computes its authoritative answer directly from js/physics/.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=33';
+import { CONSTANTS } from '../physics/constants.js?v=45';
 import {
   planckFluxRatio,
   wienPeakNm,
   radiusSolarFromLT,
-} from '../physics/radiation.js?v=33';
+} from '../physics/radiation.js?v=45';
 import {
   pcToLy,
   pogsonFluxRatio,
@@ -18,16 +18,16 @@ import {
   naiveDistanceWithoutExtinction,
   bolometricMagnitude,
   luminositySolarFromMbol,
-} from '../physics/photometry.js?v=33';
+} from '../physics/photometry.js?v=45';
 import {
   massLuminositySolar,
   mainSequenceLifetimeGyr,
   planetaryEquilibriumTemp,
-} from '../physics/evolution.js?v=33';
+} from '../physics/evolution.js?v=45';
 import {
   inverseBinaryMassSin3i,
   tempRatioFromEclipseDepths,
-} from '../physics/binary.js?v=33';
+} from '../physics/binary.js?v=45';
 
 /**
  * Parse numeric user input supporting commas, standard scientific notation (1.2e4, 1.2E-3),
@@ -253,7 +253,7 @@ export const PROBLEMS = Object.freeze([
     labPreset: { view: 'planck', level: 'ipst', starId: 'regulus', tempK: 11544, radiusSolar: 3.09, distancePc: 24.3, extinctionAv: 0 },
   },
 
-  // ==================== LEVEL 2: ค่าย 1 (6 ข้อ) ====================
+  // ==================== LEVEL 2: ระดับประยุกต์ (6 ข้อ) ====================
   {
     id: 'camp1-q1',
     level: 'camp1',
@@ -437,12 +437,12 @@ export const PROBLEMS = Object.freeze([
     labPreset: { view: 'lab', level: 'camp1', starId: 'vega', tempK: 9602, radiusSolar: 2.362, distancePc: 8, extinctionAv: 0 },
   },
 
-  // ==================== LEVEL 3: TAO / ค่าย 2 (6 ข้อ Multi-part) ====================
+  // ==================== LEVEL 3: ระดับท้าทาย / ระดับท้าทาย (6 ข้อ Multi-part) ====================
   {
     id: 'tao-q1',
     level: 'tao',
     type: 'multipart',
-    titleTh: 'ข้อ 3.1 (TAO): พิกัด H–R ของดาวยักษ์แดงและอุณหภูมิสมดุลดาวเคราะห์',
+    titleTh: 'ข้อ 3.1 (ระดับท้าทาย): พิกัด H–R ของดาวยักษ์แดงและอุณหภูมิสมดุลดาวเคราะห์',
     promptTh:
       'จากแผนภาพ H–R พบดาวยักษ์แดงดวงหนึ่งอยู่ที่ตำแหน่ง $L = 400\\,L_\\odot$ และ $T_{\\mathrm{eff}} = 3800\\ \\mathrm{K}$ โดยมีดาวเคราะห์โคจรรอบดาวดวงนี้ที่ระยะทาง $a = 5.0\\ \\mathrm{AU}$ และมี Bond Albedo $A = 0.25$ จงหา:',
     parts: [
@@ -481,7 +481,7 @@ export const PROBLEMS = Object.freeze([
     id: 'tao-q2',
     level: 'tao',
     type: 'multipart',
-    titleTh: 'ข้อ 3.2 (TAO): อัตราส่วนฟังก์ชันพลังค์สองความยาวคลื่นและผลต่างสี',
+    titleTh: 'ข้อ 3.2 (ระดับท้าทาย): อัตราส่วนฟังก์ชันพลังค์สองความยาวคลื่นและผลต่างสี',
     promptTh:
       'พิจารณาดาววัตถุดำที่อุณหภูมิ $T = 10{,}000\\ \\mathrm{K}$ ณ ความยาวคลื่น $\\lambda_1 = 450\\ \\mathrm{nm}$ และ $\\lambda_2 = 650\\ \\mathrm{nm}$ (ใช้สมการพลังค์เต็มรูปโดยไม่ตัด $-1$)',
     parts: [
@@ -521,7 +521,7 @@ export const PROBLEMS = Object.freeze([
     id: 'tao-q3',
     level: 'tao',
     type: 'multipart',
-    titleTh: 'ข้อ 3.3 (TAO): กระจุกดาวเปิดผ่านม่านฝุ่น — ระยะทางจริง vs ระยะทางลวง',
+    titleTh: 'ข้อ 3.3 (ระดับท้าทาย): กระจุกดาวเปิดผ่านม่านฝุ่น — ระยะทางจริง vs ระยะทางลวง',
     promptTh:
       'กระจุกดาวเปิดแห่งหนึ่งวัดโชติมาตรปรากฏเฉลี่ยของดาวสมาชิกได้ $m_V = 11.40\\ \\mathrm{mag}$ โดยมีโชติมาตรสัมบูรณ์จากแผนภาพ H–R เท่ากับ $M_V = 1.50\\ \\mathrm{mag}$ และวัดค่าเกินสีได้ $E(B-V) = 0.30\\ \\mathrm{mag}$ (ใช้ $R_V = 3.1$) จงหา:',
     parts: [
@@ -570,7 +570,7 @@ export const PROBLEMS = Object.freeze([
     id: 'tao-q4',
     level: 'tao',
     type: 'multipart',
-    titleTh: 'ข้อ 3.4 (TAO): ดาวคู่อุปราคาแบบบังมิด (Total Eclipse)',
+    titleTh: 'ข้อ 3.4 (ระดับท้าทาย): ดาวคู่อุปราคาแบบบังมิด (Total Eclipse)',
     promptTh:
       'ระบบดาวคู่อุปราคาแบบบังมิด (Total Eclipse, $i = 90^\\circ$) วัดสัดส่วนฟลักซ์ที่ลดลงในช่วงก้นแบน (Flat bottom) ได้ $\\Delta F_{\\mathrm{pri}}/F_0 = 0.20$ และ $\\Delta F_{\\mathrm{sec}}/F_0 = 0.05$ หากดาวปฐมภูมิมีอุณหภูมิ $T_1 = 10{,}000\\ \\mathrm{K}$ จงประมาณค่า:',
     parts: [
@@ -609,7 +609,7 @@ export const PROBLEMS = Object.freeze([
     id: 'tao-q5',
     level: 'tao',
     type: 'multipart',
-    titleTh: 'ข้อ 3.5 (TAO): ดาวคู่สเปกโทรสโกปีแบบเห็นสองเส้น (SB2)',
+    titleTh: 'ข้อ 3.5 (ระดับท้าทาย): ดาวคู่สเปกโทรสโกปีแบบเห็นสองเส้น (SB2)',
     promptTh:
       'ระบบดาวคู่ SB2 ที่มีวงโคจรกลมและเกิดอุปราคาเฉียดขอบพอดี ($i = 90^\\circ$) มีคาบการโคจร $P = 4.00\\ \\mathrm{days}$ และแอมพลิจูดความเร็วเชิงรัศมี $K_1 = 60.0\\ \\mathrm{km/s},\\ K_2 = 120.0\\ \\mathrm{km/s}$ จงหา:',
     parts: [
@@ -658,7 +658,7 @@ export const PROBLEMS = Object.freeze([
     id: 'tao-q6',
     level: 'tao',
     type: 'multipart',
-    titleTh: 'ข้อ 3.6 (TAO): อายุกระจุกดาวจากมวลจุด Turnoff ($M_{\\mathrm{TO}} = 2.5\\,M_\\odot$)',
+    titleTh: 'ข้อ 3.6 (ระดับท้าทาย): อายุกระจุกดาวจากมวลจุด Turnoff ($M_{\\mathrm{TO}} = 2.5\\,M_\\odot$)',
     promptTh:
       'สังเกตกระจุกดาวเปิดแห่งหนึ่งพบว่าจุดเลี้ยวออกแถบลำดับหลัก (Turnoff Point) อยู่ที่มวลดาว $M_{\\mathrm{TO}} = 2.50\\,M_\\odot$ โดยช่วงมวลนี้ใช้ความสัมพันธ์ $L/L_\\odot = 1.4\\,(M/M_\\odot)^{3.5}$ และอายุขัยดวงอาทิตย์ $\\tau_\\odot = 10.0\\ \\mathrm{Gyr}$ จงหา:',
     parts: [

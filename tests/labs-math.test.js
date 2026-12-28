@@ -420,12 +420,13 @@ test('v31: clean textbook math fallbacks, zero raw LaTeX/code strings in index.h
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
 
-  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v42'"));
+  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v45'"));
+  assert.ok(sw.includes('js/data/glossary.js'));
   assert.ok(sw.includes('share/tooltip.js'));
   assert.ok(sw.includes('share/realworld/diorama-core.js'));
   assert.ok(sw.includes('share/realworld/astro-bodies-3d.js'));
   assert.equal(sw.includes('topojson'), false, 'stellar-properties must not precache unused TopoJSON');
-  assert.ok(html.includes('src="js/app.js?v=38"'));
+  assert.ok(html.includes('src="js/app.js?v=45"'));
   assert.ok(/\/share\/aurora-shell\.css\?v=10/.test(html));
   assert.ok(fs.readFileSync(path.join(rootDir, 'js/labs/star-visual.js'), 'utf8').includes('renderStar3D'));
   assert.ok(fs.readFileSync(path.join(rootDir, 'js/labs/binary-lab.js'), 'utf8').includes('renderBinaryOrbit3D'));
@@ -493,5 +494,23 @@ test('v37: lessons.js and problems.js have balanced ** markers and renderRichMat
     assert.ok(flatText.includes('ขวา') && flatText.includes('ปีแสง'));
   } finally {
     globalThis.document = prevDoc;
+  }
+});
+
+test('Golden UX (v44): Progressive Disclosure, Fullscreen Parity, Solve Lock & Glossary Terms', async () => {
+  const { GLOSSARY_TERMS, canUnlockMissionSolve } = await import('../js/data/glossary.js');
+  const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  assert.match(html, /id="chkShowAllParams"/);
+  assert.match(html, /class="[^"]*\bsp-advanced-details\b/);
+  assert.match(html, /id="ggFullscreenBtn"/);
+  assert.match(html, /id="spTermPopover"/);
+  assert.equal(/ว30162|สสวท|สอวน|IPST|POSN/.test(html), false, 'index.html must not contain banned curriculum acronyms');
+
+  assert.equal(canUnlockMissionSolve({ attempts: 0, hintViewed: false }), false);
+  assert.equal(canUnlockMissionSolve({ attempts: 1, hintViewed: false }), true);
+  assert.equal(canUnlockMissionSolve({ attempts: 0, hintViewed: true }), true);
+  for (const key of ['Teff', 'Luminosity', 'ApparentMag', 'AbsoluteMag', 'ColorIndex', 'MainSequence', 'Parsec']) {
+    assert.ok(GLOSSARY_TERMS[key] && GLOSSARY_TERMS[key].bodyTh, `Missing glossary term ${key}`);
   }
 });

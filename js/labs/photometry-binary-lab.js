@@ -3,12 +3,12 @@
  * & Planetary Equilibrium Temperature (openly accessible, no tier gating).
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=33';
+import { CONSTANTS } from '../physics/constants.js?v=45';
 import {
   blackbodyRgb,
   bvFromTemp,
   luminositySolar,
-} from '../physics/radiation.js?v=33';
+} from '../physics/radiation.js?v=45';
 import {
   distanceFromParallax,
   parallaxFromDistance,
@@ -20,7 +20,7 @@ import {
   bolometricMagnitudeFromL,
   naiveDistanceWithoutExtinction,
   extinctionDistanceErrorPercent,
-} from '../physics/photometry.js?v=33';
+} from '../physics/photometry.js?v=45';
 import {
   massLuminositySolar,
   mainSequenceLifetimeGyr,
@@ -28,10 +28,10 @@ import {
   habitableZoneAU,
   binaryTotalMassSolar,
   binaryIndividualMasses,
-} from '../physics/evolution.js?v=33';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=33';
-import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=33';
-import { renderInlineTex, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=33';
+} from '../physics/evolution.js?v=45';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=45';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=45';
+import { renderInlineTex, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=45';
 
 function formatSci(value, digits = 3) {
   if (!Number.isFinite(value)) return '—';
@@ -158,7 +158,7 @@ export function createPhotometryBinaryLab({ getState }) {
       ctx.fill();
     }
 
-    ctx.font = '11px "JetBrains Mono", monospace';
+    ctx.font = '11px "JetBrains Mono", "Sarabun", "Kanit", monospace, sans-serif';
     ctx.fillStyle = labelColor;
     ctx.textAlign = 'left';
     ctx.fillText('1 AU', sunX + 8, geoY - 8);
@@ -185,7 +185,7 @@ export function createPhotometryBinaryLab({ getState }) {
     ctx.fillStyle = grad;
     ctx.fillRect(slabX, beamY - 24, slabW, 48);
 
-    ctx.font = '11px "Noto Sans Thai", sans-serif';
+    ctx.font = '11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
     ctx.fillStyle = isNight ? '#ff8a65' : '#fbbf24';
     ctx.textAlign = 'center';
     drawCanvasMath(ctx, `ม่านฝุ่น $A_V = ${vals.av.toFixed(2)}$ mag`, slabX + slabW / 2, beamY - 29);
@@ -203,7 +203,7 @@ export function createPhotometryBinaryLab({ getState }) {
     ctx.arc(srcX, beamY, 15, 0, Math.PI * 2);
     ctx.fillStyle = isNight ? '#ff6b6b' : rgbInt.hex;
     ctx.fill();
-    ctx.font = '11px "Noto Sans Thai", sans-serif';
+    ctx.font = '11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
     ctx.fillStyle = labelColor;
     drawCanvasMath(ctx, `$M_V = ${vals.mAbs.toFixed(1)}$`, srcX, beamY + 24);
 
@@ -218,7 +218,7 @@ export function createPhotometryBinaryLab({ getState }) {
     ctx.fill();
     ctx.fillStyle = labelColor;
     drawCanvasMath(ctx, `$m_V = ${vals.appM.toFixed(2)}$`, obsX, beamY + 24);
-    ctx.font = '10px "Noto Sans Thai", sans-serif';
+    ctx.font = '10px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
     drawCanvasMath(
       ctx,
       `$(B - V)_0 = ${bv0.toFixed(2)} \\to ${(bv0 + vals.ebv).toFixed(2)}$ (+${vals.errPct.toFixed(0)}% ระยะลวง)`,
@@ -322,9 +322,10 @@ export function createPhotometryBinaryLab({ getState }) {
     syncStarPreset(star) {
       if (!star) return;
       if (els.absMag) els.absMag.value = star.absMV.toFixed(2);
-      if (els.distPc) els.distPc.value = star.distancePc >= 0.01 ? star.distancePc.toFixed(2) : star.distancePc.toExponential(2);
+      const refDistPc = (star.id === 'sun' || star.distancePc < 0.01) ? 10.0 : star.distancePc;
+      if (els.distPc) els.distPc.value = refDistPc.toFixed(2);
       if (els.parallaxInput) {
-        els.parallaxInput.value = parallaxFromDistance(star.distancePc).toFixed(4);
+        els.parallaxInput.value = parallaxFromDistance(refDistPc).toFixed(4);
       }
       if (els.massSolar) els.massSolar.value = star.massSolar.toFixed(2);
       if (els.bc) els.bc.value = star.bc.toFixed(2);

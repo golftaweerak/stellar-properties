@@ -4,7 +4,7 @@
  * and White-Dwarf Accretion -> Type Ia Supernova Simulation.
  */
 
-import { blackbodyRgb } from '../physics/radiation.js?v=33';
+import { blackbodyRgb } from '../physics/radiation.js?v=45';
 import {
   CHANDRASEKHAR_MASS_SOLAR,
   eclipsingBinaryPhaseState,
@@ -16,10 +16,10 @@ import {
   sampleRocheLobeContour,
   typeIaSupernovaStateAtDay,
   typeIaSupernovaLightCurve,
-} from '../physics/binary.js?v=33';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=33';
-import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=33';
-import { renderLatex, renderInlineTex, renderRichMath, drawCanvasMath } from '../math-render.js?v=33';
+} from '../physics/binary.js?v=45';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=45';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=45';
+import { renderLatex, renderInlineTex, renderRichMath, drawCanvasMath } from '../math-render.js?v=45';
 import { renderBinaryOrbit3D } from '../../share/realworld/astro-bodies-3d.js?v=10';
 
 export const BINARY_PRESETS = Object.freeze({
@@ -402,7 +402,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
     ctx.arc(l1.x, l1.y, 2.5, 0, Math.PI * 2);
     ctx.fillStyle = isNight ? '#ff8a65' : '#fbbf24';
     ctx.fill();
-    ctx.font = '600 10px "Noto Sans Thai", sans-serif';
+    ctx.font = '600 10px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
     ctx.fillStyle = isNight ? '#ff8a65' : '#fcd34d';
     ctx.textAlign = 'center';
     drawCanvasMath(ctx, '$L_1$', l1.x, l1.y - 6);
@@ -514,13 +514,13 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
     ctx.arc(compX, compY, 8, 0, Math.PI * 2);
     ctx.fillStyle = isNight ? '#ff5252' : compRgb.hex;
     ctx.fill();
-    ctx.font = '10px "Noto Sans Thai", sans-serif';
+    ctx.font = '10px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
     ctx.fillStyle = isNight ? '#ff8a8a' : '#cbd5e1';
     ctx.textAlign = 'right';
     ctx.fillText('ดาวคู่ที่รอดจากการระเบิด', compX + 8, Math.max(32, compY - 14));
 
     ctx.textAlign = 'left';
-    ctx.font = '11px "Noto Sans Thai", sans-serif';
+    ctx.font = '11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
     ctx.fillStyle = isNight ? '#ff8a8a' : '#fde68a';
     drawCanvasMath(ctx, `ไม่มีแกนหลงเหลือ (Type Ia) • $t = ${day.toFixed(1)}$ วัน ($^{56}\\mathrm{Ni} \\to {}^{56}\\mathrm{Co}$)`, 12, 18);
   }
@@ -653,7 +653,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
       });
 
       if (bin3D.rendered) {
-        const haloDraw = (str, x, y, fill, align = 'center', font = '600 11px "Noto Sans Thai", sans-serif') => {
+        const haloDraw = (str, x, y, fill, align = 'center', font = '600 11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif') => {
           ctx.save();
           ctx.font = font;
           ctx.textAlign = align;
@@ -669,7 +669,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
         };
         if (bin3D.mode === 'sn1a') {
           if (bin3D.anchors.surv?.visible) {
-            haloDraw('ดาวคู่ที่รอดจากการระเบิด', Math.min(width - 10, bin3D.anchors.surv.sx + 24), Math.min(height - 14, bin3D.anchors.surv.sy + 30), isNight ? '#ff8a8a' : '#cbd5e1', 'right', '500 10px "Noto Sans Thai", sans-serif');
+            haloDraw('ดาวคู่ที่รอดจากการระเบิด', Math.min(width - 10, bin3D.anchors.surv.sx + 24), Math.min(height - 14, bin3D.anchors.surv.sy + 30), isNight ? '#ff8a8a' : '#cbd5e1', 'right', '500 10px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif');
           }
           haloDraw(`ไม่มีแกนหลงเหลือ (Type Ia) • $t = ${snState.day.toFixed(1)}$ วัน ($^{56}\\mathrm{Ni} \\to {}^{56}\\mathrm{Co}$)`, 12, 18, isNight ? '#ff8a8a' : '#fde68a', 'left');
         } else {
@@ -688,7 +688,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
             haloDraw(m2Lbl, bin3D.anchors.star2.sx, y2, isNight ? '#ff8a8a' : '#e2e8f0');
           }
           if (labState.showRoche && bin3D.anchors.l1?.visible) {
-            haloDraw('$L_1$', bin3D.anchors.l1.sx, bin3D.anchors.l1.sy - 8, isNight ? '#ff8a65' : '#fcd34d', 'center', '600 10px "Noto Sans Thai", sans-serif');
+            haloDraw('$L_1$', bin3D.anchors.l1.sx, bin3D.anchors.l1.sy - 8, isNight ? '#ff8a65' : '#fcd34d', 'center', '600 10px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif');
           }
           haloDraw(
             width < 420
@@ -699,7 +699,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
             isNight ? '#ff8a8a' : '#94a3b8',
             'left',
           );
-          haloDraw('ลากเพื่อเอียง $i$ / หมุนเฟส $\\varphi$', width - 10, height - 10, 'rgba(148,163,184,0.82)', 'right', '500 9.5px "Noto Sans Thai", sans-serif');
+          haloDraw('ลากเพื่อเอียง $i$ / หมุนเฟส $\\varphi$', width - 10, height - 10, 'rgba(148,163,184,0.82)', 'right', '500 9.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif');
         }
       } else if (labState.sn1aExploded && snState) {
         drawSn1aExplosion(ctx, width, height, snState, isNight);
@@ -841,7 +841,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
           }
           ctx.restore();
 
-          ctx.font = '600 11px "Noto Sans Thai", sans-serif';
+          ctx.font = '600 11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
           ctx.fillStyle = isNight ? '#ff8a8a' : '#e2e8f0';
           ctx.textAlign = 'center';
           const labelY = labelAbove ? Math.max(32, py - pr - 8) : Math.min(height - 8, py + pr + 14);
@@ -866,7 +866,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
           drawStar(p1x, p1y, p2x, p2y, labState.r1Solar, labState.t1K, labState.t2K, lc.roche.fill1, m1Label, false);
         }
 
-        ctx.font = '11px "Noto Sans Thai", sans-serif';
+        ctx.font = '11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
         ctx.fillStyle = isNight ? '#ff8a8a' : '#94a3b8';
         ctx.textAlign = 'left';
         drawCanvasMath(ctx, `จุดศูนย์กลางมวล (+) • คาบ $P = ${rvCurve.periodDays.toFixed(2)}$ วัน`, 12, 18);
@@ -890,7 +890,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
 
       ctx.strokeStyle = isNight ? 'rgba(220, 38, 38, 0.22)' : (isLightMode ? 'rgba(15, 23, 42, 0.12)' : 'rgba(148, 163, 184, 0.16)');
       ctx.lineWidth = 1;
-      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.font = '10px "JetBrains Mono", "Sarabun", "Kanit", monospace, sans-serif';
       ctx.fillStyle = isNight ? '#dc2626' : (isLightMode ? '#334155' : '#94a3b8');
 
       if (labState.sn1aExploded && snLc && snState) {
@@ -932,7 +932,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
         // Peak standard candle marker
         const pkX = toX(snLc.peakDay);
         const pkY = toY(snLc.peakAbsMagB);
-        ctx.font = '10px "Noto Sans Thai", sans-serif';
+        ctx.font = '10px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
         ctx.fillStyle = isNight ? '#ff8a8a' : '#fde68a';
         ctx.textAlign = 'left';
         drawCanvasMath(ctx, 'Peak $M_B = -19.30$', Math.min(pad.left + plotW - 108, pkX + 8), Math.max(pad.top + 14, pkY - 4));
@@ -943,7 +943,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
         ctx.fillStyle = '#38bdf8';
         ctx.fill();
 
-        ctx.font = '600 11px "Noto Sans Thai", sans-serif';
+        ctx.font = '600 11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
         ctx.fillStyle = isNight ? '#ff8a8a' : '#cbd5e1';
         ctx.textAlign = 'left';
         drawCanvasMath(ctx, 'กราฟแสง Supernova Type Ia ($M_B$ เทียบเวลาหลังระเบิด)', pad.left, 15);
@@ -1006,7 +1006,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
         ctx.fillStyle = '#fbbf24';
         ctx.fill();
 
-        ctx.font = '600 11px "Noto Sans Thai", sans-serif';
+        ctx.font = '600 11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
         ctx.fillStyle = isNight ? '#ff8a8a' : '#cbd5e1';
         ctx.textAlign = 'left';
         drawCanvasMath(
@@ -1044,7 +1044,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
 
         ctx.strokeStyle = isNight ? 'rgba(220, 38, 38, 0.22)' : (isLightMode ? 'rgba(15, 23, 42, 0.12)' : 'rgba(148, 163, 184, 0.16)');
         ctx.lineWidth = 1;
-        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.font = '10px "JetBrains Mono", "Sarabun", "Kanit", monospace, sans-serif';
         ctx.fillStyle = isNight ? '#dc2626' : (isLightMode ? '#334155' : '#94a3b8');
 
         for (const vTick of [vMin, labState.vSysKmS, vMax]) {
@@ -1096,7 +1096,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
           ctx.fill();
         }
 
-        ctx.font = '600 11px "Noto Sans Thai", sans-serif';
+        ctx.font = '600 11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
         ctx.fillStyle = isNight ? '#ff8a8a' : '#cbd5e1';
         ctx.textAlign = 'left';
         drawCanvasMath(ctx, 'กราฟความเร็วเชิงรัศมี RV (km/s): $v_1$ (ฟ้า) / $v_2$ (ส้ม)', pad.left, 15);
@@ -1128,7 +1128,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
         ctx.fillRect(x1 - 1.5, stripY, 3, stripH);
         ctx.fillStyle = '#fb923c';
         ctx.fillRect(x2 - 1.5, stripY, 3, stripH);
-        ctx.font = '500 9.5px "Noto Sans Thai", sans-serif';
+        ctx.font = '500 9.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
         ctx.fillStyle = isNight ? '#fca5a5' : '#94a3b8';
         ctx.textAlign = 'right';
         ctx.fillText('Hα', pad.left - 8, stripY + 11);

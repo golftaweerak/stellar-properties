@@ -2,7 +2,7 @@
  * Lab 2: Interactive H-R Diagram, Future Sun T_eq & Cluster Turnoff Isochrone.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=33';
+import { CONSTANTS } from '../physics/constants.js?v=45';
 import {
   luminositySolar,
   radiusSolarFromLT,
@@ -11,11 +11,11 @@ import {
   bvFromTemp,
   tempFromBV,
   bolometricCorrectionApprox,
-} from '../physics/radiation.js?v=33';
+} from '../physics/radiation.js?v=45';
 import {
   bolometricMagnitudeFromL,
   luminositySolarFromMbol,
-} from '../physics/photometry.js?v=33';
+} from '../physics/photometry.js?v=45';
 import {
   massFromLuminositySolar,
   mainSequenceLifetimeGyr,
@@ -26,16 +26,16 @@ import {
   SOLAR_EVOLUTION_STAGES,
   classifyHrStar,
   estimateStellarStructure,
-} from '../physics/evolution.js?v=33';
-import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=33';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=33';
+} from '../physics/evolution.js?v=45';
+import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=45';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=45';
 import {
   getVisualMode,
   applyNightVisionCanvasFilter,
   drawStarPhysicalCanvas,
   drawAbsorptionStrip,
-} from './star-visual.js?v=33';
-import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=33';
+} from './star-visual.js?v=45';
+import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=45';
 
 function formatCompact(v) {
   if (!Number.isFinite(v)) return '—';
@@ -241,7 +241,7 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     // Grid & Axes
     ctx.strokeStyle = gridStroke;
     ctx.lineWidth = 1;
-    ctx.font = '11px "JetBrains Mono", monospace';
+    ctx.font = '11px "JetBrains Mono", "Sarabun", "Kanit", monospace, sans-serif';
     ctx.fillStyle = labelColor;
 
     if (labState.axisMode === 'theoretical') {
@@ -267,7 +267,7 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
       }
 
       const specMarkers = [['O', 34000], ['B', 16000], ['A', 8700], ['F', 6700], ['G', 5600], ['K', 4400], ['M', 3000]];
-      ctx.font = '600 12px "Noto Sans Thai", sans-serif';
+      ctx.font = '600 12px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
       ctx.textAlign = 'center';
       for (const [sym, tVal] of specMarkers) {
         ctx.fillText(sym, toX({ tEffK: tVal }), pad.top - 12);
@@ -293,7 +293,7 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
         ctx.fillText(bvTick.toFixed(1), x, pad.top + plotH + 18);
       }
 
-      ctx.font = '600 11px "Noto Sans Thai", sans-serif';
+      ctx.font = '600 11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
       ctx.textAlign = 'center';
       drawCanvasMath(ctx, '← ร้อนสีน้ำเงิน ($B - V$ น้อย)', pad.left + plotW * 0.24, pad.top - 12);
       drawCanvasMath(ctx, 'เย็นสีแดง ($B - V$ มาก) →', pad.left + plotW * 0.78, pad.top - 12);
@@ -301,7 +301,7 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
 
     // Axis Captions
     ctx.fillStyle = labelColor;
-    ctx.font = isCompact ? '11px "Noto Sans Thai", sans-serif' : '12px "Noto Sans Thai", sans-serif';
+    ctx.font = isCompact ? '11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '12px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
     ctx.textAlign = 'center';
     const xTitle = labState.axisMode === 'theoretical'
       ? (isCompact ? '$T_{\\mathrm{eff}}$ (K) — ร้อน → เย็น' : 'อุณหภูมิยังผล $T_{\\mathrm{eff}}$ (K) — ร้อน (ซ้าย) → เย็น (ขวา)')
@@ -356,7 +356,7 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
         const lx = toX({ tEffK: tLbl });
         const ly = toY({ luminositySolar: lumLbl, tEffK: tLbl });
         if (ly > pad.top + 12 && ly < pad.top + plotH - 8) {
-          ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.font = '10px "JetBrains Mono", "Sarabun", "Kanit", monospace, sans-serif';
           ctx.fillStyle = isNight ? 'rgba(255, 138, 101, 0.6)' : (isLight ? 'rgba(3, 105, 161, 0.78)' : 'rgba(56, 189, 248, 0.55)');
           ctx.textAlign = 'left';
           drawCanvasMath(ctx, `$${rVal}\\,R_\\odot$`, Math.min(lx + 4, pad.left + plotW - 44), ly - 3);
@@ -380,7 +380,7 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
             { label: 'V (แถบลำดับหลัก)', t: 7200, l: 0.45, dx: 26, dy: 14 },
             { label: 'WD (ดาวแคระขาว)', t: 10500, l: 0.0022, dx: 0, dy: 16 },
           ];
-      ctx.font = '600 11px "Noto Sans Thai", sans-serif';
+      ctx.font = '600 11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
       ctx.fillStyle = isNight ? 'rgba(255, 122, 122, 0.48)' : (isLight ? 'rgba(51, 65, 85, 0.58)' : 'rgba(203, 213, 225, 0.36)');
       ctx.textAlign = 'center';
       for (const reg of regions) {
@@ -462,7 +462,7 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
       ctx.lineWidth = 1.8;
       ctx.stroke();
 
-      ctx.font = '600 11px "Noto Sans Thai", sans-serif';
+      ctx.font = '600 11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
       ctx.fillStyle = '#e9d5ff';
       if (isCompact) {
         ctx.textAlign = 'right';
@@ -513,7 +513,7 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
       }
 
       if (isSelected || isHovered || showLabelIds.has(star.id)) {
-        ctx.font = '11px "Noto Sans Thai", sans-serif';
+        ctx.font = '11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
         ctx.fillStyle = isNight ? '#fca5a5' : (isLight ? '#0f172a' : '#e2e8f0');
         const nearRight = sx > pad.left + plotW * 0.76;
         ctx.textAlign = nearRight ? 'right' : 'left';

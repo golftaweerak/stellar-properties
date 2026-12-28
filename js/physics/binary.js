@@ -3,8 +3,8 @@
  * Pure ES6 module with zero DOM dependencies.
  */
 
-import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js?v=33';
-import { planckRadiance } from './radiation.js?v=33';
+import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js?v=45';
+import { planckRadiance } from './radiation.js?v=45';
 
 const V_BAND_NM = 551;
 const DAY_S = 86400;
@@ -497,7 +497,7 @@ export function radialVelocityAtPhase({ k1KmS, k2KmS, vSysKmS = 0 }, phase) {
 }
 
 /**
- * Exact TAO SB2 inverse solver: recover M1*sin^3(i), M2*sin^3(i), and q from P (days), K1, K2 (km/s).
+ * Exact ระดับท้าทาย SB2 inverse solver: recover M1*sin^3(i), M2*sin^3(i), and q from P (days), K1, K2 (km/s).
  */
 export function inverseBinaryMassSin3i({ periodDays, k1KmS, k2KmS }) {
   assertPositiveFinite(periodDays, 'periodDays');

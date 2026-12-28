@@ -1,5 +1,5 @@
 /**
- * Reference catalog of 28 benchmark stars for IPST / POSN / TAO astrophysics problems.
+ * Reference catalog of 28 benchmark stars for IPST / POSN / ระดับท้าทาย astrophysics problems.
  * Values follow published IAU/Hipparcos/Gaia-consistent nominal parameters.
  */
 
@@ -462,7 +462,7 @@ export const STARS_CATALOG = Object.freeze([
     massSolar: 8.0,
     mV: -0.74,
     absMV: -5.71,
-    bc: 0.37,
+    bc: -0.02,
     bvColor: 0.15,
     distancePc: 95,
     parallaxArcsec: 0.01055,

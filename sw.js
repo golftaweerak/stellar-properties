@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'stellar-';
-const CACHE_NAME = 'stellar-properties-v42';
+const CACHE_NAME = 'stellar-properties-v45';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ const PRECACHE_URLS = [
   './js/curriculum/drill-generator.js',
   './js/ui/trainer.js',
   './js/data/stars-catalog.js',
+  './js/data/glossary.js',
   './js/physics/constants.js',
   './js/physics/radiation.js',
   './js/physics/photometry.js',

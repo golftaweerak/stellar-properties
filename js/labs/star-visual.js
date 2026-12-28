@@ -4,8 +4,8 @@
  * Zero-Build ES Module (Canvas 2D).
  */
 
-import { blackbodyRgb } from '../physics/radiation.js?v=33';
-import { computeAbsorptionLines } from '../physics/evolution.js?v=33';
+import { blackbodyRgb } from '../physics/radiation.js?v=45';
+import { computeAbsorptionLines } from '../physics/evolution.js?v=45';
 import { renderStar3D } from '../../share/realworld/astro-bodies-3d.js?v=10';
 
 function drawHaloText(ctx, text, x, y, fill, halo = 'rgba(6, 11, 25, 0.85)', maxWidth = undefined) {
@@ -310,8 +310,8 @@ function drawCutawayDiagram(ctx, w, h, structure, rgb, compact, isNight) {
   const maxTextW = Math.max(40, w - labelX - 10);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  const titleFont = compact ? '600 9.5px "Noto Sans Thai", sans-serif' : '600 11.5px "Noto Sans Thai", sans-serif';
-  const subFont = compact ? '500 9px "Noto Sans Thai", sans-serif' : '500 10.5px "Noto Sans Thai", sans-serif';
+  const titleFont = compact ? '600 9.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '600 11.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
+  const subFont = compact ? '500 9px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '500 10.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
 
   ctx.font = titleFont;
   ctx.fillStyle = isNight ? '#fca5a5' : '#f8fafc';
@@ -380,9 +380,9 @@ export function drawStarPhysicalCanvas(canvas, {
       const maxTextW = Math.max(40, w - labelX - 10);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.font = compact ? '600 9.5px "Noto Sans Thai", sans-serif' : '600 11.5px "Noto Sans Thai", sans-serif';
+      ctx.font = compact ? '600 9.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '600 11.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
       drawHaloText(ctx, 'โครงสร้างภายในดาวฤกษ์ (3 มิติ)', labelX, compact ? h * 0.19 : h * 0.20, isNight ? '#fca5a5' : '#f8fafc', 'rgba(6,11,25,0.85)', maxTextW);
-      ctx.font = compact ? '500 9px "Noto Sans Thai", sans-serif' : '500 10.5px "Noto Sans Thai", sans-serif';
+      ctx.font = compact ? '500 9px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '500 10.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
       const startY = h * 0.38;
       const stepY = compact ? Math.min(18, (h - startY - 12) / Math.max(1, layers.length - 0.5)) : 20;
       for (let i = 0; i < layers.length; i += 1) {
@@ -399,7 +399,7 @@ export function drawStarPhysicalCanvas(canvas, {
       }
       if (!compact) {
         ctx.textAlign = 'right';
-        ctx.font = '500 9.5px "Noto Sans Thai", sans-serif';
+        ctx.font = '500 9.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
         drawHaloText(ctx, 'ลากเพื่อหมุน 360°', w - 8, h - 10, 'rgba(148,163,184,0.82)');
       }
     } else if (radiusSolar > 15) {
@@ -408,9 +408,9 @@ export function drawStarPhysicalCanvas(canvas, {
       ctx.textBaseline = 'middle';
       const lx = compact ? w * 0.54 : w * 0.51;
       const maxW = Math.max(40, w - lx - 12);
-      ctx.font = compact ? '600 9.5px "Noto Sans Thai", sans-serif' : '600 11px "Noto Sans Thai", sans-serif';
+      ctx.font = compact ? '600 9.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '600 11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
       drawHaloText(ctx, 'สเกลวงโคจร (3 มิติ)', lx, h * 0.22, isNight ? '#fca5a5' : '#f8fafc', 'rgba(6,11,25,0.85)', maxW);
-      ctx.font = compact ? '500 9px "Noto Sans Thai", sans-serif' : '500 10.5px "Noto Sans Thai", sans-serif';
+      ctx.font = compact ? '500 9px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '500 10.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
       drawHaloText(ctx, `R ≈ ${rAU.toFixed(2)} AU (×${radiusSolar.toFixed(0)} R☉)`, lx, h * 0.41, isNight ? '#fca5a5' : '#e2e8f0', 'rgba(6,11,25,0.85)', maxW);
       drawHaloText(ctx, '--- พุธ 0.39 • โลก 1.0 • อังคาร 1.52 AU', lx, h * 0.60, isNight ? '#f87171' : '#cbd5e1', 'rgba(6,11,25,0.85)', maxW);
       const orbStatus = getGiantOrbitStatus(rAU);
@@ -420,13 +420,13 @@ export function drawStarPhysicalCanvas(canvas, {
       const refRatio = radiusSolar < 0.05 ? radiusSolar / 0.00916 : radiusSolar;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.font = compact ? '500 9.5px "Noto Sans Thai", sans-serif' : '500 10.5px "Noto Sans Thai", sans-serif';
+      ctx.font = compact ? '500 9.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '500 10.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
       const lblY = h - (compact ? 16 : 20);
       drawHaloText(ctx, refLabel, w * 0.72, lblY, isNight ? '#fca5a5' : '#e2e8f0', 'rgba(6,11,25,0.85)', w * 0.42);
       drawHaloText(ctx, `ดาวที่เลือก (×${refRatio.toFixed(2)})`, w * 0.28, lblY, isNight ? '#fca5a5' : '#e2e8f0', 'rgba(6,11,25,0.85)', w * 0.42);
       if (!compact) {
         ctx.textAlign = 'right';
-        ctx.font = '500 9.5px "Noto Sans Thai", sans-serif';
+        ctx.font = '500 9.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
         drawHaloText(ctx, 'ลากหมุน 3 มิติ', w - 8, 8, 'rgba(148,163,184,0.82)');
       }
     }
@@ -496,10 +496,10 @@ export function drawStarPhysicalCanvas(canvas, {
     ctx.textBaseline = 'middle';
     const lx = compact ? w * 0.54 : w * 0.51;
     const maxW = Math.max(40, w - lx - 12);
-    ctx.font = compact ? '600 9.5px "Noto Sans Thai", sans-serif' : '600 11px "Noto Sans Thai", sans-serif';
+    ctx.font = compact ? '600 9.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '600 11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
     ctx.fillStyle = isNight ? '#fca5a5' : '#f8fafc';
     ctx.fillText(`สเกลวงโคจร`, lx, h * 0.22, maxW);
-    ctx.font = compact ? '500 9px "Noto Sans Thai", sans-serif' : '500 10.5px "Noto Sans Thai", sans-serif';
+    ctx.font = compact ? '500 9px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '500 10.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
     ctx.fillStyle = isNight ? '#fca5a5' : '#e2e8f0';
     ctx.fillText(`R ≈ ${rAU.toFixed(2)} AU (×${rSun.toFixed(0)} R☉)`, lx, h * 0.41, maxW);
     ctx.fillStyle = isNight ? '#f87171' : '#cbd5e1';
@@ -527,7 +527,7 @@ export function drawStarPhysicalCanvas(canvas, {
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
-  ctx.font = compact ? '500 9.5px "Noto Sans Thai", sans-serif' : '500 10.5px "Noto Sans Thai", sans-serif';
+  ctx.font = compact ? '500 9.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '500 10.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
   ctx.fillStyle = isNight ? '#fca5a5' : '#e2e8f0';
   const lblY = h - (compact ? 16 : 20);
   ctx.fillText(refLabel, refX, lblY, w * 0.40);
@@ -621,7 +621,7 @@ export function drawAbsorptionStrip(canvas, tempK) {
           : lines.caII > 0.55 ? 'Ca II H&K / โลหะเด่น (Class F–G–K)'
             : 'สเปกตรัมต่อเนื่อง + เส้นดูดกลืนโลหะ';
 
-  ctx.font = '500 10px "Noto Sans Thai", sans-serif';
+  ctx.font = '500 10px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
   ctx.fillStyle = isNight ? '#fca5a5' : (isLight ? '#334155' : '#94a3b8');
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';

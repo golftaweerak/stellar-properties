@@ -3,11 +3,11 @@
  * with seeded Gaussian error bars, live Slope/Intercept fitting & OLS auto-fit.
  */
 
-import { linearRegressionOLS, SANDBOX_DATASETS } from '../physics/sandbox.js?v=33';
-import { parseNumericInput, gradeNumericAnswer } from '../curriculum/problems.js?v=33';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=33';
-import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=33';
-import { renderLatex, renderInlineTex, renderRichMath, drawCanvasMath } from '../math-render.js?v=33';
+import { linearRegressionOLS, SANDBOX_DATASETS } from '../physics/sandbox.js?v=45';
+import { parseNumericInput, gradeNumericAnswer } from '../curriculum/problems.js?v=45';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=45';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=45';
+import { renderLatex, renderInlineTex, renderRichMath, drawCanvasMath } from '../math-render.js?v=45';
 
 export function createDataSandboxLab({ getState }) {
   const labState = {
@@ -138,7 +138,7 @@ export function createDataSandboxLab({ getState }) {
     // Grid & ticks
     ctx.strokeStyle = isNight ? 'rgba(220, 38, 38, 0.22)' : (isLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(148, 163, 184, 0.14)');
     ctx.lineWidth = 1;
-    ctx.font = '11px "JetBrains Mono", monospace';
+    ctx.font = '11px "JetBrains Mono", "Sarabun", "Kanit", monospace, sans-serif';
     ctx.fillStyle = isNight ? '#dc2626' : (isLight ? '#334155' : '#94a3b8');
 
     for (let i = 0; i <= 4; i += 1) {
@@ -163,7 +163,7 @@ export function createDataSandboxLab({ getState }) {
     }
 
     // Axis titles
-    ctx.font = isCompact ? '11px "Noto Sans Thai", sans-serif' : '12px "Noto Sans Thai", sans-serif';
+    ctx.font = isCompact ? '11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '12px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
     ctx.textAlign = 'center';
     drawCanvasMath(ctx, ds.xLabel, pad.left + plotW / 2, height - 8);
     ctx.save();

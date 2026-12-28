@@ -4,9 +4,9 @@
  * Pure ES6 module with zero DOM dependencies.
  */
 
-import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js?v=33';
-import { bvFromTemp, bolometricCorrectionApprox } from './radiation.js?v=33';
-import { bolometricMagnitudeFromL } from './photometry.js?v=33';
+import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js?v=45';
+import { bvFromTemp, bolometricCorrectionApprox } from './radiation.js?v=45';
+import { bolometricMagnitudeFromL } from './photometry.js?v=45';
 
 /**
  * Piecewise empirical Main-Sequence Mass-Luminosity relation (L / L_sun):
@@ -289,7 +289,7 @@ export const SOLAR_EVOLUTION_STAGES = Object.freeze([
   }),
   Object.freeze({
     id: 'subgiant',
-    labelTh: '4. ดาวยักษ์กึ่งยักษ์ (11.6 Gyr)',
+    labelTh: '4. ดาวกึ่งยักษ์ (11.6 Gyr)',
     ageGyr: 11.6,
     tEffK: 4920,
     luminositySolar: 4.8,

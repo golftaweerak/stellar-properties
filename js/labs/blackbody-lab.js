@@ -2,7 +2,7 @@
  * Lab 1: Blackbody, Wien Displacement & Planck Spectrum Explorer.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=33';
+import { CONSTANTS } from '../physics/constants.js?v=45';
 import {
   UBV_BANDS,
   planckRadiance,
@@ -12,9 +12,9 @@ import {
   samplePlanckSpectrum,
   blackbodyRgb,
   bvFromTemp,
-} from '../physics/radiation.js?v=33';
-import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=33';
-import { renderInlineTex, renderRichMath, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=33';
+} from '../physics/radiation.js?v=45';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=45';
+import { renderInlineTex, renderRichMath, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=45';
 
 export function resizeCanvasHiDpi(canvas) {
   if (!canvas) return null;
@@ -179,7 +179,7 @@ export function createBlackbodyLab({ getState, setState }) {
     const { ctx, width, height } = sized;
 
     const isCompact = width < 480;
-    const pad = { top: isCompact ? 54 : 46, right: isCompact ? 16 : 24, bottom: 48, left: 74 };
+    const pad = { top: isCompact ? 54 : 46, right: isCompact ? 16 : 24, bottom: 58, left: 74 };
     const plotW = Math.max(120, width - pad.left - pad.right);
     const plotH = Math.max(120, height - pad.top - pad.bottom);
     const minNm = 100;
@@ -231,7 +231,7 @@ export function createBlackbodyLab({ getState, setState }) {
         ctx.strokeStyle = isNight ? 'rgba(255, 138, 101, 0.45)' : `${band.color}99`;
         ctx.lineWidth = 1;
         ctx.strokeRect(x1, pad.top, x2 - x1, plotH);
-        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.font = '700 10px "JetBrains Mono", "Sarabun", "Kanit", monospace, sans-serif';
         ctx.fillStyle = isNight ? '#ff8a65' : band.color;
         ctx.textAlign = 'center';
         ctx.fillText(band.label, (x1 + x2) / 2, pad.top + 13);
@@ -265,7 +265,7 @@ export function createBlackbodyLab({ getState, setState }) {
     // Grid & Y-axis ticks
     ctx.strokeStyle = gridStroke;
     ctx.lineWidth = 1;
-    ctx.font = '11px "JetBrains Mono", monospace';
+    ctx.font = '11px "JetBrains Mono", "Sarabun", "Kanit", monospace, sans-serif';
     ctx.fillStyle = labelColor;
 
     for (let i = 0; i <= 4; i += 1) {
@@ -285,24 +285,51 @@ export function createBlackbodyLab({ getState, setState }) {
       }
     }
 
-    for (const tickNm of [100, 380, 750, 1000, 1500, 2000, 2400]) {
+    const xTicks = [100, 380, 750, 1000, 1500, 2000, 2400];
+    let lastRow0Right = -Infinity;
+    let lastRow1Right = -Infinity;
+    for (const tickNm of xTicks) {
       const x = toX(tickNm);
       ctx.beginPath();
       ctx.moveTo(x, pad.top);
       ctx.lineTo(x, pad.top + plotH);
       ctx.stroke();
+
+      const lbl = `${tickNm}`;
+      const halfW = ctx.measureText(lbl).width * 0.5 + 4;
+      let row = 0;
+      if (x - halfW < lastRow0Right + 6) {
+        if (x - halfW < lastRow1Right + 6) row = 2;
+        else row = 1;
+      }
+      const tickY = row === 0
+        ? pad.top + plotH + 15
+        : (row === 1 ? pad.top + plotH + 29 : pad.top + plotH + 41);
+      if (row === 0) lastRow0Right = x + halfW;
+      else if (row === 1) lastRow1Right = x + halfW;
+
+      if (row > 0) {
+        ctx.save();
+        ctx.strokeStyle = gridStroke;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, pad.top + plotH);
+        ctx.lineTo(x, tickY - 10);
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.textAlign = 'center';
-      ctx.fillText(`${tickNm}`, x, pad.top + plotH + 18);
+      ctx.fillText(lbl, x, tickY);
     }
 
     // Axis captions
     ctx.fillStyle = labelColor;
-    ctx.font = isCompact ? '11px "Noto Sans Thai", sans-serif' : '12px "Noto Sans Thai", sans-serif';
+    ctx.font = isCompact ? '11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '12px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
     ctx.textAlign = 'center';
     const xCaption = isCompact
       ? '$\\lambda$ (nm) • UV (<380) | แสงขาว (380–750) | IR'
       : 'ความยาวคลื่น $\\lambda$ (nm) • UV (<380) | แสงขาว (380–750) | IR (>750)';
-    drawCanvasMath(ctx, xCaption, pad.left + plotW / 2, height - 10);
+    drawCanvasMath(ctx, xCaption, pad.left + plotW / 2, height - 6);
 
     ctx.save();
     ctx.translate(13, pad.top + plotH / 2);
@@ -373,7 +400,7 @@ export function createBlackbodyLab({ getState, setState }) {
       ctx.fillStyle = isNight ? '#ff8a65' : '#38bdf8';
       ctx.fill();
 
-      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.font = '600 11px "JetBrains Mono", "Sarabun", "Kanit", monospace, sans-serif';
       ctx.textAlign = px > pad.left + plotW * 0.7 ? 'right' : 'left';
       const offset = px > pad.left + plotW * 0.7 ? -8 : 8;
       drawCanvasMath(ctx, `$\\lambda_{\\mathrm{max}} = ${spec1.peakNm.toFixed(1)}$ nm`, px + offset, Math.max(pad.top + 16, py - 8));

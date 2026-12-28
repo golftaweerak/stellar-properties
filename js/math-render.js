@@ -367,7 +367,7 @@ export function drawCanvasMath(ctx, text, x, y) {
   const tokens = parseCanvasMathTokens(text);
   if (tokens.length === 0) return;
 
-  const baseFont = ctx.font || '11px "Noto Sans Thai", sans-serif';
+  const baseFont = ctx.font || '11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
   const sizeMatch = /(\d+(?:\.\d+)?)px/.exec(baseFont);
   const baseSize = sizeMatch ? Number.parseFloat(sizeMatch[1]) : 11;
   const weightMatch = /^\s*(bold|[5-9]00)\b/.exec(baseFont);
@@ -378,13 +378,13 @@ export function drawCanvasMath(ctx, text, x, y) {
     const scale = tok.script === 'normal' ? 1 : 0.74;
     const px = Math.max(7.5, baseSize * scale);
     if (tok.style === 'prose') {
-      return `${weight} ${px.toFixed(1)}px "Noto Sans Thai", sans-serif`;
+      return `${weight} ${px.toFixed(1)}px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif`;
     }
     const mathPx = (px * 1.06).toFixed(1);
     if (tok.style === 'math-it') {
-      return `italic ${weight} ${mathPx}px "KaTeX_Math", "Times New Roman", Georgia, serif`;
+      return `italic ${weight} ${mathPx}px "KaTeX_Math", "Times New Roman", Georgia, "Sarabun", "Kanit", serif`;
     }
-    return `${weight} ${mathPx}px "KaTeX_Main", "Times New Roman", Georgia, serif`;
+    return `${weight} ${mathPx}px "KaTeX_Main", "Times New Roman", Georgia, "Sarabun", "Kanit", serif`;
   };
 
   ctx.save();

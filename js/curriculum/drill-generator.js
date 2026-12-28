@@ -1,16 +1,16 @@
 /**
- * Parametric POSN / TAO Problem Drill Generator (4 Tiers).
+ * Parametric POSN / ระดับท้าทาย Problem Drill Generator (4 Tiers).
  * Generates reproducible randomized problems whose answers are computed live from js/physics/.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=33';
-import { mulberry32 } from '../physics/sandbox.js?v=33';
+import { CONSTANTS } from '../physics/constants.js?v=45';
+import { mulberry32 } from '../physics/sandbox.js?v=45';
 import {
   wienPeakNm,
   luminositySolar,
   radiusSolarFromLT,
   planckFluxRatio,
-} from '../physics/radiation.js?v=33';
+} from '../physics/radiation.js?v=45';
 import {
   distanceFromParallax,
   pcToLy,
@@ -19,19 +19,19 @@ import {
   distanceFromModulus,
   bolometricMagnitude,
   luminositySolarFromMbol,
-} from '../physics/photometry.js?v=33';
+} from '../physics/photometry.js?v=45';
 import {
   massLuminositySolar,
   mainSequenceLifetimeGyr,
   planetaryEquilibriumTemp,
-} from '../physics/evolution.js?v=33';
-import { inverseBinaryMassSin3i } from '../physics/binary.js?v=33';
+} from '../physics/evolution.js?v=45';
+import { inverseBinaryMassSin3i } from '../physics/binary.js?v=45';
 
 export const DRILL_TIERS = Object.freeze([
   { id: 'ipst', labelTh: 'พื้นฐาน' },
-  { id: 'prep', labelTh: 'เตรียมค่าย 1' },
-  { id: 'camp12', labelTh: 'ค่าย 1–2' },
-  { id: 'tao', labelTh: 'TAO' },
+  { id: 'prep', labelTh: 'ระดับประยุกต์' },
+  { id: 'camp12', labelTh: 'ระดับประยุกต์' },
+  { id: 'tao', labelTh: 'ระดับท้าทาย' },
 ]);
 
 function pickInt(rng, min, max) {

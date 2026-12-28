@@ -1,9 +1,9 @@
 /**
- * TAO Data Analysis Sandbox: Seeded Gaussian Observational Datasets & OLS Linear Regression.
+ * ระดับท้าทาย Data Analysis Sandbox: Seeded Gaussian Observational Datasets & OLS Linear Regression.
  * Pure ES6 module with zero DOM dependencies.
  */
 
-import { CONSTANTS, assertFinite } from './constants.js?v=33';
+import { CONSTANTS, assertFinite } from './constants.js?v=45';
 
 /**
  * Deterministic 32-bit PRNG (Mulberry32) for reproducible noisy datasets.

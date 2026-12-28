@@ -1,12 +1,13 @@
 /**
- * Tiered Thai Study Notes & 18-Problem POSN/TAO Olympiad Trainer UI.
+ * Tiered Thai Study Notes & 18-Problem POSN/ระดับท้าทาย Olympiad Trainer UI.
  * Persists solved problems cleanly in localStorage.
  */
 
-import { STUDY_LESSONS } from '../curriculum/lessons.js?v=33';
-import { PROBLEMS, parseNumericInput, gradeNumericAnswer } from '../curriculum/problems.js?v=33';
-import { DRILL_TIERS, generateDrillProblem } from '../curriculum/drill-generator.js?v=33';
-import { renderLatex, renderInlineTex, renderRichMath, formatNumberTex } from '../math-render.js?v=33';
+import { STUDY_LESSONS } from '../curriculum/lessons.js?v=45';
+import { PROBLEMS, parseNumericInput, gradeNumericAnswer } from '../curriculum/problems.js?v=45';
+import { DRILL_TIERS, generateDrillProblem } from '../curriculum/drill-generator.js?v=45';
+import { renderLatex, renderInlineTex, renderRichMath, formatNumberTex } from '../math-render.js?v=45';
+import { canUnlockMissionSolve } from '../data/glossary.js';
 
 const STORAGE_KEY = 'stellar_lab_progress_v1';
 const DRILL_STATS_KEY = 'stellar_lab_drill_stats_v1';
@@ -50,6 +51,8 @@ export function createTrainerUI({ getState, onApplyPreset }) {
     progress: loadJson(STORAGE_KEY),
     drillStats: loadJson(DRILL_STATS_KEY),
     revealedHints: {},
+    problemAttempts: {},
+    drillAttempts: 0,
   };
 
   const els = {
@@ -67,7 +70,7 @@ export function createTrainerUI({ getState, onApplyPreset }) {
   function updateProgressBadge() {
     const solvedCount = PROBLEMS.filter((p) => uiState.progress[p.id]?.solved).length;
     if (els.progressPill) {
-      renderInlineTex(els.progressPill, String.raw`\text{ผ่านแล้ว}\ ${solvedCount}\ /\ ${PROBLEMS.length}\ \text{ข้อ}`);
+      renderInlineTex(els.progressPill, String.raw`\text{ภารกิจสำเร็จ}\ ${solvedCount}\ /\ ${PROBLEMS.length}\ \text{ข้อ}`);
     }
   }
 
@@ -255,7 +258,16 @@ export function createTrainerUI({ getState, onApplyPreset }) {
       const solBtn = document.createElement('button');
       solBtn.type = 'button';
       solBtn.className = 'chip-toggle';
-      solBtn.textContent = 'ดูเฉลยละเอียด';
+      solBtn.textContent = 'เฉลยละเอียด';
+      const syncProbSolLock = () => {
+        const unlocked = Boolean(saved?.solved) || canUnlockMissionSolve({
+          attempts: uiState.problemAttempts[prob.id] ?? 0,
+          hintViewed: (uiState.revealedHints[prob.id] ?? 0) > 0,
+        });
+        solBtn.disabled = !unlocked;
+        solBtn.title = unlocked ? 'ดูเฉลยละเอียด' : 'ลองตรวจคำตอบอย่างน้อย 1 ครั้ง หรือขอคำใบ้ก่อน';
+      };
+      syncProbSolLock();
 
       const presetBtn = document.createElement('button');
       presetBtn.type = 'button';
@@ -275,9 +287,11 @@ export function createTrainerUI({ getState, onApplyPreset }) {
           renderRichMath(p, `คำใบ้ ${i + 1}: ${prob.hints[i]}`);
           hintBox.appendChild(p);
         }
+        syncProbSolLock();
       });
 
       solBtn.addEventListener('click', () => {
+        if (solBtn.disabled) return;
         solutionBox.hidden = !solutionBox.hidden;
         if (!solutionBox.hidden && solutionBox.childElementCount === 0) {
           renderSolutionInto(solutionBox, prob);
@@ -285,6 +299,8 @@ export function createTrainerUI({ getState, onApplyPreset }) {
       });
 
       checkBtn.addEventListener('click', () => {
+        uiState.problemAttempts[prob.id] = (uiState.problemAttempts[prob.id] ?? 0) + 1;
+        syncProbSolLock();
         let solved = false;
         let lastFeedback = '';
 
@@ -380,7 +396,7 @@ export function createTrainerUI({ getState, onApplyPreset }) {
     const card = document.createElement('article');
     card.className = 'lab-card problem-card';
 
-    // Tier selector bar (4 tiers: พื้นฐาน, เตรียมค่าย 1, ค่าย 1–2, TAO)
+    // Tier selector bar (4 tiers: พื้นฐาน, ระดับประยุกต์, ระดับประยุกต์, TAO)
     const tierRow = document.createElement('div');
     tierRow.className = 'lab-subbar-group';
     for (const tier of DRILL_TIERS) {
@@ -468,6 +484,12 @@ export function createTrainerUI({ getState, onApplyPreset }) {
     solBtn.className = 'chip-toggle';
     solBtn.setAttribute('aria-pressed', String(uiState.drillShowSolution));
     solBtn.textContent = 'ดูเฉลยทีละขั้น';
+    const syncDrillSolLock = () => {
+      const unlocked = canUnlockMissionSolve({ attempts: uiState.drillAttempts, hintViewed: uiState.drillShowHint });
+      solBtn.disabled = !unlocked;
+      solBtn.title = unlocked ? 'ดูเฉลยทีละขั้น' : 'ลองตรวจคำตอบอย่างน้อย 1 ครั้ง หรือขอคำใบ้ก่อน';
+    };
+    syncDrillSolLock();
 
     actionWrap.append(checkBtn, hintBtn, solBtn);
     inputRow.append(lbl, actionWrap);
@@ -526,9 +548,11 @@ export function createTrainerUI({ getState, onApplyPreset }) {
         renderRichMath(hintLine, `คำใบ้: ${prob.hintTh}`);
         hintBox.appendChild(hintLine);
       }
+      syncDrillSolLock();
     });
 
     solBtn.addEventListener('click', () => {
+      if (solBtn.disabled) return;
       uiState.drillShowSolution = !uiState.drillShowSolution;
       solBtn.setAttribute('aria-pressed', String(uiState.drillShowSolution));
       solBox.hidden = !uiState.drillShowSolution;
@@ -543,6 +567,8 @@ export function createTrainerUI({ getState, onApplyPreset }) {
     });
 
     checkBtn.addEventListener('click', () => {
+      uiState.drillAttempts += 1;
+      syncDrillSolLock();
       const parsed = parseNumericInput(input.value);
       if (!Number.isFinite(parsed)) {
         uiState.drillFeedback = 'กรุณากรอกตัวเลขที่ถูกต้อง (รองรับสัญกรณ์วิทยาศาสตร์ เช่น 2.05e4)';

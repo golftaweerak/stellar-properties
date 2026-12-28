@@ -1,6 +1,6 @@
 /**
  * Structured Thai Astronomy Lessons with KaTeX Derivations, Common Exam Traps & Lab Presets.
- * Organized into 3 tiers: ipst (พื้นฐาน/รอบแรก), camp1 (ค่าย 1), tao (ค่าย 2 / TAO).
+ * Organized into 3 tiers: ipst (พื้นฐาน/รอบแรก), camp1 (ระดับประยุกต์), tao (ระดับท้าทาย / TAO).
  */
 
 export const STUDY_LESSONS = Object.freeze([
@@ -98,7 +98,7 @@ export const STUDY_LESSONS = Object.freeze([
     },
   },
 
-  // ---------------- LEVEL 2: CAMP 1 / ค่าย 1 ----------------
+  // ---------------- LEVEL 2: CAMP 1 / ระดับประยุกต์ ----------------
   {
     id: 'camp1-pogson-bc',
     level: 'camp1',
@@ -192,14 +192,14 @@ export const STUDY_LESSONS = Object.freeze([
     },
   },
 
-  // ---------------- LEVEL 3: TAO / ค่าย 2 ----------------
+  // ---------------- LEVEL 3: ระดับท้าทาย / ระดับท้าทาย ----------------
   {
     id: 'tao-planck-equilibrium',
     level: 'tao',
     titleTh: 'ฟังก์ชันพลังค์เชิงวิเคราะห์และอุณหภูมิสมดุลดาวเคราะห์',
     subtitleTh: 'การหาอัตราส่วนฟลักซ์สองความยาวคลื่นและสมดุลพลังงานรังสี $(1 - A)$',
     summaryTh:
-      'ในโจทย์ TAO มักให้เทียบค่า $B_\\lambda(\\lambda, T)$ ที่สองความยาวคลื่นโดยไม่ใช้การประมาณของ Rayleigh–Jeans หรือ Wien รวมถึงการคำนวณอุณหภูมิสมดุล $T_{\\mathrm{eq}}$ ของดาวเคราะห์จากสมดุลพลังงานดูดกลืนกับแผ่ออก',
+      'ในโจทย์ ระดับท้าทาย มักให้เทียบค่า $B_\\lambda(\\lambda, T)$ ที่สองความยาวคลื่นโดยไม่ใช้การประมาณของ Rayleigh–Jeans หรือ Wien รวมถึงการคำนวณอุณหภูมิสมดุล $T_{\\mathrm{eq}}$ ของดาวเคราะห์จากสมดุลพลังงานดูดกลืนกับแผ่ออก',
     derivations: [
       {
         labelTh: 'ฟังก์ชันการแผ่รังสีของพลังค์',
@@ -215,7 +215,7 @@ export const STUDY_LESSONS = Object.freeze([
       'เมื่อ $\\frac{hc}{\\lambda k_B T}$ มีค่าใกล้เคียง $1\\text{–}5$ ห้ามตัด $-1$ ในตัวส่วนของสมการพลังค์ทิ้ง',
     ],
     labPreset: {
-      labelTh: 'ทดสอบตัวเทียบความยาวคลื่น Planck ในโหมด TAO',
+      labelTh: 'ทดสอบตัวเทียบความยาวคลื่น Planck ในโหมดระดับท้าทาย',
       view: 'planck',
       level: 'tao',
       starId: 'vega',
@@ -275,7 +275,7 @@ export const STUDY_LESSONS = Object.freeze([
       'ใน Total Eclipse อัตราส่วน $\\Delta F_{\\mathrm{sec}}/\\Delta F_{\\mathrm{pri}}$ ให้ค่า $(T_2/T_1)^4$ โดยตรงโดยไม่ขึ้นกับรัศมี เพราะพื้นที่ส่วนที่ถูกบังเป็นพื้นที่แผ่นจานของดาวดวงเล็กเท่ากันทั้งสองจังหวะ',
     ],
     labPreset: {
-      labelTh: 'ทดลองห้องทดลองดาวคู่ SB2 & Light Curve (TAO)',
+      labelTh: 'ทดลองห้องทดลองดาวคู่ SB2 & Light Curve (ระดับท้าทาย)',
       view: 'lab',
       level: 'tao',
       starId: 'sirius-a',
