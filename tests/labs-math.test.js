@@ -420,13 +420,13 @@ test('v31: clean textbook math fallbacks, zero raw LaTeX/code strings in index.h
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
 
-  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v46'"));
+  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v47'"));
   assert.ok(sw.includes('js/data/glossary.js'));
   assert.ok(sw.includes('share/tooltip.js'));
   assert.ok(sw.includes('share/realworld/diorama-core.js'));
   assert.ok(sw.includes('share/realworld/astro-bodies-3d.js'));
   assert.equal(sw.includes('topojson'), false, 'stellar-properties must not precache unused TopoJSON');
-  assert.ok(html.includes('src="js/app.js?v=46"'));
+  assert.ok(html.includes('src="js/app.js?v=47"'));
   assert.ok(/\/share\/aurora-shell\.css\?v=10/.test(html));
   assert.ok(fs.readFileSync(path.join(rootDir, 'js/labs/star-visual.js'), 'utf8').includes('renderStar3D'));
   assert.ok(fs.readFileSync(path.join(rootDir, 'js/labs/binary-lab.js'), 'utf8').includes('renderBinaryOrbit3D'));
@@ -513,4 +513,16 @@ test('Golden UX (v44): Progressive Disclosure, Fullscreen Parity, Solve Lock & G
   for (const key of ['Teff', 'Luminosity', 'ApparentMag', 'AbsoluteMag', 'ColorIndex', 'MainSequence', 'Parsec']) {
     assert.ok(GLOSSARY_TERMS[key] && GLOSSARY_TERMS[key].bodyTh, `Missing glossary term ${key}`);
   }
+});
+
+test('Quick Dock v47: tracks real .view-tab[data-view] selector across planck, binary, lab & learn', () => {
+  const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  assert.match(html, /\.view-tab\[aria-selected="true"\]/);
+  assert.match(html, /getAttribute\('data-view'\)/);
+  assert.equal(html.includes(".tab-btn[aria-selected=\"true\"]"), false, 'Must not query stale .tab-btn selector');
+  assert.match(html, /tab === 'planck'/);
+  assert.match(html, /tab === 'binary'/);
+  assert.match(html, /tab === 'lab'/);
+  assert.match(html, /tab === 'learn'/);
 });

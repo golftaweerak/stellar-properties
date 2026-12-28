@@ -3,10 +3,10 @@
  * Persists solved problems cleanly in localStorage.
  */
 
-import { STUDY_LESSONS } from '../curriculum/lessons.js?v=46';
-import { PROBLEMS, parseNumericInput, gradeNumericAnswer } from '../curriculum/problems.js?v=46';
-import { DRILL_TIERS, generateDrillProblem } from '../curriculum/drill-generator.js?v=46';
-import { renderLatex, renderInlineTex, renderRichMath, formatNumberTex } from '../math-render.js?v=46';
+import { STUDY_LESSONS } from '../curriculum/lessons.js?v=47';
+import { PROBLEMS, parseNumericInput, gradeNumericAnswer } from '../curriculum/problems.js?v=47';
+import { DRILL_TIERS, generateDrillProblem } from '../curriculum/drill-generator.js?v=47';
+import { renderLatex, renderInlineTex, renderRichMath, formatNumberTex } from '../math-render.js?v=47';
 import { canUnlockMissionSolve } from '../data/glossary.js';
 
 const STORAGE_KEY = 'stellar_lab_progress_v1';
