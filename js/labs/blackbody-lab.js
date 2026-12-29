@@ -2,7 +2,7 @@
  * Lab 1: Blackbody, Wien Displacement & Planck Spectrum Explorer.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=50';
+import { CONSTANTS } from '../physics/constants.js?v=51';
 import {
   UBV_BANDS,
   planckRadiance,
@@ -11,12 +11,13 @@ import {
   wienPeakNm,
   stefanBoltzmannFlux,
   relativeSurfaceFluxSolar,
+  luminositySolar,
   samplePlanckSpectrum,
   blackbodyRgb,
   bvFromTemp,
-} from '../physics/radiation.js?v=50';
-import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=50';
-import { renderInlineTex, renderRichMath, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=50';
+} from '../physics/radiation.js?v=51';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=51';
+import { renderInlineTex, renderRichMath, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=51';
 
 export function resizeCanvasHiDpi(canvas) {
   if (!canvas) return null;
@@ -58,6 +59,14 @@ function wavelengthToVisibleCss(lambdaNm, alpha = 0.25) {
     r = 1;
   }
   return `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${alpha})`;
+}
+
+function relLumRgb({ r, g, b }) {
+  const toLin = (byte) => {
+    const s = byte / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
 }
 
 function formatFluxRatio(r) {
@@ -104,6 +113,7 @@ export function createBlackbodyLab({ getState, setState }) {
     ratioSameTOut: document.getElementById('bbRatioSameTOut'),
     ratioDualTOut: document.getElementById('bbRatioDualTOut'),
     bvOut: document.getElementById('bbBvOut'),
+    previewStrip: document.querySelector('#planckPanel .bb-preview-strip'),
     orb1: document.getElementById('bbOrb1'),
     orb1Meta: document.getElementById('bbOrb1Meta'),
     orb1Bv: document.getElementById('bbOrb1Bv'),
@@ -128,10 +138,11 @@ export function createBlackbodyLab({ getState, setState }) {
     orbEl.style.boxShadow = `0 0 ${Math.round(size * 0.68)}px ${c}`;
     const flux = stefanBoltzmannFlux(tempK);
     const fluxRatio = relativeSurfaceFluxSolar(tempK);
+    const lumSol = luminositySolar(radiusSolar, tempK);
     if (metaEl) {
       renderRichMath(
         metaEl,
-        `${labelPrefix}: $${Math.round(tempK).toLocaleString('en-US')}\\ \\mathrm{K}$ • $${formatNumberTex(radiusSolar, 'R_\\odot', 3)}$ • $\\lambda_{\\max} = ${wienPeakNm(tempK).toFixed(0)}\\ \\mathrm{nm}$ • $F = ${formatNumberTex(flux, '\\mathrm{W/m^2}', 2)}$ ($${formatNumberTex(fluxRatio, 'F_\\odot', 2)}$)`,
+        `${labelPrefix}: $${Math.round(tempK).toLocaleString('en-US')}\\ \\mathrm{K}$ • $${formatNumberTex(radiusSolar, 'R_\\odot', 3)}$ • $\\lambda_{\\max} = ${wienPeakNm(tempK).toFixed(0)}\\ \\mathrm{nm}$ • $L = ${formatNumberTex(lumSol, 'L_\\odot', 3)}$ • $F = ${formatNumberTex(flux, '\\mathrm{W/m^2}', 2)}$ ($${formatNumberTex(fluxRatio, 'F_\\odot', 2)}$)`,
       );
     }
     if (bvEl) {
@@ -171,6 +182,9 @@ export function createBlackbodyLab({ getState, setState }) {
       );
     }
 
+    if (els.previewStrip) {
+      els.previewStrip.classList.toggle('is-triple', Boolean(labState.showCompare && labState.showStar3));
+    }
     if (els.orb3Wrap) {
       els.orb3Wrap.hidden = !(labState.showCompare && labState.showStar3);
     }
@@ -236,7 +250,7 @@ export function createBlackbodyLab({ getState, setState }) {
     }
     const rgb1 = blackbodyRgb(appState.tempK);
     const rgb2 = blackbodyRgb(labState.temp2K);
-    const curve1Stroke = isNight ? '#ef4444' : (isLight && rgb1.r > 205 && rgb1.g > 200 && rgb1.b > 170 ? '#0369a1' : rgb1.hex);
+    const curve1Stroke = isNight ? '#ef4444' : (isLight && relLumRgb(rgb1) > 0.42 ? '#0369a1' : rgb1.hex);
     const curve2Stroke = isNight ? 'rgba(220, 38, 38, 0.72)' : (isLight ? 'rgba(180, 83, 9, 0.85)' : 'rgba(251, 191, 36, 0.80)');
     const curve3Stroke = isNight ? '#fb7185' : (isLight ? '#be123c' : '#f43f5e');
     const gridStroke = isNight ? 'rgba(220, 38, 38, 0.22)' : (isLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(148, 163, 184, 0.14)');
@@ -442,32 +456,54 @@ export function createBlackbodyLab({ getState, setState }) {
     ctx.fill();
 
     // Halo peak labels (X, Y, Z) when 3-star comparison is active
+    const placedLabels = [];
     if (spec3) {
-      const drawHaloPeak = (spec, lbl, color) => {
-        const px = toX(Math.min(maxNm - 20, Math.max(minNm + 20, spec.peakNm)));
-        const py = Math.max(pad.top + 16, toY(spec.peakRadiance) - 10);
+      const drawHaloPeak = (spec, lbl, tempK, color) => {
+        const offLeft = spec.peakNm < minNm;
+        const offRight = spec.peakNm > maxNm;
+        const clampedNm = offLeft ? minNm : (offRight ? maxNm : spec.peakNm);
+        const yRad = (offLeft || offRight) ? planckRadiance(clampedNm, tempK) : spec.peakRadiance;
+        const text = offLeft ? `← ${lbl}` : (offRight ? `${lbl} →` : lbl);
+        let px = offLeft ? pad.left + 8 : (offRight ? pad.left + plotW - 8 : toX(clampedNm));
+        let py = Math.max(pad.top + (labState.showUbv ? 28 : 18), toY(yRad) - 10);
+        // Stagger away from previously placed labels
+        for (const prev of placedLabels) {
+          if (Math.abs(px - prev.x) < 28 && Math.abs(py - prev.y) < 16) {
+            py = Math.max(pad.top + 16, py - 16);
+          }
+        }
+        // Avoid overlapping Wien peak lambda_max text
+        if (spec1.peakNm >= minNm && spec1.peakNm <= maxNm && lbl !== 'X') {
+          const wx = toX(spec1.peakNm);
+          const wy = Math.max(pad.top + 16, toY(spec1.peakRadiance) - 8);
+          if (Math.abs(px - wx) < 44 && Math.abs(py - wy) < 18) {
+            py = Math.min(pad.top + plotH - 12, py + 20);
+          }
+        }
+        placedLabels.push({ x: px, y: py });
         ctx.save();
         ctx.font = '700 12px "Sarabun", "Kanit", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.lineWidth = 3.2;
+        ctx.textAlign = offLeft ? 'left' : (offRight ? 'right' : 'center');
+        ctx.lineWidth = 3.4;
         ctx.strokeStyle = isNight ? '#060000' : (isLight ? '#ffffff' : 'rgba(6, 10, 22, 0.92)');
-        ctx.strokeText(lbl, px, py);
+        ctx.strokeText(text, px, py);
         ctx.fillStyle = color;
-        ctx.fillText(lbl, px, py);
+        ctx.fillText(text, px, py);
         ctx.restore();
       };
-      drawHaloPeak(spec1, 'X', curve1Stroke);
-      if (spec2) drawHaloPeak(spec2, 'Y', curve2Stroke);
-      drawHaloPeak(spec3, 'Z', curve3Stroke);
+      drawHaloPeak(spec1, 'X', appState.tempK, curve1Stroke);
+      if (spec2) drawHaloPeak(spec2, 'Y', labState.temp2K, curve2Stroke);
+      drawHaloPeak(spec3, 'Z', labState.temp3K, curve3Stroke);
     }
 
     // Wien Peak marker for Star 1
     if (spec1.peakNm >= minNm && spec1.peakNm <= maxNm) {
+      const wienColor = isNight ? '#ff8a65' : (isLight ? '#0369a1' : '#38bdf8');
       const px = toX(spec1.peakNm);
       const py = toY(spec1.peakRadiance);
       ctx.save();
       ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = isNight ? '#ff8a65' : '#38bdf8';
+      ctx.strokeStyle = wienColor;
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(px, py);
@@ -477,13 +513,17 @@ export function createBlackbodyLab({ getState, setState }) {
 
       ctx.beginPath();
       ctx.arc(px, py, 5, 0, Math.PI * 2);
-      ctx.fillStyle = isNight ? '#ff8a65' : '#38bdf8';
+      ctx.fillStyle = wienColor;
       ctx.fill();
 
+      ctx.save();
+      ctx.fillStyle = wienColor;
       ctx.font = '600 11px "JetBrains Mono", "Sarabun", "Kanit", monospace, sans-serif';
       ctx.textAlign = px > pad.left + plotW * 0.7 ? 'right' : 'left';
       const offset = px > pad.left + plotW * 0.7 ? -8 : 8;
-      drawCanvasMath(ctx, `$\\lambda_{\\mathrm{max}} = ${spec1.peakNm.toFixed(1)}$ nm`, px + offset, Math.max(pad.top + 16, py - 8));
+      const wienY = Math.max(pad.top + (labState.showUbv ? 28 : 16), py - 8);
+      drawCanvasMath(ctx, `$\\lambda_{\\mathrm{max}} = ${spec1.peakNm.toFixed(1)}$ nm`, px + offset, wienY);
+      ctx.restore();
     }
 
     // Hover crosshair & chip readout
@@ -563,7 +603,18 @@ export function createBlackbodyLab({ getState, setState }) {
     });
     els.star3Toggle?.addEventListener('click', () => {
       labState.showStar3 = !labState.showStar3;
-      if (labState.showStar3) labState.showCompare = true;
+      if (labState.showStar3) {
+        labState.showCompare = true;
+        const appState = getState();
+        if (Math.abs(labState.temp2K - appState.tempK) < 400) {
+          labState.temp2K = appState.tempK < 7500 ? 9500 : 5772;
+          if (els.temp2Slider) els.temp2Slider.value = String(Math.round(labState.temp2K));
+        }
+        if (Math.abs(labState.temp3K - appState.tempK) < 400 || Math.abs(labState.temp3K - labState.temp2K) < 400) {
+          labState.temp3K = 3500;
+          if (els.temp3Slider) els.temp3Slider.value = String(Math.round(labState.temp3K));
+        }
+      }
       render();
     });
     els.ubvToggle?.addEventListener('click', () => {
@@ -653,6 +704,14 @@ export function createBlackbodyLab({ getState, setState }) {
         if (els.temp3Slider) els.temp3Slider.value = String(Math.round(temp3K));
       }
       render();
+    },
+    getComparisonState() {
+      return {
+        showCompare: labState.showCompare,
+        showStar3: labState.showStar3,
+        temp2K: labState.temp2K,
+        temp3K: labState.temp3K,
+      };
     },
   };
 }

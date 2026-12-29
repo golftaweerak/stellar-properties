@@ -426,7 +426,7 @@ test('v31: clean textbook math fallbacks, zero raw LaTeX/code strings in index.h
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
 
-  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v50'"));
+  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v51'"));
   assert.ok(sw.includes('share/sim-bridge.js'));
   assert.ok(sw.includes('share/realworld/physics-solvers.js'));
   assert.ok(sw.includes('js/data/glossary.js'));
@@ -434,7 +434,7 @@ test('v31: clean textbook math fallbacks, zero raw LaTeX/code strings in index.h
   assert.ok(sw.includes('share/realworld/diorama-core.js'));
   assert.ok(sw.includes('share/realworld/astro-bodies-3d.js'));
   assert.equal(sw.includes('topojson'), false, 'stellar-properties must not precache unused TopoJSON');
-  assert.ok(html.includes('src="js/app.js?v=50"'));
+  assert.ok(html.includes('src="js/app.js?v=51"'));
   assert.ok(/\/share\/aurora-shell\.css\?v=10/.test(html));
   assert.ok(fs.readFileSync(path.join(rootDir, 'js/labs/star-visual.js'), 'utf8').includes('renderStar3D'));
   assert.ok(fs.readFileSync(path.join(rootDir, 'js/labs/binary-lab.js'), 'utf8').includes('renderBinaryOrbit3D'));
@@ -599,5 +599,57 @@ test('v50: mass-dependent evolution tracks, endpoint table, relativeSurfaceFluxS
       const expectedL = st.radiusSolar ** 2 * (st.tEffK / CONSTANTS.T_EFF_SUN) ** 4;
       assertClose(st.luminositySolar, expectedL, 1e-10, `L-R-T consistency for ${tr.massSolar} ${st.id}`);
     }
+  }
+});
+
+test('v51: offHrDiagram remnants, Brown Dwarf classification, monotonic 3-7.9 M_sun track & O-star ZAMS caps', () => {
+  // Brown dwarf classification & structure
+  const bdCls = classifyHrStar(1650, 7.8e-5, 0.11);
+  assert.equal(bdCls.kindId, 'brown-dwarf');
+  const bdStruct = estimateStellarStructure(1650, 7.8e-5, 0.11);
+  assert.equal(bdStruct.structureType, 'brown-dwarf');
+  assert.equal(bdStruct.tauGyr, null);
+  assert.ok(bdStruct.coreLabelTh.includes('ไร้ฟิวชันไฮโดรเจน'));
+
+  // Red dwarf maps tableRowId: null so it does not falsely highlight 0.8-8 M_sun
+  assert.equal(classifyEvolutionRegime(0.3).tableRowId, null);
+
+  // offHrDiagram terminal stages & pre-collapse anchors
+  const tr15 = generateMassEvolutionTrack(15.0);
+  const iron15 = tr15.stages[4];
+  const ns15 = tr15.stages[5];
+  assert.equal(ns15.offHrDiagram, true);
+  assert.equal(ns15.remnantKind, 'neutron-star');
+  assert.equal(ns15.tEffK, iron15.tEffK);
+  assert.equal(ns15.radiusSolar, iron15.radiusSolar);
+  assert.ok(ns15.remnantMetricsTh.includes('10–12 km'));
+
+  const tr30 = generateMassEvolutionTrack(30.0);
+  const iron30 = tr30.stages[3];
+  const sn30 = tr30.stages[4];
+  const bh30 = tr30.stages[5];
+  assert.equal(sn30.offHrDiagram, true);
+  assert.equal(sn30.remnantKind, 'supernova');
+  assert.equal(bh30.offHrDiagram, true);
+  assert.equal(bh30.remnantKind, 'black-hole');
+  assert.equal(bh30.tEffK, iron30.tEffK);
+  assert.equal(bh30.radiusSolar, iron30.radiusSolar);
+  assert.ok(tr30.stages[0].tEffK <= 41000, `30 M_sun ZAMS T=${tr30.stages[0].tEffK} should be <= 41000 K`);
+
+  const tr40 = generateMassEvolutionTrack(40.0);
+  assert.ok(tr40.stages[0].tEffK <= 43500, `40 M_sun ZAMS T=${tr40.stages[0].tEffK} should be <= 43500 K`);
+  for (const st of tr40.stages) {
+    assert.ok(st.luminositySolar <= 2.5e6, `40 M_sun ${st.id} L=${st.luminositySolar} should be <= 2.5e6`);
+  }
+
+  // Monotonic low-mid tracks for 3-7.9 M_sun
+  for (const m of [3.0, 5.0, 7.9]) {
+    const tr = generateMassEvolutionTrack(m);
+    assert.equal(tr.stages.length, 7);
+    const [zams, endMs, sub, rgb, hb] = tr.stages;
+    assert.ok(sub.luminositySolar > endMs.luminositySolar, `${m} M_sun: subgiant L > end-ms L`);
+    assert.ok(rgb.luminositySolar >= Math.max(1.35 * sub.luminositySolar, 900), `${m} M_sun: rgb L floor`);
+    assert.ok(hb.luminositySolar >= Math.max(1.1 * zams.luminositySolar, 0.35 * rgb.luminositySolar), `${m} M_sun: hb L floor`);
+    assert.equal(rgb.fuelBadgeTh.includes('ใกล้จุดแฟลช'), false, `${m} M_sun should not claim He flash`);
   }
 });

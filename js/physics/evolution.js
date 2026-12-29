@@ -4,14 +4,14 @@
  * Pure ES6 module with zero DOM dependencies.
  */
 
-import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js?v=50';
+import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js?v=51';
 import {
   bvFromTemp,
   bolometricCorrectionApprox,
   luminositySolar as lumSolarFromRT,
   radiusSolarFromLT,
-} from './radiation.js?v=50';
-import { bolometricMagnitudeFromL } from './photometry.js?v=50';
+} from './radiation.js?v=51';
+import { bolometricMagnitudeFromL } from './photometry.js?v=51';
 
 /**
  * Piecewise empirical Main-Sequence Mass-Luminosity relation (L / L_sun):
@@ -346,6 +346,15 @@ export function classifyHrStar(tempK, lumSolar, radiusSolar) {
   assertPositiveFinite(lumSolar, 'lumSolar');
   assertPositiveFinite(radiusSolar, 'radiusSolar');
 
+  if (tempK < 2300 && lumSolar < 3e-3) {
+    return {
+      kindId: 'brown-dwarf',
+      labelTh: 'ดาวแคระน้ำตาล',
+      labelEn: 'Brown Dwarf',
+      descTh: 'วัตถุต่ำกว่ามวลดาวฤกษ์ (< 0.08 M☉) ไม่สามารถจุดฟิวชันไฮโดรเจนได้ ค่อย ๆ เย็นตัวลง',
+      surfaceStyle: 'dim-red',
+    };
+  }
   if (radiusSolar < 0.05 || (lumSolar < 0.25 && tempK >= 7000)) {
     return {
       kindId: 'white-dwarf',
@@ -442,7 +451,11 @@ export function estimateStellarStructure(tempK, lumSolar, radiusSolar, catalogSt
   let lifetimeLabelTh;
   let tauGyr = null;
 
-  if (cls.kindId === 'white-dwarf') {
+  if (cls.kindId === 'brown-dwarf') {
+    massSolar = useCatMass ? catalogStar.massSolar : 0.05;
+    massSource = useCatMass ? 'catalog' : 'typical';
+    lifetimeLabelTh = 'ไม่มีแถบลำดับหลัก (ค่อย ๆ เย็นตัว)';
+  } else if (cls.kindId === 'white-dwarf') {
     massSolar = useCatMass ? catalogStar.massSolar : 0.60;
     massSource = useCatMass ? 'catalog' : 'typical';
     lifetimeLabelTh = 'ไม่มีปฏิกิริยาฟิวชัน (ค่อยๆ เย็นตัว)';
@@ -472,7 +485,10 @@ export function estimateStellarStructure(tempK, lumSolar, radiusSolar, catalogSt
 
   let structureType;
   let coreLabelTh;
-  if (cls.kindId === 'white-dwarf') {
+  if (cls.kindId === 'brown-dwarf') {
+    structureType = 'brown-dwarf';
+    coreLabelTh = 'ไร้ฟิวชันไฮโดรเจน (¹H) • เย็นตัวด้วยการหดโน้มถ่วง';
+  } else if (cls.kindId === 'white-dwarf') {
     structureType = 'white-dwarf';
     coreLabelTh = 'แก่น C–O เสื่อมสถานะอิเล็กตรอน (ไร้ฟิวชัน)';
   } else if (cls.kindId === 'blue-supergiant') {
@@ -555,7 +571,7 @@ export const STELLAR_ENDPOINT_TABLE = Object.freeze([
     giantPhaseTh: 'ไม่มี (ไม่จุดฟิวชันไฮโดรเจน)',
     massLossTh: 'ค่อย ๆ เย็นและสลัวลง',
     remnantTh: 'ดาวแคระน้ำตาล (Brown Dwarf)',
-    heavyElementsTh: 'ไม่ได้',
+    heavyElementsTh: 'ไม่ได้ (ไม่เกิดซูเปอร์โนวาแกนยุบตัว)',
     canSynthesizeHeavyElements: false,
   }),
   Object.freeze({
@@ -564,7 +580,7 @@ export const STELLAR_ENDPOINT_TABLE = Object.freeze([
     giantPhaseTh: 'ดาวยักษ์แดง (Red Giant / AGB)',
     massLossTh: 'สลัดเปลือกเป็นเนบิวลาดาวเคราะห์ (Planetary Nebula)',
     remnantTh: 'ดาวแคระขาว (White Dwarf, แกน C–O)',
-    heavyElementsTh: 'ไม่ได้',
+    heavyElementsTh: 'ไม่ได้ (ไม่เกิดซูเปอร์โนวาแกนยุบตัว)',
     canSynthesizeHeavyElements: false,
   }),
   Object.freeze({
@@ -573,7 +589,7 @@ export const STELLAR_ENDPOINT_TABLE = Object.freeze([
     giantPhaseTh: 'ดาวยักษ์ใหญ่แดง (Red Supergiant)',
     massLossTh: 'ซูเปอร์โนวาแบบแกนกลางยุบตัว (Core-Collapse SN, Type II)',
     remnantTh: 'ดาวนิวตรอน (Neutron Star)',
-    heavyElementsTh: 'ได้ (สังเคราะห์ธาตุหนักกว่าเหล็ก)',
+    heavyElementsTh: 'ได้ (สังเคราะห์ธาตุหนักกว่าเหล็กในซูเปอร์โนวา)',
     canSynthesizeHeavyElements: true,
   }),
   Object.freeze({
@@ -582,7 +598,7 @@ export const STELLAR_ENDPOINT_TABLE = Object.freeze([
     giantPhaseTh: 'ดาวยักษ์ใหญ่สีน้ำเงิน/แดง (Supergiant)',
     massLossTh: 'ซูเปอร์โนวาแบบแกนกลางยุบตัว',
     remnantTh: 'หลุมดำ (Black Hole)',
-    heavyElementsTh: 'ได้ (สังเคราะห์ธาตุหนักกว่าเหล็ก)',
+    heavyElementsTh: 'ได้ (สังเคราะห์ธาตุหนักกว่าเหล็กในซูเปอร์โนวา)',
     canSynthesizeHeavyElements: true,
   }),
 ]);
@@ -606,11 +622,11 @@ export function classifyEvolutionRegime(massSolar) {
   if (m < 0.8) {
     return Object.freeze({
       regimeId: 'red-dwarf',
-      tableRowId: 'low-mid',
+      tableRowId: null,
       remnantId: 'he-white-dwarf',
       remnantLabelTh: 'ดาวแคระขาวแกนฮีเลียม (He White Dwarf)',
       canSynthesizeHeavyElements: false,
-      labelTh: 'ดาวแคระแดงมวลน้อย (0.08–0.8 M☉)',
+      labelTh: 'ดาวแคระแดง/ส้มมวลน้อย (0.08–0.8 M☉)',
     });
   }
   if (m < 8.0) {
@@ -665,6 +681,9 @@ function buildEvoStage({
   coreLayers,
   noteTh,
   isRemnant = false,
+  offHrDiagram = false,
+  remnantKind = null,
+  remnantMetricsTh = '',
 }) {
   const t = Math.max(500, tEffK);
   let l;
@@ -694,6 +713,9 @@ function buildEvoStage({
     coreLayers: Object.freeze(coreLayers.map((layer) => Object.freeze({ ...layer }))),
     noteTh,
     isRemnant,
+    offHrDiagram,
+    remnantKind,
+    remnantMetricsTh,
   });
 }
 
@@ -721,8 +743,8 @@ export function generateMassEvolutionTrack(massSolar) {
         fuelBadgeTh: 'ไม่ถึงเกณฑ์ฟิวชันไฮโดรเจน (T แกน < 3 ล้าน K)',
         fuelChain: ['D?'],
         coreLayers: [
-          { symbol: 'H₂/He', color: '#78350f', frac: 1.0 },
-          { symbol: 'Deuterium', color: '#92400e', frac: 0.42 },
+          { symbol: 'H', color: '#78350f', frac: 1.0 },
+          { symbol: 'D', color: '#92400e', frac: 0.42 },
         ],
         noteTh: 'มวลต่ำกว่า 0.08 M☉ จึงไม่สามารถจุดฟิวชันไฮโดรเจนได้ ความสว่างเกิดจากการหดตัวโน้มถ่วง',
       }),
@@ -736,8 +758,8 @@ export function generateMassEvolutionTrack(massSolar) {
         fuelBadgeTh: 'ไม่ถึงเกณฑ์ฟิวชันไฮโดรเจน (T แกน < 3 ล้าน K)',
         fuelChain: [],
         coreLayers: [
-          { symbol: 'H/He', color: '#5c2d16', frac: 1.0 },
-          { symbol: 'แกนอัดแน่น', color: '#451a03', frac: 0.48 },
+          { symbol: 'H', color: '#5c2d16', frac: 1.0 },
+          { symbol: 'He', color: '#451a03', frac: 0.48 },
         ],
         noteTh: 'ผิวดาวเย็นลงจนเริ่มมีเมฆฝุ่นซิลิเกตในบรรยากาศและแสงสลัวลงมาก',
       }),
@@ -751,8 +773,8 @@ export function generateMassEvolutionTrack(massSolar) {
         fuelBadgeTh: 'ไม่ถึงเกณฑ์ฟิวชันไฮโดรเจน (T แกน < 3 ล้าน K)',
         fuelChain: [],
         coreLayers: [
-          { symbol: 'H/He', color: '#4c1d18', frac: 1.0 },
-          { symbol: 'แกนอัดแน่น', color: '#2b1109', frac: 0.55 },
+          { symbol: 'H', color: '#4c1d18', frac: 1.0 },
+          { symbol: 'He', color: '#2b1109', frac: 0.55 },
         ],
         noteTh: 'รังสีหลักเลื่อนลึกเข้าสู่ช่วงอินฟราเรดใกล้และไม่สามารถสังเคราะห์ธาตุหนักได้',
       }),
@@ -766,8 +788,8 @@ export function generateMassEvolutionTrack(massSolar) {
         fuelBadgeTh: 'ไม่ถึงเกณฑ์ฟิวชันไฮโดรเจน (T แกน < 3 ล้าน K)',
         fuelChain: [],
         coreLayers: [
-          { symbol: 'CH₄/H₂', color: '#3b1f2b', frac: 1.0 },
-          { symbol: 'แกนอัดแน่น', color: '#1f1016', frac: 0.60 },
+          { symbol: 'H', color: '#3b1f2b', frac: 1.0 },
+          { symbol: 'He', color: '#1f1016', frac: 0.60 },
         ],
         noteTh: 'อุณหภูมิผิวลดลงจนเกิดมีเทนในชั้นบรรยากาศและขนาดเข้าใกล้ดาวพฤหัสบดี',
       }),
@@ -781,8 +803,8 @@ export function generateMassEvolutionTrack(massSolar) {
         fuelBadgeTh: 'ไม่ถึงเกณฑ์ฟิวชันไฮโดรเจน (T แกน < 3 ล้าน K)',
         fuelChain: [],
         coreLayers: [
-          { symbol: 'NH₃/H₂', color: '#1e1b2e', frac: 1.0 },
-          { symbol: 'แกนเสื่อมสถานะ', color: '#111827', frac: 0.66 },
+          { symbol: 'H', color: '#1e1b2e', frac: 1.0 },
+          { symbol: 'He', color: '#111827', frac: 0.66 },
         ],
         noteTh: 'ค่อย ๆ เย็นและสลัวลงตลอดอายุจักรวาล ไม่มีจุดจบแบบดาวยักษ์หรือซูเปอร์โนวา',
         isRemnant: true,
@@ -790,6 +812,7 @@ export function generateMassEvolutionTrack(massSolar) {
     ];
   } else if (regime.regimeId === 'red-dwarf') {
     const zams = zamsProperties(m);
+    const isFullyConvective = m < 0.35;
     stages = [
       buildEvoStage({
         id: 'rd-zams',
@@ -798,13 +821,15 @@ export function generateMassEvolutionTrack(massSolar) {
         ageLabelTh: '0 Myr',
         tEffK: zams.tEffK,
         radiusSolar: zams.radiusSolar,
-        fuelBadgeTh: 'ฟิวชัน H → He (พาความร้อนทั่วดวง)',
+        fuelBadgeTh: isFullyConvective ? 'ฟิวชัน H → He (พาความร้อนทั่วทั้งดวง)' : 'ฟิวชัน H → He (ดาวแคระแดง/ส้มมวลน้อย)',
         fuelChain: ['H', 'He'],
         coreLayers: [
           { symbol: 'H', color: '#dc2626', frac: 1.0 },
-          { symbol: 'H→He', color: '#f97316', frac: 0.36 },
+          { symbol: 'He', color: '#f97316', frac: 0.36 },
         ],
-        noteTh: 'ดาวแคระแดงเผาผลาญไฮโดรเจนอย่างช้ามากและมีอายุบนแถบลำดับหลักยาวนานกว่าอายุเอกภพปัจจุบัน',
+        noteTh: isFullyConvective
+          ? 'ดาวแคระแดงมวลต่ำกว่า 0.35 M☉ พาความร้อนทั่วทั้งดวงและมีอายุบนแถบลำดับหลักยาวนานกว่าอายุเอกภพปัจจุบัน'
+          : 'ดาวแคระแดง/ส้มมวลน้อย (อายุขัยยาวนานกว่าอายุเอกภพปัจจุบัน)',
       }),
       buildEvoStage({
         id: 'rd-mid',
@@ -813,13 +838,15 @@ export function generateMassEvolutionTrack(massSolar) {
         ageLabelTh: formatEvoAgeLabel(tauMsGyr * 0.5),
         tEffK: zams.tEffK * 1.03,
         radiusSolar: zams.radiusSolar * 1.04,
-        fuelBadgeTh: 'ฟิวชัน H → He (หมุนเวียนทั่วดวง)',
+        fuelBadgeTh: isFullyConvective ? 'ฟิวชัน H → He (พาความร้อนทั่วทั้งดวง)' : 'ฟิวชัน H → He (เขตแผ่รังสี + พาความร้อน)',
         fuelChain: ['H', 'He'],
         coreLayers: [
-          { symbol: 'H+He', color: '#b91c1c', frac: 1.0 },
-          { symbol: 'H→He', color: '#fb923c', frac: 0.42 },
+          { symbol: 'H', color: '#b91c1c', frac: 1.0 },
+          { symbol: 'He', color: '#fb923c', frac: 0.42 },
         ],
-        noteTh: 'การพาความร้อนทั่วทั้งดวงนำไฮโดรเจนจากเปลือกนอกลงสู่แกนกลางได้อย่างสม่ำเสมอ',
+        noteTh: isFullyConvective
+          ? 'การพาความร้อนทั่วทั้งดวงนำไฮโดรเจนจากเปลือกนอกลงสู่แกนกลางได้อย่างสม่ำเสมอ'
+          : 'ดาวแคระแดง/ส้มมวลน้อยเผาผลาญไฮโดรเจนอย่างช้ามาก (อายุขัยยาวนานกว่าอายุเอกภพปัจจุบัน)',
       }),
       buildEvoStage({
         id: 'rd-blue',
@@ -831,7 +858,7 @@ export function generateMassEvolutionTrack(massSolar) {
         fuelBadgeTh: 'H ใกล้หมด • แกน He หดตัวร้อนขึ้น',
         fuelChain: ['H', 'He'],
         coreLayers: [
-          { symbol: 'H บาง', color: '#38bdf8', frac: 1.0 },
+          { symbol: 'H', color: '#38bdf8', frac: 1.0 },
           { symbol: 'He', color: '#fde047', frac: 0.62 },
         ],
         noteTh: 'เมื่อไฮโดรเจนใกล้หมด ดาวไม่พองเป็นดาวยักษ์แดงแต่จะร้อนขึ้นเป็นดาวแคระน้ำเงินตามแบบจำลองทฤษฎี',
@@ -846,7 +873,7 @@ export function generateMassEvolutionTrack(massSolar) {
         fuelBadgeTh: 'ไร้ฟิวชัน • หดตัวเป็นดาวแคระขาวแกน He',
         fuelChain: ['He'],
         coreLayers: [
-          { symbol: 'He เสื่อมสถานะ', color: '#e2e8f0', frac: 1.0 },
+          { symbol: 'He', color: '#e2e8f0', frac: 1.0 },
         ],
         noteTh: 'แกนฮีเลียมร้อนไม่พอที่จะจุดฟิวชันคาร์บอน จึงยุบลงเป็นดาวแคระขาวแกนฮีเลียม',
       }),
@@ -860,7 +887,7 @@ export function generateMassEvolutionTrack(massSolar) {
         fuelBadgeTh: 'ไร้ฟิวชัน • ไม่สามารถสังเคราะห์ธาตุหนักกว่าเหล็กได้',
         fuelChain: [],
         coreLayers: [
-          { symbol: 'He', color: '#cbd5e1', frac: 1.0 },
+          { symbol: 'WD', color: '#cbd5e1', frac: 1.0 },
         ],
         noteTh: 'ซากดาวแคระขาวแกนฮีเลียมขนาดเล็กและค่อย ๆ เย็นลง ไม่มีการระเบิดซูเปอร์โนวา',
         isRemnant: true,
@@ -870,6 +897,20 @@ export function generateMassEvolutionTrack(massSolar) {
     const zams = zamsProperties(m);
     const lScale = zams.luminositySolar;
     const tScale = Math.min(1.06, Math.max(0.92, (m / 1.0) ** 0.04));
+    const lEndMs = lumSolarFromRT(zams.radiusSolar * 1.48, zams.tEffK * 0.96);
+    const lSub1 = lScale * 4.8;
+    const lSubHigh = lEndMs * 1.35;
+    const lSubgiant = m <= 1.0
+      ? lSub1
+      : m >= 2.0
+        ? lSubHigh
+        : lSub1 * (2.0 - m) + lSubHigh * (m - 1.0);
+    const lRgbRaw = Math.max(800, Math.min(4500, lScale * 2200 / Math.max(1, lScale ** 0.72)));
+    const lRgb = Math.max(1.35 * lSubgiant, 900, lRgbRaw);
+    const lHbBase = Math.max(35, Math.min(600, lScale * 55 / Math.max(1, lScale ** 0.65)));
+    const lHb = m > 1.8 ? Math.max(lHbBase, 1.1 * zams.luminositySolar, 0.35 * lRgb) : lHbBase;
+    const lAgbRaw = Math.max(1500, Math.min(12000, lScale * 3200 / Math.max(1, lScale ** 0.72)));
+    const lAgb = Math.max(lAgbRaw, lRgb * 1.15);
     stages = [
       buildEvoStage({
         id: 'lm-zams',
@@ -882,7 +923,7 @@ export function generateMassEvolutionTrack(massSolar) {
         fuelChain: ['H', 'He'],
         coreLayers: [
           { symbol: 'H', color: '#f59e0b', frac: 1.0 },
-          { symbol: 'H→He', color: '#fef08a', frac: 0.34 },
+          { symbol: 'He', color: '#fef08a', frac: 0.34 },
         ],
         noteTh: `เข้าสู่แถบลำดับหลักด้วยอายุขัยประมาณ ${formatEvoAgeLabel(tauMsGyr)}`,
       }),
@@ -897,7 +938,7 @@ export function generateMassEvolutionTrack(massSolar) {
         fuelChain: ['H', 'He'],
         coreLayers: [
           { symbol: 'H', color: '#f59e0b', frac: 1.0 },
-          { symbol: 'H→He', color: '#fb923c', frac: 0.42 },
+          { symbol: 'H', color: '#fb923c', frac: 0.42 },
           { symbol: 'He', color: '#fef08a', frac: 0.24 },
         ],
         noteTh: 'ไฮโดรเจนในแกนกลางใกล้หมด กำลังส่องสว่างเพิ่มขึ้นและผิวเริ่มขยายตัว',
@@ -908,12 +949,12 @@ export function generateMassEvolutionTrack(massSolar) {
         phaseKey: 'subgiant',
         ageLabelTh: formatEvoAgeLabel(tauMsGyr * 1.08),
         tEffK: Math.min(5400, zams.tEffK * 0.84),
-        luminositySolar: lScale * 4.8,
+        luminositySolar: lSubgiant,
         fuelBadgeTh: 'เปลือก H หลอมตัวรอบแกน He',
         fuelChain: ['H', 'He'],
         coreLayers: [
           { symbol: 'H', color: '#fb923c', frac: 1.0 },
-          { symbol: 'เปลือก H', color: '#facc15', frac: 0.44 },
+          { symbol: 'H', color: '#facc15', frac: 0.44 },
           { symbol: 'He', color: '#e2e8f0', frac: 0.24 },
         ],
         noteTh: 'ดาวเคลื่อนไปทางขวาของแผนภาพ H–R เปลือกนอกขยายตัวและเย็นลงเป็นสีส้ม',
@@ -924,12 +965,14 @@ export function generateMassEvolutionTrack(massSolar) {
         phaseKey: 'rgb',
         ageLabelTh: formatEvoAgeLabel(tauMsGyr * 1.15),
         tEffK: Math.max(3050, Math.min(3650, 3200 * tScale)),
-        luminositySolar: Math.max(800, Math.min(4500, lScale * 2200 / Math.max(1, lScale ** 0.72))),
-        fuelBadgeTh: 'เปลือก H • แกน He อัดแน่นใกล้จุดแฟลช',
+        luminositySolar: lRgb,
+        fuelBadgeTh: m <= 2.2
+          ? 'เปลือก H • แกน He อัดแน่นใกล้จุดแฟลช'
+          : 'เปลือก H • แกน He ร้อนจัดและเริ่มหลอมฮีเลียมอย่างต่อเนื่อง',
         fuelChain: ['H', 'He'],
         coreLayers: [
-          { symbol: 'เปลือก H', color: '#dc2626', frac: 1.0 },
-          { symbol: 'H→He', color: '#f97316', frac: 0.36 },
+          { symbol: 'H', color: '#dc2626', frac: 1.0 },
+          { symbol: 'H', color: '#f97316', frac: 0.36 },
           { symbol: 'He', color: '#fde047', frac: 0.22 },
         ],
         noteTh: 'ผิวดาวพองตัวมหาศาลและสว่างกว่าตอนแรกเกิดหลายร้อยถึงหลายพันเท่า',
@@ -940,13 +983,13 @@ export function generateMassEvolutionTrack(massSolar) {
         phaseKey: 'he-burning',
         ageLabelTh: formatEvoAgeLabel(tauMsGyr * 1.17),
         tEffK: 4750,
-        luminositySolar: Math.max(35, Math.min(600, lScale * 55 / Math.max(1, lScale ** 0.65))),
+        luminositySolar: lHb,
         fuelBadgeTh: 'ฟิวชัน He → C/O ในแกน • เปลือก H รอบนอก',
         fuelChain: ['H', 'He', 'C/O'],
         coreLayers: [
           { symbol: 'H', color: '#f97316', frac: 1.0 },
-          { symbol: 'เปลือก H', color: '#fbbf24', frac: 0.56 },
-          { symbol: 'He→C/O', color: '#94a3b8', frac: 0.30 },
+          { symbol: 'He', color: '#fbbf24', frac: 0.56 },
+          { symbol: 'C/O', color: '#94a3b8', frac: 0.30 },
         ],
         noteTh: 'เกิดการหลอมฮีเลียมเป็นคาร์บอนและออกซิเจนอย่างเสถียรในแกนกลาง',
       }),
@@ -956,13 +999,13 @@ export function generateMassEvolutionTrack(massSolar) {
         phaseKey: 'agb-pn',
         ageLabelTh: formatEvoAgeLabel(tauMsGyr * 1.20),
         tEffK: 3450,
-        luminositySolar: Math.max(1500, Math.min(12000, lScale * 3200 / Math.max(1, lScale ** 0.72))),
+        luminositySolar: lAgb,
         fuelBadgeTh: 'สลัดเปลือกนอกเป็นเนบิวลาดาวเคราะห์ • เปลือก H+He',
         fuelChain: ['H', 'He', 'C/O'],
         coreLayers: [
-          { symbol: 'เนบิวลา', color: '#38bdf8', frac: 1.0 },
-          { symbol: 'เปลือก H+He', color: '#f59e0b', frac: 0.52 },
-          { symbol: 'C–O', color: '#e2e8f0', frac: 0.28 },
+          { symbol: 'H', color: '#38bdf8', frac: 1.0 },
+          { symbol: 'He', color: '#f59e0b', frac: 0.52 },
+          { symbol: 'C/O', color: '#e2e8f0', frac: 0.28 },
         ],
         noteTh: 'ดาวยักษ์แขนง AGB สลัดเปลือกชั้นนอกออกกลายเป็นเนบิวลาดาวเคราะห์ เผยให้เห็นแกน C–O ที่ร้อนจัด',
       }),
@@ -976,7 +1019,7 @@ export function generateMassEvolutionTrack(massSolar) {
         fuelBadgeTh: 'ไร้ฟิวชัน • ไม่สามารถสังเคราะห์ธาตุหนักกว่าเหล็กได้',
         fuelChain: [],
         coreLayers: [
-          { symbol: 'C–O', color: '#e2e8f0', frac: 1.0 },
+          { symbol: 'WD', color: '#e2e8f0', frac: 1.0 },
         ],
         noteTh: 'แกน C–O เสื่อมสถานะอิเล็กตรอนค่อย ๆ เย็นลง ไม่เกิดซูเปอร์โนวาและไม่สามารถสังเคราะห์ธาตุหนักกว่าเหล็กได้',
         isRemnant: true,
@@ -984,21 +1027,25 @@ export function generateMassEvolutionTrack(massSolar) {
     ];
   } else if (regime.regimeId === 'massive-ns') {
     const zams = zamsProperties(m);
-    const l0 = zams.luminositySolar;
-    const tEnd = zams.tEffK * 0.82;
-    const lEnd = l0 * 1.5;
+    const l0 = Math.min(1.8e6, zams.luminositySolar);
+    const rZams = m > 15
+      ? Math.max(zams.radiusSolar, 4.7 * (m / 15) ** 0.68, radiusSolarFromLT(l0, Math.min(41000, 34000 + (m - 15) * 450)))
+      : zams.radiusSolar;
+    const tZams = CONSTANTS.T_EFF_SUN * (l0 / (rZams * rZams)) ** 0.25;
+    const tEnd = tZams * 0.82;
+    const lEnd = Math.min(2.2e6, l0 * 1.5);
     const rEnd = radiusSolarFromLT(lEnd, tEnd);
 
     const tYsg = 7200;
-    const lYsg = l0 * 1.8;
+    const lYsg = Math.min(2.3e6, l0 * 1.8);
     const rYsg = Math.max(rEnd * 1.2, radiusSolarFromLT(lYsg, tYsg));
 
     const tRsg = 3600;
-    const lRsg = Math.max(lYsg * 1.12, l0 * 2.0);
+    const lRsg = Math.min(2.4e6, Math.max(lYsg * 1.12, l0 * 2.0));
     const rRsg = Math.max(rYsg * 1.2, radiusSolarFromLT(lRsg, tRsg));
 
     const tIron = 3550;
-    const lIron = Math.max(lRsg * 1.05, l0 * 2.1);
+    const lIron = Math.min(2.45e6, Math.max(lRsg * 1.05, l0 * 2.1));
     const rIron = Math.max(rRsg, radiusSolarFromLT(lIron, tIron));
 
     stages = [
@@ -1007,13 +1054,13 @@ export function generateMassEvolutionTrack(massSolar) {
         labelTh: '1. แถบลำดับหลักร้อนสว่าง (O/B ZAMS)',
         phaseKey: 'zams',
         ageLabelTh: '0 Myr',
-        tEffK: zams.tEffK,
-        radiusSolar: zams.radiusSolar,
+        tEffK: tZams,
+        radiusSolar: rZams,
         fuelBadgeTh: 'ฟิวชัน H → He (วัฏจักร CNO)',
         fuelChain: ['H', 'He'],
         coreLayers: [
           { symbol: 'H', color: '#60a5fa', frac: 1.0 },
-          { symbol: 'H→He', color: '#bae6fd', frac: 0.42 },
+          { symbol: 'He', color: '#bae6fd', frac: 0.42 },
         ],
         noteTh: `ดาวมวล ${m.toFixed(1)} M☉ เผาผลาญเชื้อเพลิงเร็วมาก มีอายุบนแถบลำดับหลักเพียง ${formatEvoAgeLabel(tauMsGyr)}`,
       }),
@@ -1028,7 +1075,7 @@ export function generateMassEvolutionTrack(massSolar) {
         fuelChain: ['H', 'He'],
         coreLayers: [
           { symbol: 'H', color: '#38bdf8', frac: 1.0 },
-          { symbol: 'H→He', color: '#fde047', frac: 0.44 },
+          { symbol: 'H', color: '#fde047', frac: 0.44 },
           { symbol: 'He', color: '#cbd5e1', frac: 0.28 },
         ],
         noteTh: 'อุณหภูมิผิวลดลงและรัศมีขยายตัวมากกว่า 1.5 เท่าอย่างรวดเร็ว',
@@ -1090,8 +1137,8 @@ export function generateMassEvolutionTrack(massSolar) {
         labelTh: '6. ซูเปอร์โนวาแบบแกนกลางยุบตัว → ดาวนิวตรอน (Neutron Star)',
         phaseKey: 'remnant',
         ageLabelTh: `${formatEvoAgeLabel(tauMsGyr * 1.11)} + วิกฤตยุบตัว`,
-        tEffK: 38000,
-        radiusSolar: 0.005,
+        tEffK: tIron,
+        radiusSolar: rIron,
         fuelBadgeTh: 'แกนเหล็กยุบตัว → ซูเปอร์โนวา Type II (สังเคราะห์ธาตุหนักกว่าเหล็ก) → ดาวนิวตรอน',
         fuelChain: ['Fe', 'SN II', 'r-process'],
         coreLayers: [
@@ -1099,21 +1146,27 @@ export function generateMassEvolutionTrack(massSolar) {
         ],
         noteTh: 'การระเบิดซูเปอร์โนวาแบบแกนกลางยุบตัวสร้างธาตุหนักกว่าเหล็กและทิ้งซากดาวนิวตรอนความหนาแน่นสูง',
         isRemnant: true,
+        offHrDiagram: true,
+        remnantKind: 'neutron-star',
+        remnantMetricsTh: 'รัศมี R ≈ 10–12 km • มวลแกน ~1.4–2.1 M☉ • อยู่นอกแผนภาพ H–R (ไม่มีสมดุลรังสีแบบดาวปกติ)',
       }),
     ];
   } else {
     const zams = zamsProperties(m);
-    const l0 = zams.luminositySolar;
-    const tBsg = Math.max(12000, zams.tEffK * 0.55);
-    const lBsg = l0 * 1.5;
-    const rBsg = Math.max(zams.radiusSolar * 1.5, radiusSolarFromLT(lBsg, tBsg));
+    const l0 = Math.min(1.8e6, zams.luminositySolar);
+    const tCap = m <= 30 ? 41000 : Math.min(43500, 41000 + (m - 30) * 250);
+    const rZams = Math.max(zams.radiusSolar, 4.7 * (m / 15) ** 0.68, radiusSolarFromLT(l0, tCap));
+    const tZams = CONSTANTS.T_EFF_SUN * (l0 / (rZams * rZams)) ** 0.25;
+    const tBsg = Math.max(12000, tZams * 0.55);
+    const lBsg = Math.min(2.2e6, l0 * 1.5);
+    const rBsg = Math.max(rZams * 1.5, radiusSolarFromLT(lBsg, tBsg));
 
     const tSg = 4800;
-    const lSg = l0 * 1.9;
+    const lSg = Math.min(2.35e6, Math.max(lBsg * 1.08, l0 * 1.9));
     const rSg = Math.max(rBsg * 1.25, radiusSolarFromLT(lSg, tSg));
 
     const tIron = 4500;
-    const lIron = l0 * 2.1;
+    const lIron = Math.min(2.45e6, Math.max(lSg * 1.04, l0 * 2.1));
     const rIron = Math.max(rSg * 1.05, radiusSolarFromLT(lIron, tIron));
 
     stages = [
@@ -1122,13 +1175,13 @@ export function generateMassEvolutionTrack(massSolar) {
         labelTh: '1. ดาวชนิด O บนแถบลำดับหลัก',
         phaseKey: 'zams',
         ageLabelTh: '0 Myr',
-        tEffK: zams.tEffK,
-        radiusSolar: zams.radiusSolar,
+        tEffK: tZams,
+        radiusSolar: rZams,
         fuelBadgeTh: 'ฟิวชัน H → He (CNO รุนแรง)',
         fuelChain: ['H', 'He'],
         coreLayers: [
           { symbol: 'H', color: '#3b82f6', frac: 1.0 },
-          { symbol: 'H→He', color: '#93c5fd', frac: 0.48 },
+          { symbol: 'He', color: '#93c5fd', frac: 0.48 },
         ],
         noteTh: `ดาวมวลสูงมาก (${m.toFixed(1)} M☉) สว่างจ้าด้วยรังสี UV และอายุสั้นเพียง ${formatEvoAgeLabel(tauMsGyr)}`,
       }),
@@ -1143,7 +1196,7 @@ export function generateMassEvolutionTrack(massSolar) {
         fuelChain: ['H', 'He'],
         coreLayers: [
           { symbol: 'H', color: '#0ea5e9', frac: 1.0 },
-          { symbol: 'H→He', color: '#fde047', frac: 0.46 },
+          { symbol: 'H', color: '#fde047', frac: 0.46 },
           { symbol: 'He', color: '#cbd5e1', frac: 0.30 },
         ],
         noteTh: 'ลมดาวฤกษ์แรงจัดพัดมวลออกจากผิวดาวอย่างต่อเนื่องขณะแกนกลางเริ่มเผาฮีเลียม',
@@ -1189,30 +1242,36 @@ export function generateMassEvolutionTrack(massSolar) {
         labelTh: '5. ซูเปอร์โนวาแบบแกนกลางยุบตัว (Core-Collapse SN)',
         phaseKey: 'supernova',
         ageLabelTh: formatEvoAgeLabel(tauMsGyr * 1.10),
-        tEffK: 22000,
-        radiusSolar: Math.max(120, rIron * 0.6),
+        tEffK: tIron,
+        radiusSolar: rIron,
         fuelBadgeTh: 'ระเบิดซูเปอร์โนวา (สังเคราะห์ธาตุหนักกว่าเหล็ก)',
         fuelChain: ['Fe', 'SN', 'r-process'],
         coreLayers: [
-          { symbol: 'คลื่นกระแทก', color: '#f43f5e', frac: 1.0 },
-          { symbol: 'แกนยุบตัว', color: '#0f172a', frac: 0.38 },
+          { symbol: 'SN', color: '#f43f5e', frac: 1.0 },
+          { symbol: 'Fe', color: '#0f172a', frac: 0.38 },
         ],
         noteTh: 'พลังงานจากการยุบตัวสังเคราะห์ธาตุหนักกว่าเหล็กและกระจายออกสู่อวกาศระหว่างดาว',
+        offHrDiagram: true,
+        remnantKind: 'supernova',
+        remnantMetricsTh: 'การระเบิดแกนกลางยุบตัว (Core-Collapse SN) • ชั่วคราวไม่อยู่ในสมดุลอุทกสถิต • อยู่นอกแผนภาพ H–R',
       }),
       buildEvoStage({
         id: 'bh-remnant',
         labelTh: '6. หลุมดำ (Black Hole)',
         phaseKey: 'remnant',
         ageLabelTh: `${formatEvoAgeLabel(tauMsGyr * 1.10)} + ยุบตัวสมบูรณ์`,
-        tEffK: 39000,
-        radiusSolar: 0.005,
-        fuelBadgeTh: 'แกนยุบตัวเกินขีดจำกัดนิวตรอน → หลุมดำ (สังเคราะห์ธาตุหนักกว่าเหล็ก)',
+        tEffK: tIron,
+        radiusSolar: rIron,
+        fuelBadgeTh: 'แกนยุบตัวเกินขีดจำกัดนิวตรอน → หลุมดำ (ธาตุหนักถูกสังเคราะห์ในซูเปอร์โนวาก่อนหน้า)',
         fuelChain: ['BH'],
         coreLayers: [
-          { symbol: 'ขอบฟ้า', color: '#0f172a', frac: 1.0 },
+          { symbol: 'BH', color: '#0f172a', frac: 1.0 },
         ],
-        noteTh: 'มวลแกนที่หลงเหลือเกินขีดจำกัดของดาวนิวตรอน จึงยุบตัวเป็นหลุมดำอย่างสมบูรณ์',
+        noteTh: 'มวลแกนที่หลงเหลือเกินขีดจำกัดของดาวนิวตรอน จึงยุบตัวเป็นหลุมดำอย่างสมบูรณ์ ส่วนธาตุหนักกว่าเหล็กถูกสังเคราะห์ขึ้นระหว่างการระเบิดซูเปอร์โนวาก่อนหน้า',
         isRemnant: true,
+        offHrDiagram: true,
+        remnantKind: 'black-hole',
+        remnantMetricsTh: 'รัศมีชวาร์ซชิลด์ Rₛ ≈ 30 km (สำหรับแกน ~10 M☉) • ไม่มีโฟโตสเฟียร์ • อยู่นอกแผนภาพ H–R',
       }),
     ];
   }
