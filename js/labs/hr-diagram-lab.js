@@ -2,7 +2,7 @@
  * Lab 2: Interactive H-R Diagram, Future Sun T_eq & Cluster Turnoff Isochrone.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=53';
+import { CONSTANTS } from '../physics/constants.js?v=54';
 import {
   luminositySolar,
   radiusSolarFromLT,
@@ -11,11 +11,11 @@ import {
   bvFromTemp,
   tempFromBV,
   bolometricCorrectionApprox,
-} from '../physics/radiation.js?v=53';
+} from '../physics/radiation.js?v=54';
 import {
   bolometricMagnitudeFromL,
   luminositySolarFromMbol,
-} from '../physics/photometry.js?v=53';
+} from '../physics/photometry.js?v=54';
 import {
   massFromLuminositySolar,
   mainSequenceLifetimeGyr,
@@ -29,16 +29,16 @@ import {
   generateMassEvolutionTrack,
   classifyHrStar,
   estimateStellarStructure,
-} from '../physics/evolution.js?v=53';
-import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=53';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=53';
+} from '../physics/evolution.js?v=54';
+import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=54';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=54';
 import {
   getVisualMode,
   applyNightVisionCanvasFilter,
   drawStarPhysicalCanvas,
   drawAbsorptionStrip,
-} from './star-visual.js?v=53';
-import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=53';
+} from './star-visual.js?v=54';
+import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=54';
 
 function formatCompact(v) {
   if (!Number.isFinite(v)) return '—';
@@ -601,7 +601,7 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
           ]
         : [
             { label: 'Ia / Ib (ดาวยักษ์ใหญ่)', t: 8500, l: 1.5e5, dx: 0, dy: -10, clampTop: true },
-            { label: 'III (ดาวยักษ์)', t: 4300, l: 180, dx: 0, dy: -10 },
+            { label: 'III (ดาวยักษ์)', t: 4300, l: 110, dx: 0, dy: 4 },
             { label: 'V (แถบลำดับหลัก)', t: 7200, l: 0.45, dx: 26, dy: 14 },
             { label: 'WD (ดาวแคระขาว)', t: 10500, l: 0.0022, dx: 0, dy: 16 },
           ];
@@ -794,13 +794,25 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
 
       ctx.font = '600 11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
       ctx.fillStyle = isNight ? '#fca5a5' : (isLight ? '#6d28d9' : '#e9d5ff');
-      if (isCompact) {
-        ctx.textAlign = 'right';
-        drawCanvasMath(ctx, `Turnoff ($${iso.turnoff.massSolar.toFixed(2)}\\,M_\\odot$)`, tx - 8, ty - 14);
-      } else {
-        ctx.textAlign = 'left';
-        drawCanvasMath(ctx, `Turnoff ($${iso.turnoff.massSolar.toFixed(2)}\\,M_\\odot$)`, tx + 10, ty - 6);
+      const turnoffText = `Turnoff ($${iso.turnoff.massSolar.toFixed(2)}\\,M_\\odot$)`;
+      const estW = Math.max(118, ctx.measureText(`Turnoff (${iso.turnoff.massSolar.toFixed(2)} M☉)`).width + 8);
+      const minLx = pad.left + 8;
+      const maxLx = pad.left + plotW - 8;
+      let toAlign = isCompact ? 'right' : 'left';
+      let toXPos = isCompact ? tx - 8 : tx + 10;
+      if (toAlign === 'left' && toXPos + estW > maxLx) {
+        toAlign = 'right';
+        toXPos = tx - 8;
+      } else if (toAlign === 'right' && toXPos - estW < minLx) {
+        toAlign = 'left';
+        toXPos = tx + 10;
       }
+      toXPos = toAlign === 'right'
+        ? Math.max(minLx + estW, Math.min(maxLx, toXPos))
+        : Math.max(minLx, Math.min(maxLx - estW, toXPos));
+      const toYPos = Math.max(pad.top + 16, Math.min(pad.top + plotH - 8, isCompact ? ty - 14 : ty - 6));
+      ctx.textAlign = toAlign;
+      drawCanvasMath(ctx, turnoffText, toXPos, toYPos);
     }
 
     // 6) Catalog Stars (all 28)
@@ -862,8 +874,19 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
           if (isCompact) { lx = sx - 8; ly = sy + 14; ctx.textAlign = 'right'; }
           else { lx = sx - 8; ly = sy - 12; ctx.textAlign = 'right'; }
         }
-        else if (star.id === 'betelgeuse') ly = sy - 9;
-        else if (star.id === 'antares') ly = sy + 13;
+        else if (star.id === 'betelgeuse') {
+          ly = sy - 9 < pad.top + 14 ? sy + 14 : sy - 9;
+        }
+        else if (star.id === 'antares') {
+          if (plotH < 240 || isCompact) {
+            lx = sx - 8;
+            ly = Math.max(pad.top + 14, sy - 8);
+            ctx.textAlign = 'right';
+          } else {
+            ly = sy + 13;
+          }
+        }
+        ly = Math.max(pad.top + 14, Math.min(pad.top + plotH - 6, ly));
         ctx.fillText(star.nameEn, lx, ly);
       }
 
