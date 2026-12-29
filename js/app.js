@@ -1,4 +1,4 @@
-import { CONSTANTS } from './physics/constants.js?v=49';
+import { CONSTANTS } from './physics/constants.js?v=50';
 import {
   wienPeakNm,
   stefanBoltzmannFlux,
@@ -6,32 +6,33 @@ import {
   luminositySolar,
   blackbodyRgb,
   bolometricCorrectionApprox,
-} from './physics/radiation.js?v=49';
+} from './physics/radiation.js?v=50';
 import {
   parallaxFromDistance,
   pcToLy,
   observedFluxFromSolar,
   apparentMagnitude,
   bolometricMagnitudeFromL,
-} from './physics/photometry.js?v=49';
-import { estimateStellarStructure } from './physics/evolution.js?v=49';
-import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=49';
-import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=49';
+} from './physics/photometry.js?v=50';
+import { estimateStellarStructure } from './physics/evolution.js?v=50';
+import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=50';
+import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=50';
 import {
   renderInlineTex,
   renderRichMath,
   formatNumberTex,
   renderStaticMathLabels,
   onKatexReady,
-} from './math-render.js?v=49';
-import { createBlackbodyLab } from './labs/blackbody-lab.js?v=49';
-import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=49';
-import { createBinaryLab } from './labs/binary-lab.js?v=49';
-import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=49';
-import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=49';
-import { createTrainerUI } from './ui/trainer.js?v=49';
+} from './math-render.js?v=50';
+import { createBlackbodyLab } from './labs/blackbody-lab.js?v=50';
+import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=50';
+import { createBinaryLab } from './labs/binary-lab.js?v=50';
+import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=50';
+import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=50';
+import { createTrainerUI } from './ui/trainer.js?v=50';
 import { disposeAstroBodies3D } from '../share/realworld/astro-bodies-3d.js?v=10';
 import { bindSimInteractListeners } from '../share/sim-gamification.js?v=10';
+import { parseSimBridgeParams, initBridgeMessenger } from '../share/sim-bridge.js?v=10';
 
 const state = {
   view: 'hr', // 'hr' | 'planck' | 'binary' | 'lab' | 'learn'
@@ -422,15 +423,25 @@ function syncUrlParams(immediate = false) {
 
 function applyInitialUrlParams() {
   const params = new URLSearchParams(window.location.search);
-  const view = params.get('lab') || params.get('view');
+  const bridgeParsed = parseSimBridgeParams(window.location.search, {
+    validModes: ['evolution'],
+  });
+  const rawTab = (params.get('tab') || '').toLowerCase();
+  const mappedTab = rawTab === 'blackbody' ? 'planck' : rawTab;
+  const view = mappedTab || params.get('lab') || params.get('view');
   const starId = params.get('star');
+  const hasExplicitT = params.has('T') && Number.isFinite(Number.parseFloat(params.get('T') ?? ''));
   const tParam = Number.parseFloat(params.get('T') ?? '');
   const rParam = Number.parseFloat(params.get('R') ?? '');
   const dParam = Number.parseFloat(params.get('d') ?? '');
   const avParam = Number.parseFloat(params.get('av') ?? '');
+  const starsCount = Number.parseInt(params.get('stars') ?? '', 10);
+  const evoMode = (params.get('mode') || '').toLowerCase() === 'evolution' || bridgeParsed.patch.activeMode === 'evolution';
+  const evoMass = Number.parseFloat(params.get('mass') ?? '');
+  const evoStage = params.has('stage') ? Number.parseInt(params.get('stage') ?? '', 10) : null;
 
   applyStarPreset(starId && getStarById(starId) ? starId : 'sun');
-  if (Number.isFinite(tParam) && tParam >= 2000 && tParam <= 40000) {
+  if (hasExplicitT && tParam >= 2000 && tParam <= 40000) {
     state.tempK = tParam;
   }
   if (Number.isFinite(rParam) && rParam >= 0.005 && rParam <= 1000) {
@@ -442,8 +453,22 @@ function applyInitialUrlParams() {
   if (Number.isFinite(avParam) && avParam >= 0 && avParam <= 4) {
     state.extinctionAv = avParam;
   }
+
+  if (starsCount === 3) {
+    if (!hasExplicitT) {
+      state.tempK = 10000;
+    }
+    labs?.blackbody.setComparisonStars({ count: 3, temp2K: 5772, temp3K: 3500 });
+  }
+
   syncSlidersFromState();
-  setView(view || 'hr');
+  if (evoMode) {
+    const m = Number.isFinite(evoMass) && evoMass > 0 ? Math.max(0.05, Math.min(40, evoMass)) : 1.0;
+    setView('hr');
+    labs?.hr.setEvolutionMode({ enabled: true, massSolar: m, stageIndex: Number.isFinite(evoStage) ? evoStage : 0 });
+  } else {
+    setView(view || 'hr');
+  }
 }
 
 function setReferenceDrawerOpen(open) {
@@ -680,9 +705,20 @@ function init() {
   bindSimInteractListeners('stellar-properties');
 
   bindEvents();
+  const bridge = initBridgeMessenger({
+    labSlug: 'stellar-properties',
+    onTheme({ colorMode }) {
+      if (colorMode === 'light' || colorMode === 'dark') {
+        document.documentElement.setAttribute('data-color-mode', colorMode);
+        document.documentElement.classList.toggle('dark', colorMode === 'dark');
+        updateAll();
+      }
+    },
+  });
   applyInitialUrlParams();
   updateAll();
   renderStaticMathLabels();
+  bridge.notifyReady(state.view);
 
   onKatexReady(() => {
     renderStaticMathLabels();

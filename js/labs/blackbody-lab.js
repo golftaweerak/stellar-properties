@@ -2,19 +2,21 @@
  * Lab 1: Blackbody, Wien Displacement & Planck Spectrum Explorer.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=49';
+import { CONSTANTS } from '../physics/constants.js?v=50';
 import {
   UBV_BANDS,
   planckRadiance,
   planckFluxRatio,
   planckTempRatio,
   wienPeakNm,
+  stefanBoltzmannFlux,
+  relativeSurfaceFluxSolar,
   samplePlanckSpectrum,
   blackbodyRgb,
   bvFromTemp,
-} from '../physics/radiation.js?v=49';
-import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=49';
-import { renderInlineTex, renderRichMath, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=49';
+} from '../physics/radiation.js?v=50';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=50';
+import { renderInlineTex, renderRichMath, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=50';
 
 export function resizeCanvasHiDpi(canvas) {
   if (!canvas) return null;
@@ -68,9 +70,12 @@ export function createBlackbodyLab({ getState, setState }) {
   const labState = {
     scale: 'linear', // 'linear' | 'log'
     showCompare: true,
+    showStar3: false,
     showUbv: true,
     temp2K: CONSTANTS.T_EFF_SUN,
     radius2Solar: 1.0,
+    temp3K: 3500,
+    radius3Solar: 1.0,
     lam1Nm: 445,
     lam2Nm: 551,
     hoverLambda: null,
@@ -82,11 +87,17 @@ export function createBlackbodyLab({ getState, setState }) {
     scaleLinearBtn: document.getElementById('bbScaleLinearBtn'),
     scaleLogBtn: document.getElementById('bbScaleLogBtn'),
     compareToggle: document.getElementById('bbCompareToggle'),
+    star3Toggle: document.getElementById('bbStar3Toggle'),
     ubvToggle: document.getElementById('bbUbvToggle'),
     temp2Slider: document.getElementById('bbTemp2Slider'),
     temp2Out: document.getElementById('bbTemp2Out'),
     radius2Slider: document.getElementById('bbRadius2LogSlider'),
     radius2Out: document.getElementById('bbRadius2Out'),
+    temp3Slider: document.getElementById('bbTemp3Slider'),
+    temp3Out: document.getElementById('bbTemp3Out'),
+    radius3Slider: document.getElementById('bbRadius3LogSlider'),
+    radius3Out: document.getElementById('bbRadius3Out'),
+    star3SlidersWrap: document.getElementById('bbStar3SlidersWrap'),
     compareSlidersWrap: document.getElementById('bbCompareSlidersWrap'),
     lam1Input: document.getElementById('bbLam1Input'),
     lam2Input: document.getElementById('bbLam2Input'),
@@ -100,55 +111,80 @@ export function createBlackbodyLab({ getState, setState }) {
     orb2: document.getElementById('bbOrb2'),
     orb2Meta: document.getElementById('bbOrb2Meta'),
     orb2Bv: document.getElementById('bbOrb2Bv'),
+    orb3Wrap: document.getElementById('bbOrb3Wrap'),
+    orb3: document.getElementById('bbOrb3'),
+    orb3Meta: document.getElementById('bbOrb3Meta'),
+    orb3Bv: document.getElementById('bbOrb3Bv'),
   };
+
+  function renderOrbItem(orbEl, metaEl, bvEl, labelPrefix, tempK, radiusSolar, nightColor, isNight) {
+    if (!orbEl) return;
+    const rgb = blackbodyRgb(tempK);
+    const size = Math.max(16, Math.min(40, Math.round(24 + 5 * Math.log10(Math.max(0.01, radiusSolar)))));
+    const c = isNight ? nightColor : rgb.hex;
+    orbEl.style.width = `${size}px`;
+    orbEl.style.height = `${size}px`;
+    orbEl.style.background = `radial-gradient(circle at 35% 35%, #ffffff, ${c} 58%, rgba(0,0,0,0.2) 100%)`;
+    orbEl.style.boxShadow = `0 0 ${Math.round(size * 0.68)}px ${c}`;
+    const flux = stefanBoltzmannFlux(tempK);
+    const fluxRatio = relativeSurfaceFluxSolar(tempK);
+    if (metaEl) {
+      renderRichMath(
+        metaEl,
+        `${labelPrefix}: $${Math.round(tempK).toLocaleString('en-US')}\\ \\mathrm{K}$ • $${formatNumberTex(radiusSolar, 'R_\\odot', 3)}$ • $\\lambda_{\\max} = ${wienPeakNm(tempK).toFixed(0)}\\ \\mathrm{nm}$ • $F = ${formatNumberTex(flux, '\\mathrm{W/m^2}', 2)}$ ($${formatNumberTex(fluxRatio, 'F_\\odot', 2)}$)`,
+      );
+    }
+    if (bvEl) {
+      renderInlineTex(bvEl, String.raw`B - V \approx ${bvFromTemp(tempK).toFixed(2)}\ \mathrm{mag}`);
+    }
+  }
 
   function updateOrbPreviews() {
     const appState = getState();
-    const t1 = appState.tempK;
-    const r1 = appState.radiusSolar;
     const isNight = appState.nightVision;
+    const useXYZ = labState.showStar3;
 
-    const rgb1 = blackbodyRgb(t1);
-    const size1 = Math.max(16, Math.min(40, Math.round(24 + 5 * Math.log10(Math.max(0.01, r1)))));
-    if (els.orb1) {
-      const c1 = isNight ? '#ff5252' : rgb1.hex;
-      els.orb1.style.width = `${size1}px`;
-      els.orb1.style.height = `${size1}px`;
-      els.orb1.style.background = `radial-gradient(circle at 35% 35%, #ffffff, ${c1} 58%, rgba(0,0,0,0.2) 100%)`;
-      els.orb1.style.boxShadow = `0 0 ${Math.round(size1 * 0.7)}px ${c1}`;
-    }
-    if (els.orb1Meta) {
-      renderRichMath(
-        els.orb1Meta,
-        `ดาวหลัก ($T_1$): $${Math.round(t1).toLocaleString('en-US')}\\ \\mathrm{K}$ • $${formatNumberTex(r1, 'R_\\odot', 3)}$ • $\\lambda_{\\max} = ${wienPeakNm(t1).toFixed(0)}\\ \\mathrm{nm}$`,
-      );
-    }
-    if (els.orb1Bv) {
-      renderInlineTex(els.orb1Bv, String.raw`B - V \approx ${bvFromTemp(t1).toFixed(2)}\ \mathrm{mag}`);
-    }
+    renderOrbItem(
+      els.orb1,
+      els.orb1Meta,
+      els.orb1Bv,
+      useXYZ ? 'ดาว X ($T_1$)' : 'ดาวหลัก ($T_1$)',
+      appState.tempK,
+      appState.radiusSolar,
+      '#ff5252',
+      isNight,
+    );
 
     if (els.orb2Wrap) {
       els.orb2Wrap.hidden = !labState.showCompare;
     }
-    if (labState.showCompare && els.orb2) {
-      const t2 = labState.temp2K;
-      const r2 = labState.radius2Solar;
-      const rgb2 = blackbodyRgb(t2);
-      const size2 = Math.max(16, Math.min(40, Math.round(24 + 5 * Math.log10(Math.max(0.01, r2)))));
-      const c2 = isNight ? '#ff8a65' : rgb2.hex;
-      els.orb2.style.width = `${size2}px`;
-      els.orb2.style.height = `${size2}px`;
-      els.orb2.style.background = `radial-gradient(circle at 35% 35%, #ffffff, ${c2} 58%, rgba(0,0,0,0.2) 100%)`;
-      els.orb2.style.boxShadow = `0 0 ${Math.round(size2 * 0.65)}px ${c2}`;
-      if (els.orb2Meta) {
-        renderRichMath(
-          els.orb2Meta,
-          `ดาวเทียบ ($T_2$): $${Math.round(t2).toLocaleString('en-US')}\\ \\mathrm{K}$ • $${formatNumberTex(r2, 'R_\\odot', 3)}$ • $\\lambda_{\\max} = ${wienPeakNm(t2).toFixed(0)}\\ \\mathrm{nm}$`,
-        );
-      }
-      if (els.orb2Bv) {
-        renderInlineTex(els.orb2Bv, String.raw`B - V \approx ${bvFromTemp(t2).toFixed(2)}\ \mathrm{mag}`);
-      }
+    if (labState.showCompare) {
+      renderOrbItem(
+        els.orb2,
+        els.orb2Meta,
+        els.orb2Bv,
+        useXYZ ? 'ดาว Y ($T_2$)' : 'ดาวเทียบ ($T_2$)',
+        labState.temp2K,
+        labState.radius2Solar,
+        '#ff8a65',
+        isNight,
+      );
+    }
+
+    if (els.orb3Wrap) {
+      els.orb3Wrap.hidden = !(labState.showCompare && labState.showStar3);
+    }
+    if (labState.showCompare && labState.showStar3) {
+      renderOrbItem(
+        els.orb3,
+        els.orb3Meta,
+        els.orb3Bv,
+        'ดาว Z ($T_3$)',
+        labState.temp3K,
+        labState.radius3Solar,
+        '#fb7185',
+        isNight,
+      );
     }
   }
 
@@ -157,11 +193,15 @@ export function createBlackbodyLab({ getState, setState }) {
     if (els.scaleLinearBtn) els.scaleLinearBtn.setAttribute('aria-pressed', String(labState.scale === 'linear'));
     if (els.scaleLogBtn) els.scaleLogBtn.setAttribute('aria-pressed', String(labState.scale === 'log'));
     if (els.compareToggle) els.compareToggle.setAttribute('aria-pressed', String(labState.showCompare));
+    if (els.star3Toggle) els.star3Toggle.setAttribute('aria-pressed', String(labState.showStar3));
     if (els.ubvToggle) els.ubvToggle.setAttribute('aria-pressed', String(labState.showUbv));
     if (els.compareSlidersWrap) els.compareSlidersWrap.hidden = !labState.showCompare;
+    if (els.star3SlidersWrap) els.star3SlidersWrap.hidden = !(labState.showCompare && labState.showStar3);
 
     renderInlineTex(els.temp2Out, `${Math.round(labState.temp2K).toLocaleString('en-US')}\\ \\mathrm{K}`);
     renderInlineTex(els.radius2Out, formatNumberTex(labState.radius2Solar, 'R_\\odot', 3));
+    if (els.temp3Out) renderInlineTex(els.temp3Out, `${Math.round(labState.temp3K).toLocaleString('en-US')}\\ \\mathrm{K}`);
+    if (els.radius3Out) renderInlineTex(els.radius3Out, formatNumberTex(labState.radius3Solar, 'R_\\odot', 3));
 
     const lam1 = Math.max(100, Math.min(2400, labState.lam1Nm));
     const lam2 = Math.max(100, Math.min(2400, labState.lam2Nm));
@@ -198,6 +238,7 @@ export function createBlackbodyLab({ getState, setState }) {
     const rgb2 = blackbodyRgb(labState.temp2K);
     const curve1Stroke = isNight ? '#ef4444' : (isLight && rgb1.r > 205 && rgb1.g > 200 && rgb1.b > 170 ? '#0369a1' : rgb1.hex);
     const curve2Stroke = isNight ? 'rgba(220, 38, 38, 0.72)' : (isLight ? 'rgba(180, 83, 9, 0.85)' : 'rgba(251, 191, 36, 0.80)');
+    const curve3Stroke = isNight ? '#fb7185' : (isLight ? '#be123c' : '#f43f5e');
     const gridStroke = isNight ? 'rgba(220, 38, 38, 0.22)' : (isLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(148, 163, 184, 0.14)');
     const labelColor = isNight ? '#dc2626' : (isLight ? '#334155' : '#94a3b8');
 
@@ -240,10 +281,12 @@ export function createBlackbodyLab({ getState, setState }) {
 
     const spec1 = samplePlanckSpectrum(appState.tempK, minNm, maxNm, 220);
     const spec2 = labState.showCompare ? samplePlanckSpectrum(labState.temp2K, minNm, maxNm, 220) : null;
+    const spec3 = (labState.showCompare && labState.showStar3) ? samplePlanckSpectrum(labState.temp3K, minNm, maxNm, 220) : null;
 
     const peakMax = Math.max(
       spec1.peakRadiance,
       spec2 ? spec2.peakRadiance : 0,
+      spec3 ? spec3.peakRadiance : 0,
       1e11,
     );
 
@@ -361,6 +404,23 @@ export function createBlackbodyLab({ getState, setState }) {
       ctx.restore();
     }
 
+    // Comparison Star 3 dash-dot curve
+    if (spec3) {
+      ctx.save();
+      ctx.setLineDash([9, 4, 2, 4]);
+      ctx.strokeStyle = curve3Stroke;
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      spec3.points.forEach((pt, idx) => {
+        const x = toX(pt.lambdaNm);
+        const y = toY(pt.radiance);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Active Star 1 Planck curve + gradient fill
     ctx.beginPath();
     spec1.points.forEach((pt, idx) => {
@@ -380,6 +440,26 @@ export function createBlackbodyLab({ getState, setState }) {
       ? 'rgba(255, 82, 82, 0.14)'
       : `rgba(${rgb1.r}, ${rgb1.g}, ${rgb1.b}, 0.18)`;
     ctx.fill();
+
+    // Halo peak labels (X, Y, Z) when 3-star comparison is active
+    if (spec3) {
+      const drawHaloPeak = (spec, lbl, color) => {
+        const px = toX(Math.min(maxNm - 20, Math.max(minNm + 20, spec.peakNm)));
+        const py = Math.max(pad.top + 16, toY(spec.peakRadiance) - 10);
+        ctx.save();
+        ctx.font = '700 12px "Sarabun", "Kanit", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = isNight ? '#060000' : (isLight ? '#ffffff' : 'rgba(6, 10, 22, 0.92)');
+        ctx.strokeText(lbl, px, py);
+        ctx.fillStyle = color;
+        ctx.fillText(lbl, px, py);
+        ctx.restore();
+      };
+      drawHaloPeak(spec1, 'X', curve1Stroke);
+      if (spec2) drawHaloPeak(spec2, 'Y', curve2Stroke);
+      drawHaloPeak(spec3, 'Z', curve3Stroke);
+    }
 
     // Wien Peak marker for Star 1
     if (spec1.peakNm >= minNm && spec1.peakNm <= maxNm) {
@@ -425,7 +505,16 @@ export function createBlackbodyLab({ getState, setState }) {
       ctx.fillStyle = isNight ? '#fca5a5' : (isLight ? '#b45309' : '#fbbf24');
       ctx.fill();
 
-      if (labState.showCompare) {
+      if (labState.showCompare && labState.showStar3) {
+        const rad2 = planckRadiance(lam, labState.temp2K);
+        const rad3 = planckRadiance(lam, labState.temp3K);
+        if (els.hoverChip) {
+          renderRichMath(
+            els.hoverChip,
+            `$\\lambda = ${lam.toFixed(0)}\\ \\mathrm{nm}$ • $B_1 = ${formatNumberTex(rad1, '', 2)}$ • $B_2 = ${formatNumberTex(rad2, '', 2)}$ • $B_3 = ${formatNumberTex(rad3, '', 2)}$`,
+          );
+        }
+      } else if (labState.showCompare) {
         const rad2 = planckRadiance(lam, labState.temp2K);
         if (els.hoverChip) {
           renderRichMath(
@@ -440,9 +529,11 @@ export function createBlackbodyLab({ getState, setState }) {
         );
       }
     } else if (els.hoverChip) {
-      const chipText = labState.showCompare
-        ? `$T_1 = ${Math.round(appState.tempK).toLocaleString('en-US')}\\ \\mathrm{K}$ vs เส้นประ $T_2 = ${Math.round(labState.temp2K).toLocaleString('en-US')}\\ \\mathrm{K}$`
-        : `$T_1 = ${Math.round(appState.tempK).toLocaleString('en-US')}\\ \\mathrm{K}$ • ${isLog ? 'สเกล Log' : 'สเกลเชิงเส้น'}`;
+      const chipText = labState.showCompare && labState.showStar3
+        ? `$X: ${Math.round(appState.tempK).toLocaleString('en-US')}\\ \\mathrm{K}$ • $Y: ${Math.round(labState.temp2K).toLocaleString('en-US')}\\ \\mathrm{K}$ • $Z: ${Math.round(labState.temp3K).toLocaleString('en-US')}\\ \\mathrm{K}$`
+        : labState.showCompare
+          ? `$T_1 = ${Math.round(appState.tempK).toLocaleString('en-US')}\\ \\mathrm{K}$ vs เส้นประ $T_2 = ${Math.round(labState.temp2K).toLocaleString('en-US')}\\ \\mathrm{K}$`
+          : `$T_1 = ${Math.round(appState.tempK).toLocaleString('en-US')}\\ \\mathrm{K}$ • ${isLog ? 'สเกล Log' : 'สเกลเชิงเส้น'}`;
       renderRichMath(els.hoverChip, chipText);
     }
     if (isNight) {
@@ -467,6 +558,12 @@ export function createBlackbodyLab({ getState, setState }) {
     });
     els.compareToggle?.addEventListener('click', () => {
       labState.showCompare = !labState.showCompare;
+      if (!labState.showCompare) labState.showStar3 = false;
+      render();
+    });
+    els.star3Toggle?.addEventListener('click', () => {
+      labState.showStar3 = !labState.showStar3;
+      if (labState.showStar3) labState.showCompare = true;
       render();
     });
     els.ubvToggle?.addEventListener('click', () => {
@@ -479,6 +576,14 @@ export function createBlackbodyLab({ getState, setState }) {
     });
     els.radius2Slider?.addEventListener('input', () => {
       labState.radius2Solar = 10 ** Number.parseFloat(els.radius2Slider.value);
+      render();
+    });
+    els.temp3Slider?.addEventListener('input', () => {
+      labState.temp3K = Number.parseFloat(els.temp3Slider.value);
+      render();
+    });
+    els.radius3Slider?.addEventListener('input', () => {
+      labState.radius3Solar = 10 ** Number.parseFloat(els.radius3Slider.value);
       render();
     });
     els.lam1Input?.addEventListener('input', () => {
@@ -526,6 +631,27 @@ export function createBlackbodyLab({ getState, setState }) {
       labState.radius2Solar = radiusSolar;
       if (els.temp2Slider) els.temp2Slider.value = String(Math.round(tempK));
       if (els.radius2Slider) els.radius2Slider.value = Math.log10(Math.min(500, Math.max(0.01, radiusSolar))).toFixed(3);
+      render();
+    },
+    setComparisonStars({ count = 2, temp2K = null, temp3K = null } = {}) {
+      if (count >= 3) {
+        labState.showCompare = true;
+        labState.showStar3 = true;
+      } else if (count === 2) {
+        labState.showCompare = true;
+        labState.showStar3 = false;
+      } else {
+        labState.showCompare = false;
+        labState.showStar3 = false;
+      }
+      if (Number.isFinite(temp2K) && temp2K >= 2000 && temp2K <= 40000) {
+        labState.temp2K = temp2K;
+        if (els.temp2Slider) els.temp2Slider.value = String(Math.round(temp2K));
+      }
+      if (Number.isFinite(temp3K) && temp3K >= 2000 && temp3K <= 40000) {
+        labState.temp3K = temp3K;
+        if (els.temp3Slider) els.temp3Slider.value = String(Math.round(temp3K));
+      }
       render();
     },
   };

@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="styles/tokens.css?v=49">
-  <link rel="stylesheet" href="styles/main.css?v=49">
+  <link rel="stylesheet" href="styles/tokens.css?v=50">
+  <link rel="stylesheet" href="styles/main.css?v=50">
   <link rel="stylesheet" href="./share/aurora-shell.css?v=10">
 </head>
 <body>
@@ -313,7 +313,7 @@
               <button type="button" id="hrQuickRadii" class="chip-toggle hr-quick-chip" aria-pressed="true">เส้นรัศมีคงที่</button>
               <button type="button" id="hrQuickLumClass" class="chip-toggle hr-quick-chip" aria-pressed="true">คลาสกำลังส่องสว่าง</button>
               <button type="button" id="hrQuickMs" class="chip-toggle hr-quick-chip" aria-pressed="true">แถบลำดับหลัก</button>
-              <button type="button" id="hrQuickFutureSun" class="chip-toggle hr-quick-chip" aria-pressed="false">วิวัฒนาการดวงอาทิตย์</button>
+              <button type="button" id="hrQuickFutureSun" class="chip-toggle hr-quick-chip" aria-pressed="false">วิวัฒนาการตามมวล</button>
               <button type="button" id="hrQuickIsochrone" class="chip-toggle hr-quick-chip" aria-pressed="false">อายุกระจุกดาว</button>
             </div>
 
@@ -326,7 +326,7 @@
                 <button type="button" id="hrToggleRadii" class="chip-toggle" aria-pressed="true">เส้นรัศมี <span data-tex-inline="R">R</span></button>
                 <button type="button" id="hrToggleLumClass" class="chip-toggle" aria-pressed="true">คลาส <span data-tex-inline="\mathrm{Ia\text{–}V}">Ia–V</span></button>
                 <button type="button" id="hrToggleMs" class="chip-toggle" aria-pressed="true">แถบลำดับหลัก</button>
-                <button type="button" id="hrFutureSunToggle" class="chip-toggle" aria-pressed="false">อนาคตดวงอาทิตย์</button>
+                <button type="button" id="hrFutureSunToggle" class="chip-toggle" aria-pressed="false">วิวัฒนาการตามมวล</button>
                 <button type="button" id="hrIsochroneToggle" class="chip-toggle" aria-pressed="false">อายุกระจุกดาว</button>
               </div>
             </div>
@@ -360,16 +360,50 @@
             </div>
 
             <div id="hrFutureSunDrawer" class="hr-drawer" hidden>
+              <div class="hr-evo-presets" role="group" aria-label="มวลตั้งต้นตัวอย่าง">
+                <span class="hr-evo-presets-label">มวลตั้งต้น:</span>
+                <button type="button" class="chip-toggle hr-evo-mass-chip" data-evo-mass="0.05" aria-pressed="false">0.05 M<sub>☉</sub></button>
+                <button type="button" class="chip-toggle hr-evo-mass-chip" data-evo-mass="1" aria-pressed="true">1 M<sub>☉</sub></button>
+                <button type="button" class="chip-toggle hr-evo-mass-chip" data-evo-mass="15" aria-pressed="false">15 M<sub>☉</sub></button>
+                <button type="button" class="chip-toggle hr-evo-mass-chip" data-evo-mass="30" aria-pressed="false">30 M<sub>☉</sub></button>
+              </div>
               <div class="slider-row">
                 <div class="slider-header">
-                  <label for="hrFutureSunSlider">ระยะวิวัฒนาการดวงอาทิตย์</label>
-                  <output id="hrFutureSunStageOut" for="hrFutureSunSlider">2. ดวงอาทิตย์ปัจจุบัน (4.6 Gyr)</output>
+                  <label for="hrEvoMassSlider">มวลตั้งต้น (<i>M</i> / <i>M</i><sub>☉</sub>)</label>
+                  <output id="hrEvoMassOut" for="hrEvoMassSlider">1.00 M☉</output>
                 </div>
-                <input id="hrFutureSunSlider" name="hrFutureSunSlider" class="slider-input" type="range" min="0" max="6" step="1" value="1">
+                <input id="hrEvoMassSlider" name="hrEvoMassSlider" class="slider-input" type="range" min="-1.301" max="1.602" step="0.005" value="0">
               </div>
-              <div class="bb-orb-text">
-                <strong id="hrFutureSunTeqOut"></strong>
-                <span id="hrFutureSunNote"></span>
+              <div class="slider-row">
+                <div class="slider-header">
+                  <label for="hrFutureSunSlider">ระยะวิวัฒนาการ</label>
+                  <output id="hrFutureSunStageOut" for="hrFutureSunSlider">2. ปลายแถบลำดับหลัก</output>
+                </div>
+                <input id="hrFutureSunSlider" name="hrFutureSunSlider" class="slider-input" type="range" min="0" max="6" step="1" value="0">
+              </div>
+              <div id="hrEvoCorePanel" class="hr-evo-core-panel">
+                <svg id="hrEvoCoreLayers" class="hr-evo-core-svg" viewBox="0 0 120 120" width="96" height="96" role="img" aria-label="โครงสร้างชั้นเชื้อเพลิงภายในดาว"></svg>
+                <div class="hr-evo-core-meta">
+                  <span id="hrEvoFuelBadge" class="hr-evo-fuel-badge">ฟิวชัน H → He (pp-chain)</span>
+                  <span id="hrEvoHeavyBadge" class="hr-evo-heavy-badge is-no">ไม่สามารถสังเคราะห์ธาตุหนักกว่าเหล็กได้</span>
+                  <strong id="hrFutureSunTeqOut"></strong>
+                  <span id="hrFutureSunNote"></span>
+                </div>
+              </div>
+              <div id="hrEndpointsTableWrap" class="hr-endpoints-wrap">
+                <table id="hrEndpointsTable" class="hr-endpoints-table">
+                  <thead>
+                    <tr>
+                      <th>ช่วงมวลตั้งต้น</th>
+                      <th>ระยะยักษ์</th>
+                      <th>การสูญเสียมวล / จุดจบ</th>
+                      <th>ซากดาว</th>
+                      <th>ธาตุหนักกว่า Fe</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hrEndpointsTableBody"></tbody>
+                </table>
+                <p id="hrRedDwarfNote" class="hr-red-dwarf-note" hidden>ช่วง 0.08–0.8 M<sub>☉</sub>: ดาวแคระแดงพาความร้อนทั่วทั้งดวงและมีอายุขัยยาวนานกว่าอายุเอกภพปัจจุบัน ตามแบบจำลองทฤษฎีจะร้อนขึ้นเป็นดาวแคระน้ำเงินก่อนจบเป็นดาวแคระขาวแกนฮีเลียม</p>
               </div>
             </div>
 
@@ -395,6 +429,7 @@
                 <button type="button" id="bbScaleLinearBtn" class="chip-toggle" aria-pressed="true">สเกลเชิงเส้น</button>
                 <button type="button" id="bbScaleLogBtn" class="chip-toggle" aria-pressed="false">สเกลลอการิทึม (Log)</button>
                 <button type="button" id="bbCompareToggle" class="chip-toggle" aria-pressed="true">เทียบดาวคู่ (<span data-tex-inline="T_1"><i>T</i><sub>1</sub></span> เทียบกับ <span data-tex-inline="T_2"><i>T</i><sub>2</sub></span>)</button>
+                <button type="button" id="bbStar3Toggle" class="chip-toggle" aria-pressed="false">เทียบ 3 ดวง (X, Y, Z)</button>
                 <button type="button" id="bbUbvToggle" class="chip-toggle" aria-pressed="true">ฟิลเตอร์ <span data-tex-inline="U\text{-}B\text{-}V">U-B-V</span></button>
               </div>
             </div>
@@ -419,6 +454,13 @@
                   <span id="bbOrb2Bv" class="bb-orb-bv"></span>
                 </div>
               </div>
+              <div id="bbOrb3Wrap" class="bb-orb-item" hidden>
+                <div id="bbOrb3" class="bb-orb-visual" aria-hidden="true"></div>
+                <div class="bb-orb-text">
+                  <span id="bbOrb3Meta"></span>
+                  <span id="bbOrb3Bv" class="bb-orb-bv"></span>
+                </div>
+              </div>
             </div>
 
             <div id="bbCompareSlidersWrap" class="bb-controls-drawer">
@@ -436,6 +478,23 @@
                   <output id="bbRadius2Out" for="bbRadius2LogSlider">1.00 R☉</output>
                 </div>
                 <input id="bbRadius2LogSlider" name="bbRadius2LogSlider" class="slider-input" type="range" min="-2.0" max="2.7" step="0.01" value="0">
+              </div>
+
+              <div id="bbStar3SlidersWrap" class="bb-star3-sliders" hidden>
+                <div class="slider-row">
+                  <div class="slider-header">
+                    <label for="bbTemp3Slider">อุณหภูมิดาว Z <span data-tex-inline="T_3\ (\mathrm{K})">T₃ (K)</span></label>
+                    <output id="bbTemp3Out" for="bbTemp3Slider">3,500 K</output>
+                  </div>
+                  <input id="bbTemp3Slider" name="bbTemp3Slider" class="slider-input" type="range" min="2000" max="40000" step="20" value="3500">
+                </div>
+                <div class="slider-row">
+                  <div class="slider-header">
+                    <label for="bbRadius3LogSlider">รัศมีดาว Z <span data-tex-inline="R_3\ (R_\odot)"><i>R</i><sub>3</sub> (<i>R</i><sub>☉</sub>)</span></label>
+                    <output id="bbRadius3Out" for="bbRadius3LogSlider">1.00 R☉</output>
+                  </div>
+                  <input id="bbRadius3LogSlider" name="bbRadius3LogSlider" class="slider-input" type="range" min="-2.0" max="2.7" step="0.01" value="0">
+                </div>
               </div>
 
               <div class="inline-ratio-grid">
@@ -882,10 +941,10 @@
   </div>
 
   <script defer src="./share/tooltip.js?v=10"></script>
-  <script type="module" src="js/app.js?v=49"></script>
+  <script type="module" src="js/app.js?v=50"></script>
   <script type="module">
     import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js?v=10';
-    import { GLOSSARY_TERMS } from './js/data/glossary.js?v=49';
+    import { GLOSSARY_TERMS } from './js/data/glossary.js?v=50';
 
     const root = document.documentElement;
     const colorBtn = document.getElementById('ggColorModeBtn');

@@ -2,7 +2,7 @@
  * Lab 2: Interactive H-R Diagram, Future Sun T_eq & Cluster Turnoff Isochrone.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=49';
+import { CONSTANTS } from '../physics/constants.js?v=50';
 import {
   luminositySolar,
   radiusSolarFromLT,
@@ -11,11 +11,11 @@ import {
   bvFromTemp,
   tempFromBV,
   bolometricCorrectionApprox,
-} from '../physics/radiation.js?v=49';
+} from '../physics/radiation.js?v=50';
 import {
   bolometricMagnitudeFromL,
   luminositySolarFromMbol,
-} from '../physics/photometry.js?v=49';
+} from '../physics/photometry.js?v=50';
 import {
   massFromLuminositySolar,
   mainSequenceLifetimeGyr,
@@ -24,18 +24,21 @@ import {
   zamsProperties,
   generateClusterIsochrone,
   SOLAR_EVOLUTION_STAGES,
+  STELLAR_ENDPOINT_TABLE,
+  classifyEvolutionRegime,
+  generateMassEvolutionTrack,
   classifyHrStar,
   estimateStellarStructure,
-} from '../physics/evolution.js?v=49';
-import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=49';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=49';
+} from '../physics/evolution.js?v=50';
+import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=50';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=50';
 import {
   getVisualMode,
   applyNightVisionCanvasFilter,
   drawStarPhysicalCanvas,
   drawAbsorptionStrip,
-} from './star-visual.js?v=49';
-import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=49';
+} from './star-visual.js?v=50';
+import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=50';
 
 function formatCompact(v) {
   if (!Number.isFinite(v)) return '—';
@@ -51,7 +54,8 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     showLumClass: true,
     showMs: true,
     showFutureSun: false,
-    futureSunIndex: 1,
+    futureSunIndex: 0,
+    evoMassSolar: 1.0,
     showIsochrone: false,
     clusterLogAgeYr: 9.65, // ~4.47 Gyr
     hoverStarId: null,
@@ -83,6 +87,14 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     futureSunStageOut: document.getElementById('hrFutureSunStageOut'),
     futureSunTeqOut: document.getElementById('hrFutureSunTeqOut'),
     futureSunNote: document.getElementById('hrFutureSunNote'),
+    evoMassSlider: document.getElementById('hrEvoMassSlider'),
+    evoMassOut: document.getElementById('hrEvoMassOut'),
+    evoMassChips: [...document.querySelectorAll('.hr-evo-mass-chip[data-evo-mass]')],
+    evoCoreLayers: document.getElementById('hrEvoCoreLayers'),
+    evoFuelBadge: document.getElementById('hrEvoFuelBadge'),
+    evoHeavyBadge: document.getElementById('hrEvoHeavyBadge'),
+    endpointsTableBody: document.getElementById('hrEndpointsTableBody'),
+    redDwarfNote: document.getElementById('hrRedDwarfNote'),
     isochroneToggle: document.getElementById('hrIsochroneToggle'),
     isochroneDrawer: document.getElementById('hrIsochroneDrawer'),
     clusterAgeSlider: document.getElementById('hrClusterAgeSlider'),
@@ -108,9 +120,10 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
 
   function makeCoords({ pad, plotW, plotH }) {
     if (labState.axisMode === 'theoretical') {
+      const expandForBd = labState.showFutureSun && labState.evoMassSolar < 0.08;
       const logTMax = Math.log10(42000);
-      const logTMin = Math.log10(2200);
-      const logLMin = -5.2;
+      const logTMin = Math.log10(expandForBd ? 650 : 2200);
+      const logLMin = expandForBd ? -6.0 : -5.2;
       const logLMax = 6.2;
 
       return {
@@ -158,8 +171,75 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     };
   }
 
+  function renderEndpointsTable(activeRowId) {
+    if (!els.endpointsTableBody) return;
+    els.endpointsTableBody.replaceChildren();
+    for (const row of STELLAR_ENDPOINT_TABLE) {
+      const tr = document.createElement('tr');
+      if (row.id === activeRowId) tr.className = 'is-active-regime';
+      const cols = [
+        row.massRangeLabelTh,
+        row.giantPhaseTh,
+        row.massLossTh,
+        row.remnantTh,
+        row.heavyElementsTh,
+      ];
+      cols.forEach((txt, idx) => {
+        const td = document.createElement('td');
+        td.textContent = txt;
+        if (idx === 4) {
+          td.className = row.canSynthesizeHeavyElements ? 'is-heavy-yes' : 'is-heavy-no';
+        }
+        tr.appendChild(td);
+      });
+      els.endpointsTableBody.appendChild(tr);
+    }
+  }
+
+  function renderCoreLayersSvg(stage) {
+    const svg = els.evoCoreLayers;
+    if (!svg) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const layers = stage.coreLayers || [];
+    const maxR = 52;
+    const cx = 60;
+    const cy = 60;
+    const isLight = getVisualMode() === 'light';
+    layers.forEach((layer, idx) => {
+      const r = Math.max(10, maxR * Math.max(0.15, Math.min(1, layer.frac)));
+      const circle = document.createElementNS(ns, 'circle');
+      circle.setAttribute('cx', String(cx));
+      circle.setAttribute('cy', String(cy));
+      circle.setAttribute('r', r.toFixed(1));
+      circle.setAttribute('fill', layer.color);
+      circle.setAttribute('stroke', isLight ? 'rgba(15,23,42,0.45)' : 'rgba(255,255,255,0.45)');
+      circle.setAttribute('stroke-width', idx === 0 ? '1.6' : '0.9');
+      svg.appendChild(circle);
+    });
+    const inner = layers[layers.length - 1];
+    if (inner) {
+      const txt = document.createElementNS(ns, 'text');
+      txt.setAttribute('x', String(cx));
+      txt.setAttribute('y', String(cy + 4));
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('font-size', inner.symbol.length > 4 ? '9' : '11');
+      txt.setAttribute('font-weight', '700');
+      txt.setAttribute('font-family', '"Sarabun", "Kanit", sans-serif');
+      txt.setAttribute('fill', inner.color === '#e2e8f0' || inner.color === '#cbd5e1' || inner.color === '#fde047' || inner.color === '#fef08a' || inner.color === '#bae6fd' ? '#0f172a' : '#f8fafc');
+      txt.textContent = inner.symbol;
+      svg.appendChild(txt);
+    }
+  }
+
+  function applyEvoStageToState(stage) {
+    if (!stage) return;
+    const clampedT = Math.max(2000, Math.min(40000, stage.tEffK));
+    const clampedR = Math.max(0.005, Math.min(1000, stage.radiusSolar));
+    setState({ tempK: clampedT, radiusSolar: clampedR });
+  }
+
   function updateControlsReadouts() {
-    const appState = getState();
     els.axisTheoBtn?.setAttribute('aria-pressed', String(labState.axisMode === 'theoretical'));
     els.axisObsBtn?.setAttribute('aria-pressed', String(labState.axisMode === 'observational'));
     els.toggleRadii?.setAttribute('aria-pressed', String(labState.showRadii));
@@ -180,12 +260,50 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
       els.isochroneDrawer.hidden = !labState.showIsochrone;
     }
 
-    // Update Future Sun info
-    const stage = SOLAR_EVOLUTION_STAGES[labState.futureSunIndex] ?? SOLAR_EVOLUTION_STAGES[1];
-    const tEarthK = planetaryEquilibriumTemp(stage.luminositySolar, 1.0, 0.30);
-    const hz = habitableZoneAU(stage.luminositySolar);
+    // Update Mass-Dependent Evolution track info
+    const track = generateMassEvolutionTrack(labState.evoMassSolar);
+    const maxIdx = Math.max(0, track.stages.length - 1);
+    if (labState.futureSunIndex > maxIdx) labState.futureSunIndex = maxIdx;
+    if (labState.futureSunIndex < 0) labState.futureSunIndex = 0;
+
+    if (els.evoMassSlider) {
+      els.evoMassSlider.value = Math.log10(track.massSolar).toFixed(3);
+    }
+    if (els.evoMassOut) {
+      els.evoMassOut.textContent = `${track.massSolar < 0.2 ? track.massSolar.toFixed(2) : track.massSolar.toFixed(track.massSolar >= 10 ? 1 : 2)} M☉`;
+    }
+    for (const chip of els.evoMassChips) {
+      const cm = Number.parseFloat(chip.dataset.evoMass || '1');
+      const isMatch = Math.abs(cm - track.massSolar) / Math.max(0.05, cm) < 0.06;
+      chip.setAttribute('aria-pressed', String(isMatch));
+    }
+
+    if (els.futureSunSlider) {
+      els.futureSunSlider.min = '0';
+      els.futureSunSlider.max = String(maxIdx);
+      els.futureSunSlider.value = String(labState.futureSunIndex);
+    }
+
+    const stage = track.stages[labState.futureSunIndex] ?? track.stages[0];
+    const tEarthK = planetaryEquilibriumTemp(Math.max(1e-6, stage.luminositySolar), 1.0, 0.30);
+    const hz = habitableZoneAU(Math.max(1e-6, stage.luminositySolar));
     if (els.futureSunStageOut) {
       els.futureSunStageOut.textContent = stage.labelTh;
+    }
+    if (els.evoFuelBadge) {
+      els.evoFuelBadge.textContent = stage.fuelBadgeTh;
+    }
+    if (els.evoHeavyBadge) {
+      const canHeavy = track.regime.canSynthesizeHeavyElements;
+      els.evoHeavyBadge.className = `hr-evo-heavy-badge ${canHeavy ? 'is-yes' : 'is-no'}`;
+      els.evoHeavyBadge.textContent = canHeavy
+        ? 'สังเคราะห์ธาตุหนักกว่าเหล็กได้ (ในซูเปอร์โนวา)'
+        : 'ไม่สามารถสังเคราะห์ธาตุหนักกว่าเหล็กได้';
+    }
+    renderCoreLayersSvg(stage);
+    renderEndpointsTable(track.regime.tableRowId);
+    if (els.redDwarfNote) {
+      els.redDwarfNote.hidden = track.regime.regimeId !== 'red-dwarf';
     }
     if (els.futureSunTeqOut) {
       renderInlineTex(
@@ -246,7 +364,9 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     ctx.fillStyle = labelColor;
 
     if (labState.axisMode === 'theoretical') {
-      for (let exp = -4; exp <= 6; exp += 2) {
+      const expandForBd = labState.showFutureSun && labState.evoMassSolar < 0.08;
+      const yTicks = expandForBd ? [-6, -4, -2, 0, 2, 4, 6] : [-4, -2, 0, 2, 4, 6];
+      for (const exp of yTicks) {
         const y = toY({ luminositySolar: 10 ** exp });
         ctx.beginPath();
         ctx.moveTo(pad.left, y);
@@ -256,7 +376,9 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
         drawCanvasMath(ctx, `$10^{${exp}}$`, pad.left - 8, y + 4);
       }
 
-      const tempTicks = isCompact ? [30000, 10000, 6000, 3000] : [30000, 15000, 10000, 6000, 4000, 3000];
+      const tempTicks = expandForBd
+        ? (isCompact ? [30000, 10000, 3000, 1000] : [30000, 10000, 6000, 3000, 1500, 800])
+        : (isCompact ? [30000, 10000, 6000, 3000] : [30000, 15000, 10000, 6000, 4000, 3000]);
       for (const tempTick of tempTicks) {
         const x = toX({ tEffK: tempTick });
         ctx.beginPath();
@@ -408,12 +530,24 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
       ctx.stroke();
     }
 
-    // 4) Future Sun Evolutionary Track (always available)
+    // 4) Mass-Dependent Evolutionary Track
     if (labState.showFutureSun) {
-      ctx.strokeStyle = isNight ? '#ff8a65' : '#fbbf24';
-      ctx.lineWidth = 2.4;
+      const track = generateMassEvolutionTrack(labState.evoMassSolar);
+      const trackColor = isNight
+        ? '#ff8a65'
+        : (track.regime.canSynthesizeHeavyElements
+          ? (isLight ? '#b91c1c' : '#fb7185')
+          : (isLight ? '#b45309' : '#fbbf24'));
+      const nodeFill = isNight
+        ? '#fca5a5'
+        : (track.regime.canSynthesizeHeavyElements
+          ? (isLight ? '#be123c' : '#fda4af')
+          : (isLight ? '#d97706' : '#fde68a'));
+
+      ctx.strokeStyle = trackColor;
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      SOLAR_EVOLUTION_STAGES.forEach((st, idx) => {
+      track.stages.forEach((st, idx) => {
         const x = toX(st);
         const y = toY(st);
         if (idx === 0) ctx.moveTo(x, y);
@@ -421,18 +555,60 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
       });
       ctx.stroke();
 
-      SOLAR_EVOLUTION_STAGES.forEach((st, idx) => {
+      // Directional arrowheads along segments
+      for (let i = 0; i < track.stages.length - 1; i += 1) {
+        const a = track.stages[i];
+        const b = track.stages[i + 1];
+        const x1 = toX(a);
+        const y1 = toY(a);
+        const x2 = toX(b);
+        const y2 = toY(b);
+        const segLen = Math.hypot(x2 - x1, y2 - y1);
+        if (segLen < 24) continue;
+        const mx = (x1 + x2) * 0.5;
+        const my = (y1 + y2) * 0.5;
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.rotate(ang);
+        ctx.fillStyle = trackColor;
+        ctx.beginPath();
+        ctx.moveTo(5, 0);
+        ctx.lineTo(-4, -3.5);
+        ctx.lineTo(-4, 3.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Stage nodes & halo label for endpoint remnant
+      track.stages.forEach((st, idx) => {
         const x = toX(st);
         const y = toY(st);
         const active = idx === labState.futureSunIndex;
         ctx.beginPath();
-        ctx.arc(x, y, active ? 7 : 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = active ? '#fbbf24' : '#fde68a';
+        ctx.arc(x, y, active ? 7.5 : 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = active ? trackColor : nodeFill;
         ctx.fill();
         if (active) {
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = isLight ? '#0f172a' : '#ffffff';
+          ctx.lineWidth = 2;
           ctx.stroke();
+        }
+        if (idx === track.stages.length - 1) {
+          const haloLbl = track.regime.remnantLabelTh.split(' (')[0];
+          const nearRight = x > pad.left + plotW * 0.68;
+          ctx.save();
+          ctx.font = '700 11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
+          ctx.textAlign = nearRight ? 'right' : 'left';
+          const lx = nearRight ? x - 10 : x + 10;
+          const ly = Math.max(pad.top + 14, Math.min(pad.top + plotH - 8, y + (active ? -10 : 4)));
+          ctx.lineWidth = 3.2;
+          ctx.strokeStyle = isNight ? '#060000' : (isLight ? '#ffffff' : 'rgba(6, 10, 22, 0.92)');
+          ctx.strokeText(haloLbl, lx, ly);
+          ctx.fillStyle = trackColor;
+          ctx.fillText(haloLbl, lx, ly);
+          ctx.restore();
         }
       });
     }
@@ -668,8 +844,9 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     const toggleFutureSunFn = () => {
       labState.showFutureSun = !labState.showFutureSun;
       if (labState.showFutureSun) {
-        const st = SOLAR_EVOLUTION_STAGES[labState.futureSunIndex];
-        if (st) setState({ tempK: st.tEffK, radiusSolar: st.radiusSolar });
+        const track = generateMassEvolutionTrack(labState.evoMassSolar);
+        const st = track.stages[labState.futureSunIndex] ?? track.stages[0];
+        if (st) applyEvoStageToState(st);
       }
       render();
     };
@@ -684,11 +861,29 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     els.futureSunToggle?.addEventListener('click', toggleFutureSunFn);
     els.quickFutureSun?.addEventListener('click', toggleFutureSunFn);
     els.futureSunSlider?.addEventListener('input', () => {
-      labState.futureSunIndex = Number.parseInt(els.futureSunSlider.value, 10);
-      const st = SOLAR_EVOLUTION_STAGES[labState.futureSunIndex];
-      if (st) setState({ tempK: st.tEffK, radiusSolar: st.radiusSolar });
+      const track = generateMassEvolutionTrack(labState.evoMassSolar);
+      labState.futureSunIndex = Math.max(0, Math.min(track.stages.length - 1, Number.parseInt(els.futureSunSlider.value, 10) || 0));
+      applyEvoStageToState(track.stages[labState.futureSunIndex]);
       render();
     });
+    els.evoMassSlider?.addEventListener('input', () => {
+      labState.evoMassSolar = Math.max(0.05, Math.min(40, 10 ** Number.parseFloat(els.evoMassSlider.value)));
+      const track = generateMassEvolutionTrack(labState.evoMassSolar);
+      labState.futureSunIndex = Math.min(labState.futureSunIndex, track.stages.length - 1);
+      applyEvoStageToState(track.stages[labState.futureSunIndex]);
+      render();
+    });
+    for (const chip of els.evoMassChips) {
+      chip.addEventListener('click', () => {
+        const m = Number.parseFloat(chip.dataset.evoMass || '1');
+        if (!Number.isFinite(m) || m <= 0) return;
+        labState.evoMassSolar = Math.max(0.05, Math.min(40, m));
+        labState.futureSunIndex = 0;
+        const track = generateMassEvolutionTrack(labState.evoMassSolar);
+        applyEvoStageToState(track.stages[0]);
+        render();
+      });
+    }
     els.isochroneToggle?.addEventListener('click', toggleIsochroneFn);
     els.quickIsochrone?.addEventListener('click', toggleIsochroneFn);
     els.clusterAgeSlider?.addEventListener('input', () => {
@@ -808,6 +1003,22 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     handleResize() {
       renderCanvas();
       drawStarPortrait();
+    },
+    setEvolutionMode({ enabled = true, massSolar = 1.0, stageIndex = null } = {}) {
+      labState.showFutureSun = Boolean(enabled);
+      if (Number.isFinite(massSolar) && massSolar > 0) {
+        labState.evoMassSolar = Math.max(0.05, Math.min(40, massSolar));
+      }
+      const track = generateMassEvolutionTrack(labState.evoMassSolar);
+      if (stageIndex !== null && Number.isFinite(stageIndex)) {
+        labState.futureSunIndex = Math.max(0, Math.min(track.stages.length - 1, Math.round(stageIndex)));
+      } else {
+        labState.futureSunIndex = Math.min(labState.futureSunIndex, track.stages.length - 1);
+      }
+      if (labState.showFutureSun) {
+        applyEvoStageToState(track.stages[labState.futureSunIndex]);
+      }
+      render();
     },
   };
 }

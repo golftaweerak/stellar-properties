@@ -3,7 +3,7 @@
  * Pure ES6 module using IAU 2015 & CODATA 2018 constants.
  */
 
-import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js?v=49';
+import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js?v=50';
 
 export const UBV_BANDS = Object.freeze({
   U: Object.freeze({ centerNm: 365, fwhmNm: 66, label: 'U', color: '#a855f7' }),
@@ -82,6 +82,15 @@ export function tempFromWienPeakNm(lambdaMaxNm) {
 export function stefanBoltzmannFlux(tempK) {
   assertPositiveFinite(tempK, 'tempK');
   return CONSTANTS.SIGMA * tempK ** 4;
+}
+
+/**
+ * Relative emergent surface flux compared to the Sun:
+ * F / F_sun = (T / T_eff_sun)^4.
+ */
+export function relativeSurfaceFluxSolar(tempK) {
+  assertPositiveFinite(tempK, 'tempK');
+  return (tempK / CONSTANTS.T_EFF_SUN) ** 4;
 }
 
 /**

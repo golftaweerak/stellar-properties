@@ -7,6 +7,8 @@ import {
   bvFromTemp,
   tempFromBV,
   bolometricCorrectionApprox,
+  stefanBoltzmannFlux,
+  relativeSurfaceFluxSolar,
 } from '../js/physics/radiation.js';
 import {
   zamsRadiusSolar,
@@ -14,11 +16,15 @@ import {
   turnoffMassSolar,
   generateClusterIsochrone,
   SOLAR_EVOLUTION_STAGES,
+  STELLAR_ENDPOINT_TABLE,
+  classifyEvolutionRegime,
+  generateMassEvolutionTrack,
   planetaryEquilibriumTemp,
   classifyHrStar,
   estimateStellarStructure,
   computeAbsorptionLines,
 } from '../js/physics/evolution.js';
+import { PROBLEMS } from '../js/curriculum/problems.js';
 import {
   naiveDistanceWithoutExtinction,
   extinctionDistanceErrorPercent,
@@ -420,13 +426,15 @@ test('v31: clean textbook math fallbacks, zero raw LaTeX/code strings in index.h
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
 
-  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v49'"));
+  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v50'"));
+  assert.ok(sw.includes('share/sim-bridge.js'));
+  assert.ok(sw.includes('share/realworld/physics-solvers.js'));
   assert.ok(sw.includes('js/data/glossary.js'));
   assert.ok(sw.includes('share/tooltip.js'));
   assert.ok(sw.includes('share/realworld/diorama-core.js'));
   assert.ok(sw.includes('share/realworld/astro-bodies-3d.js'));
   assert.equal(sw.includes('topojson'), false, 'stellar-properties must not precache unused TopoJSON');
-  assert.ok(html.includes('src="js/app.js?v=49"'));
+  assert.ok(html.includes('src="js/app.js?v=50"'));
   assert.ok(/\/share\/aurora-shell\.css\?v=10/.test(html));
   assert.ok(fs.readFileSync(path.join(rootDir, 'js/labs/star-visual.js'), 'utf8').includes('renderStar3D'));
   assert.ok(fs.readFileSync(path.join(rootDir, 'js/labs/binary-lab.js'), 'utf8').includes('renderBinaryOrbit3D'));
@@ -525,4 +533,71 @@ test('Quick Dock v47: tracks real .view-tab[data-view] selector across planck, b
   assert.match(html, /tab === 'binary'/);
   assert.match(html, /tab === 'lab'/);
   assert.match(html, /tab === 'learn'/);
+});
+
+test('v50: mass-dependent evolution tracks, endpoint table, relativeSurfaceFluxSolar & PROBLEMS.length === 18', () => {
+  assert.equal(PROBLEMS.length, 18);
+  assert.equal(STELLAR_ENDPOINT_TABLE.length, 4);
+
+  // relativeSurfaceFluxSolar & stefanBoltzmannFlux
+  assertClose(relativeSurfaceFluxSolar(CONSTANTS.T_EFF_SUN), 1.0, 1e-12, 'Sun relative flux');
+  assertClose(relativeSurfaceFluxSolar(2 * CONSTANTS.T_EFF_SUN), 16.0, 1e-12, '2x T_sun relative flux');
+  assertClose(
+    stefanBoltzmannFlux(2 * CONSTANTS.T_EFF_SUN) / stefanBoltzmannFlux(CONSTANTS.T_EFF_SUN),
+    16.0,
+    1e-12,
+    'Stefan-Boltzmann T^4 ratio',
+  );
+
+  // 0.05 M_sun -> Brown Dwarf
+  const reg005 = classifyEvolutionRegime(0.05);
+  assert.equal(reg005.regimeId, 'brown-dwarf');
+  assert.equal(reg005.remnantId, 'brown-dwarf');
+  assert.equal(reg005.canSynthesizeHeavyElements, false);
+  const tr005 = generateMassEvolutionTrack(0.05);
+  assert.equal(tr005.tauMsGyr, null);
+  assert.equal(tr005.stages.length, 5);
+  assert.equal(tr005.stages[tr005.stages.length - 1].isRemnant, true);
+
+  // 1.0 M_sun -> White Dwarf via Planetary Nebula
+  const reg1 = classifyEvolutionRegime(1.0);
+  assert.equal(reg1.regimeId, 'low-mid');
+  assert.equal(reg1.remnantId, 'co-white-dwarf');
+  assert.equal(reg1.canSynthesizeHeavyElements, false);
+  const tr1 = generateMassEvolutionTrack(1.0);
+  assert.equal(tr1.stages.length, 7);
+  assert.ok(tr1.stages.some((s) => s.phaseKey === 'agb-pn' && s.labelTh.includes('เนบิวลาดาวเคราะห์')));
+  assert.equal(tr1.stages[tr1.stages.length - 1].isRemnant, true);
+
+  // 15.0 M_sun -> Neutron Star via Iron Core & strictly monotonic R expansion on RSG branch
+  const reg15 = classifyEvolutionRegime(15.0);
+  assert.equal(reg15.regimeId, 'massive-ns');
+  assert.equal(reg15.remnantId, 'neutron-star');
+  assert.equal(reg15.canSynthesizeHeavyElements, true);
+  const tr15 = generateMassEvolutionTrack(15.0);
+  assert.equal(tr15.stages.length, 6);
+  assert.ok(tr15.stages.some((s) => s.phaseKey === 'iron-core' && s.fuelChain.includes('Fe')));
+  const [sZams, sEndMs, sYsg, sRsg] = tr15.stages;
+  assert.ok(sZams.radiusSolar < sEndMs.radiusSolar, '15 M_sun: zams R < end-ms R');
+  assert.ok(sEndMs.radiusSolar < sYsg.radiusSolar, '15 M_sun: end-ms R < yellow-sg R');
+  assert.ok(sYsg.radiusSolar < sRsg.radiusSolar, '15 M_sun: yellow-sg R < red-sg R');
+  assert.equal(tr15.stages[tr15.stages.length - 1].isRemnant, true);
+
+  // 30.0 M_sun -> Black Hole
+  const reg30 = classifyEvolutionRegime(30.0);
+  assert.equal(reg30.regimeId, 'massive-bh');
+  assert.equal(reg30.remnantId, 'black-hole');
+  assert.equal(reg30.canSynthesizeHeavyElements, true);
+  const tr30 = generateMassEvolutionTrack(30.0);
+  assert.equal(tr30.stages.length, 6);
+  assert.ok(tr30.stages.some((s) => s.phaseKey === 'iron-core' && s.fuelChain.includes('Fe')));
+  assert.equal(tr30.stages[tr30.stages.length - 1].isRemnant, true);
+
+  // Exact L/L_sun = (R/R_sun)^2 * (T/T_sun)^4 consistency across all tracks
+  for (const tr of [tr005, tr1, tr15, tr30]) {
+    for (const st of tr.stages) {
+      const expectedL = st.radiusSolar ** 2 * (st.tEffK / CONSTANTS.T_EFF_SUN) ** 4;
+      assertClose(st.luminositySolar, expectedL, 1e-10, `L-R-T consistency for ${tr.massSolar} ${st.id}`);
+    }
+  }
 });
