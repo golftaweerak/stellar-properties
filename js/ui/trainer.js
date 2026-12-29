@@ -3,11 +3,18 @@
  * Persists solved problems cleanly in localStorage.
  */
 
-import { STUDY_LESSONS } from '../curriculum/lessons.js?v=47';
-import { PROBLEMS, parseNumericInput, gradeNumericAnswer } from '../curriculum/problems.js?v=47';
-import { DRILL_TIERS, generateDrillProblem } from '../curriculum/drill-generator.js?v=47';
-import { renderLatex, renderInlineTex, renderRichMath, formatNumberTex } from '../math-render.js?v=47';
+import { STUDY_LESSONS } from '../curriculum/lessons.js?v=48';
+import { PROBLEMS, parseNumericInput, gradeNumericAnswer } from '../curriculum/problems.js?v=48';
+import { DRILL_TIERS, generateDrillProblem } from '../curriculum/drill-generator.js?v=48';
+import { renderLatex, renderInlineTex, renderRichMath, formatNumberTex } from '../math-render.js?v=48';
 import { canUnlockMissionSolve } from '../data/glossary.js';
+import {
+  registerLabMissions,
+  recordMissionComplete,
+  markMissionAssisted,
+  clearMissionAssisted,
+  isMissionAssisted,
+} from '../../share/sim-gamification.js?v=10';
 
 const STORAGE_KEY = 'stellar_lab_progress_v1';
 const DRILL_STATS_KEY = 'stellar_lab_drill_stats_v1';
@@ -292,6 +299,10 @@ export function createTrainerUI({ getState, onApplyPreset }) {
 
       solBtn.addEventListener('click', () => {
         if (solBtn.disabled) return;
+        const willShow = solutionBox.hidden;
+        if (willShow && !saved?.solved) {
+          markMissionAssisted('stellar-properties', prob.id);
+        }
         solutionBox.hidden = !solutionBox.hidden;
         if (!solutionBox.hidden && solutionBox.childElementCount === 0) {
           renderSolutionInto(solutionBox, prob);
@@ -339,6 +350,11 @@ export function createTrainerUI({ getState, onApplyPreset }) {
         }
 
         saveJson(STORAGE_KEY, uiState.progress);
+        if (solved) {
+          recordMissionComplete('stellar-properties', prob.id, {
+            solvedBySelf: !isMissionAssisted('stellar-properties', prob.id),
+          });
+        }
         statusBadge.textContent = solved ? '✓ ผ่านแล้ว' : LEVEL_NAMES[prob.level];
         renderRichMath(feedbackBox, lastFeedback);
         if (solved) {
@@ -633,9 +649,12 @@ export function createTrainerUI({ getState, onApplyPreset }) {
       });
     }
     els.resetBtn?.addEventListener('click', () => {
+      clearMissionAssisted('stellar-properties');
       uiState.progress = {};
       uiState.drillStats = {};
       uiState.revealedHints = {};
+      uiState.problemAttempts = {};
+      uiState.drillAttempts = 0;
       saveJson(STORAGE_KEY, {});
       saveJson(DRILL_STATS_KEY, {});
       render();
@@ -644,6 +663,7 @@ export function createTrainerUI({ getState, onApplyPreset }) {
 
   // Open access: default to showing all lessons/problems cleanly without locking
   uiState.levelFilter = 'all';
+  registerLabMissions('stellar-properties', PROBLEMS.length);
   bindEvents();
 
   return {
