@@ -2,7 +2,7 @@
  * Lab 2: Interactive H-R Diagram, Future Sun T_eq & Cluster Turnoff Isochrone.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=51';
+import { CONSTANTS } from '../physics/constants.js?v=52';
 import {
   luminositySolar,
   radiusSolarFromLT,
@@ -11,11 +11,11 @@ import {
   bvFromTemp,
   tempFromBV,
   bolometricCorrectionApprox,
-} from '../physics/radiation.js?v=51';
+} from '../physics/radiation.js?v=52';
 import {
   bolometricMagnitudeFromL,
   luminositySolarFromMbol,
-} from '../physics/photometry.js?v=51';
+} from '../physics/photometry.js?v=52';
 import {
   massFromLuminositySolar,
   mainSequenceLifetimeGyr,
@@ -29,16 +29,16 @@ import {
   generateMassEvolutionTrack,
   classifyHrStar,
   estimateStellarStructure,
-} from '../physics/evolution.js?v=51';
-import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=51';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=51';
+} from '../physics/evolution.js?v=52';
+import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=52';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=52';
 import {
   getVisualMode,
   applyNightVisionCanvasFilter,
   drawStarPhysicalCanvas,
   drawAbsorptionStrip,
-} from './star-visual.js?v=51';
-import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=51';
+} from './star-visual.js?v=52';
+import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=52';
 
 function formatCompact(v) {
   if (!Number.isFinite(v)) return '—';
@@ -147,7 +147,7 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     if (labState.axisMode === 'theoretical') {
       const expandForMassive = labState.showFutureSun && labState.evoMassSolar > 20;
       const logTMax = Math.log10(expandForMassive ? 48000 : 42000);
-      const logTMin = Math.log10(expandForBd ? 650 : 2200);
+      const logTMin = Math.log10(expandForBd ? 650 : 1900);
       const logLMin = expandForBd ? -6.0 : -5.2;
       const logLMax = 6.5;
 
@@ -890,13 +890,84 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
         absMV: bolometricMagnitudeFromL(curLum) - bolometricCorrectionApprox(appState.tempK),
       };
     }
-    const cx = toX(curPos);
-    const cy = toY(curPos);
-    ctx.beginPath();
-    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
-    ctx.strokeStyle = isNight ? '#ef4444' : (isLight ? '#b45309' : '#fbbf24');
-    ctx.lineWidth = 2.2;
-    ctx.stroke();
+    const rawCx = toX(curPos);
+    const rawCy = toY(curPos);
+    const minX = pad.left + 11;
+    const maxX = pad.left + plotW - 11;
+    const minY = pad.top + 11;
+    const maxY = pad.top + plotH - 11;
+    const isOffPlot = rawCx < pad.left + 2
+      || rawCx > pad.left + plotW - 2
+      || rawCy < pad.top + 2
+      || rawCy > pad.top + plotH - 2;
+    const ringColor = isNight ? '#ef4444' : (isLight ? '#b45309' : '#fbbf24');
+
+    if (!isOffPlot) {
+      ctx.beginPath();
+      ctx.arc(rawCx, rawCy, 10, 0, Math.PI * 2);
+      ctx.strokeStyle = ringColor;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(rawCx, rawCy, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = ringColor;
+      ctx.fill();
+    } else {
+      const clampedX = Math.max(minX, Math.min(maxX, rawCx));
+      const clampedY = Math.max(minY, Math.min(maxY, rawCy));
+      const dx = rawCx - clampedX;
+      const dy = rawCy - clampedY;
+      const ang = Math.atan2(dy, dx);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash([3, 2]);
+      ctx.arc(clampedX, clampedY, 9, 0, Math.PI * 2);
+      ctx.strokeStyle = ringColor;
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Directional arrowhead pointing toward true (rawCx, rawCy)
+      const tipX = clampedX + Math.cos(ang) * 14;
+      const tipY = clampedY + Math.sin(ang) * 14;
+      const backX = clampedX + Math.cos(ang) * 8.5;
+      const backY = clampedY + Math.sin(ang) * 8.5;
+      const perpX = -Math.sin(ang) * 4.2;
+      const perpY = Math.cos(ang) * 4.2;
+      ctx.beginPath();
+      ctx.moveTo(tipX, tipY);
+      ctx.lineTo(backX + perpX, backY + perpY);
+      ctx.lineTo(backX - perpX, backY - perpY);
+      ctx.closePath();
+      ctx.fillStyle = ringColor;
+      ctx.fill();
+
+      // Compact haloed Thai edge label placed safely inside plot area
+      const edgeText = rawCy < pad.top + 2
+        ? 'อยู่นอกกรอบบน'
+        : (rawCy > pad.top + plotH - 2 ? 'อยู่นอกกรอบล่าง' : 'อยู่นอกกรอบ');
+      ctx.font = '600 11px "Sarabun", "Kanit", sans-serif';
+      const labelAlign = clampedX > pad.left + plotW * 0.65
+        ? 'right'
+        : (clampedX < pad.left + plotW * 0.35 ? 'left' : 'center');
+      ctx.textAlign = labelAlign;
+      ctx.textBaseline = 'middle';
+      const tx = labelAlign === 'right'
+        ? Math.min(maxX, clampedX - 13)
+        : (labelAlign === 'left' ? Math.max(minX, clampedX + 13) : clampedX);
+      const ty = rawCy < pad.top + 2
+        ? Math.min(maxY, clampedY + 20)
+        : (rawCy > pad.top + plotH - 2 ? Math.max(minY, clampedY - 20) : clampedY);
+      ctx.lineWidth = 3.5;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = isLight ? 'rgba(248, 250, 252, 0.92)' : 'rgba(6, 11, 25, 0.88)';
+      ctx.strokeText(edgeText, tx, ty);
+      ctx.fillStyle = ringColor;
+      ctx.fillText(edgeText, tx, ty);
+      ctx.restore();
+    }
 
     ctx.restore();
     if (isNight) {

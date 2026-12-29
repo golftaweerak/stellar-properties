@@ -2410,7 +2410,24 @@ html[data-color-mode="light"]:not([data-theme="night-vision"]) .clean-disclosure
 /* Landscape Viewport Rescue: maximize stage canvas height (>= 75% of 360px) */
 @media (max-height: 540px) and (min-width: 560px) {
   main#workspaceLayout.workspace-layout.gg-workspace-main {
-    padding: 4px 8px 6px !important;
+    padding: 4px 8px calc(68px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .gg-topbar .gg-main-tabs {
+    bottom: max(6px, env(safe-area-inset-bottom)) !important;
+    padding: 3px 4px !important;
+    border-radius: 16px !important;
+  }
+
+  .gg-topbar .gg-main-tabs .view-tab {
+    flex-direction: row !important;
+    gap: 4px !important;
+    min-height: 36px !important;
+    padding: 4px 4px !important;
+  }
+
+  footer.app-footer {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom)) !important;
   }
 
   .stage-viewport {
@@ -2435,13 +2452,13 @@ html[data-color-mode="light"]:not([data-theme="night-vision"]) .clean-disclosure
   }
 
   .canvas-stage-wrap {
-    height: calc(100dvh - 84px) !important;
-    min-height: 274px !important;
+    height: calc(100dvh - 142px) !important;
+    min-height: 205px !important;
   }
 
   .binary-hero-box {
-    height: calc(100dvh - 88px) !important;
-    min-height: 270px !important;
+    height: calc(100dvh - 146px) !important;
+    min-height: 200px !important;
   }
 }
 
@@ -2856,6 +2873,18 @@ html[data-color-mode="light"]:not(.dark) .view-tab[aria-selected="true"] {
   #hrPanel .canvas-stage-wrap {
     height: clamp(390px, 54vh, 540px);
     min-height: 360px;
+  }
+  .binary-hero-box {
+    height: clamp(312px, 42vh, 380px);
+    min-height: 305px;
+  }
+  .lab-canvas-box {
+    height: 312px;
+    min-height: 300px;
+  }
+  .sandbox-canvas-box {
+    height: clamp(312px, 42vh, 380px);
+    min-height: 305px;
   }
 }
 @media (min-width: 1100px) {
