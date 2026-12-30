@@ -3,10 +3,10 @@
  * Persists solved problems cleanly in localStorage.
  */
 
-import { STUDY_LESSONS } from '../curriculum/lessons.js?v=67';
-import { PROBLEMS, parseNumericInput, gradeNumericAnswer } from '../curriculum/problems.js?v=67';
-import { DRILL_TIERS, generateDrillProblem } from '../curriculum/drill-generator.js?v=67';
-import { renderLatex, renderInlineTex, renderRichMath, formatNumberTex } from '../math-render.js?v=67';
+import { STUDY_LESSONS } from '../curriculum/lessons.js?v=68';
+import { PROBLEMS, parseNumericInput, gradeNumericAnswer } from '../curriculum/problems.js?v=68';
+import { DRILL_TIERS, generateDrillProblem } from '../curriculum/drill-generator.js?v=68';
+import { renderLatex, renderInlineTex, renderRichMath, formatNumberTex } from '../math-render.js?v=68';
 import { canUnlockMissionSolve } from '../data/glossary.js';
 import {
   registerLabMissions,
@@ -14,16 +14,16 @@ import {
   markMissionAssisted,
   clearMissionAssisted,
   isMissionAssisted,
-} from '../../share/sim-gamification.js?v=12';
+} from '../../share/sim-gamification.js?v=13';
 
 const STORAGE_KEY = 'stellar_lab_progress_v1';
 const DRILL_STATS_KEY = 'stellar_lab_drill_stats_v1';
 
 const LEVEL_NAMES = Object.freeze({
   all: 'ทั้งหมด (18 ข้อ)',
-  ipst: 'พื้นฐาน',
-  camp1: 'ขั้นกลาง',
-  tao: 'ขั้นสูง',
+  ipst: 'แนวคิดหลัก',
+  camp1: 'ฝึกคำนวณ',
+  tao: 'ท้าทาย',
 });
 
 function loadJson(key) {

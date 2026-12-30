@@ -1,4 +1,4 @@
-import { CONSTANTS } from './physics/constants.js?v=67';
+import { CONSTANTS } from './physics/constants.js?v=68';
 import {
   wienPeakNm,
   stefanBoltzmannFlux,
@@ -6,35 +6,35 @@ import {
   luminositySolar,
   blackbodyRgb,
   bolometricCorrectionApprox,
-} from './physics/radiation.js?v=67';
+} from './physics/radiation.js?v=68';
 import {
   parallaxFromDistance,
   pcToLy,
   observedFluxFromSolar,
   apparentMagnitude,
   bolometricMagnitudeFromL,
-} from './physics/photometry.js?v=67';
-import { estimateStellarStructure } from './physics/evolution.js?v=67';
-import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=67';
-import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=67';
+} from './physics/photometry.js?v=68';
+import { estimateStellarStructure } from './physics/evolution.js?v=68';
+import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=68';
+import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=68';
 import {
   renderInlineTex,
   renderRichMath,
   formatNumberTex,
   renderStaticMathLabels,
   onKatexReady,
-} from './math-render.js?v=67';
-import { createBlackbodyLab } from './labs/blackbody-lab.js?v=67';
-import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=67';
-import { createBinaryLab } from './labs/binary-lab.js?v=67';
-import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=67';
-import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=67';
-import { createTrainerUI } from './ui/trainer.js?v=67';
-import { disposeAstroBodies3D } from '../share/realworld/astro-bodies-3d.js?v=12';
-import { onWebGLContextChange, registerDprSettleCallback } from '../share/realworld/diorama-core.js?v=12';
-import { bindSimInteractListeners } from '../share/sim-gamification.js?v=12';
-import { resetCanvasOverlayRects } from '../share/canvas-labels.js?v=12';
-import { parseSimBridgeParams, buildQuizEmbedUrl, stripEmbedParam, copyTextToClipboard, initBridgeMessenger } from '../share/sim-bridge.js?v=12';
+} from './math-render.js?v=68';
+import { createBlackbodyLab } from './labs/blackbody-lab.js?v=68';
+import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=68';
+import { createBinaryLab } from './labs/binary-lab.js?v=68';
+import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=68';
+import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=68';
+import { createTrainerUI } from './ui/trainer.js?v=68';
+import { disposeAstroBodies3D } from '../share/realworld/astro-bodies-3d.js?v=13';
+import { onWebGLContextChange, registerDprSettleCallback } from '../share/realworld/diorama-core.js?v=13';
+import { bindSimInteractListeners } from '../share/sim-gamification.js?v=13';
+import { resetCanvasOverlayRects } from '../share/canvas-labels.js?v=13';
+import { parseSimBridgeParams, buildQuizEmbedUrl, stripEmbedParam, copyTextToClipboard, initBridgeMessenger } from '../share/sim-bridge.js?v=13';
 
 const state = {
   view: 'hr', // 'hr' | 'planck' | 'binary' | 'lab' | 'learn'

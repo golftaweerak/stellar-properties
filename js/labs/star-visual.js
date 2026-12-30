@@ -4,9 +4,9 @@
  * Zero-Build ES Module (Canvas 2D).
  */
 
-import { blackbodyRgb } from '../physics/radiation.js?v=67';
-import { computeAbsorptionLines } from '../physics/evolution.js?v=67';
-import { renderStar3D } from '../../share/realworld/astro-bodies-3d.js?v=12';
+import { blackbodyRgb } from '../physics/radiation.js?v=68';
+import { computeAbsorptionLines } from '../physics/evolution.js?v=68';
+import { renderStar3D } from '../../share/realworld/astro-bodies-3d.js?v=13';
 
 function drawHaloText(ctx, text, x, y, fill, halo = 'rgba(6, 11, 25, 0.85)', maxWidth = undefined) {
   ctx.save();
