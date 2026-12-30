@@ -3,12 +3,12 @@
  * Every numerical problem computes its authoritative answer directly from js/physics/.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=65';
+import { CONSTANTS } from '../physics/constants.js?v=66';
 import {
   planckFluxRatio,
   wienPeakNm,
   radiusSolarFromLT,
-} from '../physics/radiation.js?v=65';
+} from '../physics/radiation.js?v=66';
 import {
   pcToLy,
   pogsonFluxRatio,
@@ -18,16 +18,16 @@ import {
   naiveDistanceWithoutExtinction,
   bolometricMagnitude,
   luminositySolarFromMbol,
-} from '../physics/photometry.js?v=65';
+} from '../physics/photometry.js?v=66';
 import {
   massLuminositySolar,
   mainSequenceLifetimeGyr,
   planetaryEquilibriumTemp,
-} from '../physics/evolution.js?v=65';
+} from '../physics/evolution.js?v=66';
 import {
   inverseBinaryMassSin3i,
   tempRatioFromEclipseDepths,
-} from '../physics/binary.js?v=65';
+} from '../physics/binary.js?v=66';
 
 /**
  * Parse numeric user input supporting commas, standard scientific notation (1.2e4, 1.2E-3),

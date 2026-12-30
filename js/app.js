@@ -1,4 +1,4 @@
-import { CONSTANTS } from './physics/constants.js?v=65';
+import { CONSTANTS } from './physics/constants.js?v=66';
 import {
   wienPeakNm,
   stefanBoltzmannFlux,
@@ -6,34 +6,35 @@ import {
   luminositySolar,
   blackbodyRgb,
   bolometricCorrectionApprox,
-} from './physics/radiation.js?v=65';
+} from './physics/radiation.js?v=66';
 import {
   parallaxFromDistance,
   pcToLy,
   observedFluxFromSolar,
   apparentMagnitude,
   bolometricMagnitudeFromL,
-} from './physics/photometry.js?v=65';
-import { estimateStellarStructure } from './physics/evolution.js?v=65';
-import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=65';
-import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=65';
+} from './physics/photometry.js?v=66';
+import { estimateStellarStructure } from './physics/evolution.js?v=66';
+import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=66';
+import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=66';
 import {
   renderInlineTex,
   renderRichMath,
   formatNumberTex,
   renderStaticMathLabels,
   onKatexReady,
-} from './math-render.js?v=65';
-import { createBlackbodyLab } from './labs/blackbody-lab.js?v=65';
-import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=65';
-import { createBinaryLab } from './labs/binary-lab.js?v=65';
-import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=65';
-import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=65';
-import { createTrainerUI } from './ui/trainer.js?v=65';
+} from './math-render.js?v=66';
+import { createBlackbodyLab } from './labs/blackbody-lab.js?v=66';
+import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=66';
+import { createBinaryLab } from './labs/binary-lab.js?v=66';
+import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=66';
+import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=66';
+import { createTrainerUI } from './ui/trainer.js?v=66';
 import { disposeAstroBodies3D } from '../share/realworld/astro-bodies-3d.js?v=11';
 import { onWebGLContextChange, registerDprSettleCallback } from '../share/realworld/diorama-core.js?v=11';
 import { bindSimInteractListeners } from '../share/sim-gamification.js?v=11';
-import { parseSimBridgeParams, initBridgeMessenger } from '../share/sim-bridge.js?v=11';
+import { resetCanvasOverlayRects } from '../share/canvas-labels.js?v=11';
+import { parseSimBridgeParams, buildQuizEmbedUrl, stripEmbedParam, copyTextToClipboard, initBridgeMessenger } from '../share/sim-bridge.js?v=11';
 
 const state = {
   view: 'hr', // 'hr' | 'planck' | 'binary' | 'lab' | 'learn'
@@ -736,6 +737,39 @@ function init() {
   applyInitialUrlParams();
   updateAll();
   renderStaticMathLabels();
+
+  function bindCopyQuizLinkButton(btnId, buildUrlFn) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', async () => {
+      const url = buildUrlFn();
+      const ok = await copyTextToClipboard(url);
+      const span = btn.querySelector('span');
+      const prev = span ? span.textContent : '';
+      if (span) span.textContent = ok ? 'คัดลอกลิงก์แล้ว' : 'คัดลอกไม่สำเร็จ';
+      btn.setAttribute('data-copied', ok ? '1' : '0');
+      window.setTimeout(() => {
+        if (span) span.textContent = prev || 'คัดลอกลิงก์ฝังข้อสอบ';
+        btn.removeAttribute('data-copied');
+      }, 1800);
+    });
+  }
+  function updateEmbedOpenFullHref(btnId) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    const isEmbed = document.documentElement.classList.contains('gg-embed-mode');
+    btn.hidden = !isEmbed;
+    if (isEmbed) btn.href = stripEmbedParam(window.location.href);
+  }
+
+  bindCopyQuizLinkButton('spCopyQuizLinkBtn', () => buildQuizEmbedUrl(window.location.href, {
+    tab: state.view,
+    T: Math.round(state.tempK),
+    R: state.radiusSolar,
+    d: state.distancePc
+  }));
+  updateEmbedOpenFullHref('spEmbedOpenFullBtn');
+  resetCanvasOverlayRects();
   bridge.notifyReady(state.view);
 
   onKatexReady(() => {
