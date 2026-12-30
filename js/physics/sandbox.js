@@ -3,7 +3,7 @@
  * Pure ES6 module with zero DOM dependencies.
  */
 
-import { CONSTANTS, assertFinite } from './constants.js?v=63';
+import { CONSTANTS, assertFinite } from './constants.js?v=64';
 
 /**
  * Deterministic 32-bit PRNG (Mulberry32) for reproducible noisy datasets.
