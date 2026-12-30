@@ -2,7 +2,7 @@
  * Lab 2: Interactive H-R Diagram, Future Sun T_eq & Cluster Turnoff Isochrone.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=57';
+import { CONSTANTS } from '../physics/constants.js?v=58';
 import {
   luminositySolar,
   radiusSolarFromLT,
@@ -11,11 +11,11 @@ import {
   bvFromTemp,
   tempFromBV,
   bolometricCorrectionApprox,
-} from '../physics/radiation.js?v=57';
+} from '../physics/radiation.js?v=58';
 import {
   bolometricMagnitudeFromL,
   luminositySolarFromMbol,
-} from '../physics/photometry.js?v=57';
+} from '../physics/photometry.js?v=58';
 import {
   massFromLuminositySolar,
   mainSequenceLifetimeGyr,
@@ -29,16 +29,16 @@ import {
   generateMassEvolutionTrack,
   classifyHrStar,
   estimateStellarStructure,
-} from '../physics/evolution.js?v=57';
-import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=57';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=57';
+} from '../physics/evolution.js?v=58';
+import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=58';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=58';
 import {
   getVisualMode,
   applyNightVisionCanvasFilter,
   drawStarPhysicalCanvas,
   drawAbsorptionStrip,
-} from './star-visual.js?v=57';
-import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=57';
+} from './star-visual.js?v=58';
+import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=58';
 
 function formatCompact(v) {
   if (!Number.isFinite(v)) return '—';
@@ -595,13 +595,13 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
       const regions = isCompact
         ? [
             { label: 'Ia–Ib', t: 6400, l: 1.5e5, dx: 0, dy: -10, clampTop: true },
-            { label: 'III', t: 4900, l: 260, dx: 0, dy: -10 },
+            { label: 'III', t: 5600, l: 600, dx: 0, dy: 0 },
             { label: 'V', t: 7600, l: 0.35, dx: 18, dy: 12 },
             { label: 'WD', t: 15500, l: 0.0012, dx: 0, dy: 14 },
           ]
         : [
             { label: 'Ia / Ib (ดาวยักษ์ใหญ่)', t: 8500, l: 1.5e5, dx: 0, dy: -10, clampTop: true },
-            { label: 'III (ดาวยักษ์)', t: 4300, l: 110, dx: 0, dy: 4 },
+            { label: 'III (ดาวยักษ์)', t: 5600, l: 600, dx: 0, dy: 0 },
             { label: 'V (แถบลำดับหลัก)', t: 7200, l: 0.45, dx: 26, dy: 14 },
             { label: 'WD (ดาวแคระขาว)', t: 10500, l: 0.0022, dx: 0, dy: 16 },
           ];
