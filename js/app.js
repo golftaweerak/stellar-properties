@@ -1,4 +1,4 @@
-import { CONSTANTS } from './physics/constants.js?v=61';
+import { CONSTANTS } from './physics/constants.js?v=62';
 import {
   wienPeakNm,
   stefanBoltzmannFlux,
@@ -6,31 +6,32 @@ import {
   luminositySolar,
   blackbodyRgb,
   bolometricCorrectionApprox,
-} from './physics/radiation.js?v=61';
+} from './physics/radiation.js?v=62';
 import {
   parallaxFromDistance,
   pcToLy,
   observedFluxFromSolar,
   apparentMagnitude,
   bolometricMagnitudeFromL,
-} from './physics/photometry.js?v=61';
-import { estimateStellarStructure } from './physics/evolution.js?v=61';
-import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=61';
-import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=61';
+} from './physics/photometry.js?v=62';
+import { estimateStellarStructure } from './physics/evolution.js?v=62';
+import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=62';
+import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=62';
 import {
   renderInlineTex,
   renderRichMath,
   formatNumberTex,
   renderStaticMathLabels,
   onKatexReady,
-} from './math-render.js?v=61';
-import { createBlackbodyLab } from './labs/blackbody-lab.js?v=61';
-import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=61';
-import { createBinaryLab } from './labs/binary-lab.js?v=61';
-import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=61';
-import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=61';
-import { createTrainerUI } from './ui/trainer.js?v=61';
+} from './math-render.js?v=62';
+import { createBlackbodyLab } from './labs/blackbody-lab.js?v=62';
+import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=62';
+import { createBinaryLab } from './labs/binary-lab.js?v=62';
+import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=62';
+import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=62';
+import { createTrainerUI } from './ui/trainer.js?v=62';
 import { disposeAstroBodies3D } from '../share/realworld/astro-bodies-3d.js?v=10';
+import { onWebGLContextChange, registerDprSettleCallback } from '../share/realworld/diorama-core.js?v=10';
 import { bindSimInteractListeners } from '../share/sim-gamification.js?v=10';
 import { parseSimBridgeParams, initBridgeMessenger } from '../share/sim-bridge.js?v=10';
 
@@ -755,7 +756,11 @@ function init() {
   }
 
   registerServiceWorker();
-  window.addEventListener('pagehide', () => disposeAstroBodies3D());
+  onWebGLContextChange((ev) => {
+  if (ev === 'restored') updateAll();
+});
+registerDprSettleCallback(() => updateAll());
+window.addEventListener('pagehide', () => disposeAstroBodies3D());
 }
 
 init();
