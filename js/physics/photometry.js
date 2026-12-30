@@ -3,7 +3,7 @@
  * Pure ES6 module with zero DOM dependencies.
  */
 
-import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js?v=56';
+import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js?v=57';
 
 /**
  * Stellar distance in parsecs (pc) from annual parallax p in arcseconds.
