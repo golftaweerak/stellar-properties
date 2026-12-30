@@ -1,7 +1,8 @@
 /**
  * Safe KaTeX rendering helper with inline LaTeX, rich prose splitting ($...$ / $$...$$),
- * scientific-number formatting, and graceful plain-text fallback when offline.
+ * scientific-number formatting, and graceful offline textbook HTML / plain-text fallback.
  */
+import { renderOfflineTexToHtml } from '../share/math-core.js?v=10';
 
 function hasKatex() {
   return typeof window !== 'undefined' && window.katex && typeof window.katex.render === 'function';
@@ -14,29 +15,57 @@ function mapScriptChars(str, map) {
   return [...str].map((ch) => map[ch] ?? ch).join('');
 }
 
+function readBalancedGroup(str, startIdx) {
+  if (str[startIdx] !== '{') return null;
+  let depth = 0;
+  for (let i = startIdx; i < str.length; i += 1) {
+    if (str[i] === '{') depth += 1;
+    else if (str[i] === '}') {
+      depth -= 1;
+      if (depth === 0) return { content: str.slice(startIdx + 1, i), end: i + 1 };
+    }
+  }
+  return null;
+}
+
 /**
  * Clean readable plain-text fallback when KaTeX CDN is offline or unavailable.
  */
 export function plainFallbackFromTex(texString) {
   let s = String(texString ?? '');
   if (!s) return '';
+  s = s.replace(/\^\\circ|\^\{\\circ\}/g, '°');
+  s = s.replace(/\\%/g, '%');
   s = s.replace(/\\left|\\right/g, '');
+  s = s.replace(/\{,\}/g, ',');
   s = s.replace(/\\bar\{\\rho\}/g, 'ρ̄');
+  s = s.replace(/\\bar\{([^{}]+)\}/g, '$1̄');
   s = s.replace(/\\(?:mathrm|text|operatorname)\{([^{}]*)\}/g, '$1');
   s = s.replace(/\\(?:quad|qquad)/g, ' ');
   s = s.replace(/\\[,;:\s]/g, ' ');
   s = s.replace(/\\!/g, '');
   const cmds = {
-    lambda: 'λ', sigma: 'σ', odot: '☉', times: '×', cdot: '·',
+    lambda: 'λ', sigma: 'σ', odot: '☉', oplus: '⊕', times: '×', cdot: '·',
     approx: '≈', pm: '±', le: '≤', ge: '≥', varphi: 'φ', phi: 'φ',
+    alpha: 'α', mu: 'μ', prime: '′', circ: '°', propto: '∝',
+    implies: '⇒', iff: '⇔', to: '→', rightarrow: '→', leftarrow: '←',
     pi: 'π', Delta: 'Δ', rho: 'ρ', tau: 'τ', star: '★',
     log: 'log', sin: 'sin', cos: 'cos', tan: 'tan', ln: 'ln',
     max: 'max', min: 'min', exp: 'exp',
   };
-  s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)');
+  // Balanced-brace \frac{num}{den} replacement (arbitrary nesting)
+  for (let pass = 0; pass < 6 && s.includes('\\frac{'); pass += 1) {
+    const idx = s.indexOf('\\frac{');
+    const num = readBalancedGroup(s, idx + 5);
+    if (!num) break;
+    let denStart = num.end;
+    while (s[denStart] === ' ') denStart += 1;
+    const den = readBalancedGroup(s, denStart);
+    if (!den) break;
+    s = s.slice(0, idx) + `(${num.content})/(${den.content})` + s.slice(den.end);
+  }
+  s = s.replace(/\\sqrt\{([^{}]+)\}/g, '√($1)');
   s = s.replace(/\\([A-Za-z]+)/g, (m, cmd) => (cmd === 'frac' ? m : (cmds[cmd] ?? cmd)));
-  // One more pass for any nested \frac after command replacement
-  s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)');
   s = s.replace(/\^\{([^{}]+)\}/g, (_, g) => mapScriptChars(g, SUP_DIGITS));
   s = s.replace(/\^([0-9+\-])/g, (_, ch) => SUP_DIGITS[ch] ?? ch);
   s = s.replace(/_\{([^{}]+)\}/g, (_, g) => {
@@ -59,6 +88,10 @@ export function renderLatex(el, texString, displayMode = true) {
       strict: 'ignore',
       output: 'htmlAndMathml',
     });
+    return;
+  }
+  if (typeof HTMLElement !== 'undefined' && el instanceof HTMLElement) {
+    el.innerHTML = renderOfflineTexToHtml(texString, displayMode);
     return;
   }
   el.textContent = plainFallbackFromTex(texString);

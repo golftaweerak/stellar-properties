@@ -23,8 +23,8 @@ html[data-color-mode="dark"]:not([data-theme="night-vision"]) {
   --border-accent: rgba(56, 189, 248, 0.42);
 
   /* Typography */
-  --font-sans: 'IBM Plex Sans Thai', 'Noto Sans Thai', 'Sarabun', 'Kanit', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, 'Sarabun', 'Kanit', monospace, sans-serif;
+  --font-sans: 'Sarabun', 'Kanit', 'Noto Sans Thai', 'Leelawadee UI', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, 'Sarabun', 'Kanit', 'Noto Sans Thai', 'Leelawadee UI', monospace, sans-serif;
 
   /* Spacing & Radii */
   --radius-sm: 8px;

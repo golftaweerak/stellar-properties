@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'stellar-';
-const CACHE_NAME = 'stellar-properties-v55';
+const CACHE_NAME = 'stellar-properties-v56';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -32,6 +32,7 @@ const PRECACHE_URLS = [
   './share/aurora-sidebar.js',
   './share/sims-catalog.js',
   './share/tooltip.js',
+  './share/math-core.js',
   './share/sim-gamification.js',
   './share/sim-bridge.js',
   './share/realworld/physics-solvers.js',
