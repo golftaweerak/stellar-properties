@@ -4,14 +4,14 @@
  * Pure ES6 module with zero DOM dependencies.
  */
 
-import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js?v=58';
+import { CONSTANTS, assertFinite, assertPositiveFinite } from './constants.js?v=59';
 import {
   bvFromTemp,
   bolometricCorrectionApprox,
   luminositySolar as lumSolarFromRT,
   radiusSolarFromLT,
-} from './radiation.js?v=58';
-import { bolometricMagnitudeFromL } from './photometry.js?v=58';
+} from './radiation.js?v=59';
+import { bolometricMagnitudeFromL } from './photometry.js?v=59';
 
 /**
  * Piecewise empirical Main-Sequence Mass-Luminosity relation (L / L_sun):
@@ -351,7 +351,7 @@ export function classifyHrStar(tempK, lumSolar, radiusSolar) {
       kindId: 'brown-dwarf',
       labelTh: 'ดาวแคระน้ำตาล',
       labelEn: 'Brown Dwarf',
-      descTh: 'วัตถุต่ำกว่ามวลดาวฤกษ์ (< 0.08 M☉) ไม่สามารถจุดฟิวชันไฮโดรเจนได้ ค่อย ๆ เย็นตัวลง',
+      descTh: 'วัตถุต่ำกว่ามวลดาวฤกษ์ (< 0.08 M⊙) ไม่สามารถจุดฟิวชันไฮโดรเจนได้ ค่อย ๆ เย็นตัวลง',
       surfaceStyle: 'dim-red',
     };
   }
@@ -567,7 +567,7 @@ export function computeAbsorptionLines(tempK) {
 export const STELLAR_ENDPOINT_TABLE = Object.freeze([
   Object.freeze({
     id: 'brown-dwarf',
-    massRangeLabelTh: '< 0.08 M☉',
+    massRangeLabelTh: '< 0.08 M⊙',
     giantPhaseTh: 'ไม่มี (ไม่จุดฟิวชันไฮโดรเจน)',
     massLossTh: 'ค่อย ๆ เย็นและสลัวลง',
     remnantTh: 'ดาวแคระน้ำตาล (Brown Dwarf)',
@@ -576,7 +576,7 @@ export const STELLAR_ENDPOINT_TABLE = Object.freeze([
   }),
   Object.freeze({
     id: 'low-mid',
-    massRangeLabelTh: '0.8–8 M☉',
+    massRangeLabelTh: '0.8–8 M⊙',
     giantPhaseTh: 'ดาวยักษ์แดง (Red Giant / AGB)',
     massLossTh: 'สลัดเปลือกเป็นเนบิวลาดาวเคราะห์ (Planetary Nebula)',
     remnantTh: 'ดาวแคระขาว (White Dwarf, แกน C–O)',
@@ -585,7 +585,7 @@ export const STELLAR_ENDPOINT_TABLE = Object.freeze([
   }),
   Object.freeze({
     id: 'massive-ns',
-    massRangeLabelTh: '8–20 M☉',
+    massRangeLabelTh: '8–20 M⊙',
     giantPhaseTh: 'ดาวยักษ์ใหญ่แดง (Red Supergiant)',
     massLossTh: 'ซูเปอร์โนวาแบบแกนกลางยุบตัว (Core-Collapse SN, Type II)',
     remnantTh: 'ดาวนิวตรอน (Neutron Star)',
@@ -594,7 +594,7 @@ export const STELLAR_ENDPOINT_TABLE = Object.freeze([
   }),
   Object.freeze({
     id: 'massive-bh',
-    massRangeLabelTh: '> 20 M☉',
+    massRangeLabelTh: '> 20 M⊙',
     giantPhaseTh: 'ดาวยักษ์ใหญ่สีน้ำเงิน/แดง (Supergiant)',
     massLossTh: 'ซูเปอร์โนวาแบบแกนกลางยุบตัว',
     remnantTh: 'หลุมดำ (Black Hole)',
@@ -616,7 +616,7 @@ export function classifyEvolutionRegime(massSolar) {
       remnantId: 'brown-dwarf',
       remnantLabelTh: 'ดาวแคระน้ำตาล (Brown Dwarf)',
       canSynthesizeHeavyElements: false,
-      labelTh: 'วัตถุต่ำกว่ามวลดาวฤกษ์ (< 0.08 M☉)',
+      labelTh: 'วัตถุต่ำกว่ามวลดาวฤกษ์ (< 0.08 M⊙)',
     });
   }
   if (m < 0.8) {
@@ -626,7 +626,7 @@ export function classifyEvolutionRegime(massSolar) {
       remnantId: 'he-white-dwarf',
       remnantLabelTh: 'ดาวแคระขาวแกนฮีเลียม (He White Dwarf)',
       canSynthesizeHeavyElements: false,
-      labelTh: 'ดาวแคระแดง/ส้มมวลน้อย (0.08–0.8 M☉)',
+      labelTh: 'ดาวแคระแดง/ส้มมวลน้อย (0.08–0.8 M⊙)',
     });
   }
   if (m < 8.0) {
@@ -636,7 +636,7 @@ export function classifyEvolutionRegime(massSolar) {
       remnantId: 'co-white-dwarf',
       remnantLabelTh: 'ดาวแคระขาว (White Dwarf, แกน C–O)',
       canSynthesizeHeavyElements: false,
-      labelTh: 'ดาวมวลน้อย–ปานกลาง (0.8–8 M☉)',
+      labelTh: 'ดาวมวลน้อย–ปานกลาง (0.8–8 M⊙)',
     });
   }
   if (m <= 20.0) {
@@ -646,7 +646,7 @@ export function classifyEvolutionRegime(massSolar) {
       remnantId: 'neutron-star',
       remnantLabelTh: 'ดาวนิวตรอน (Neutron Star)',
       canSynthesizeHeavyElements: true,
-      labelTh: 'ดาวมวลมาก (8–20 M☉)',
+      labelTh: 'ดาวมวลมาก (8–20 M⊙)',
     });
   }
   return Object.freeze({
@@ -655,7 +655,7 @@ export function classifyEvolutionRegime(massSolar) {
     remnantId: 'black-hole',
     remnantLabelTh: 'หลุมดำ (Black Hole)',
     canSynthesizeHeavyElements: true,
-    labelTh: 'ดาวมวลสูงมาก (> 20 M☉)',
+    labelTh: 'ดาวมวลสูงมาก (> 20 M⊙)',
   });
 }
 
@@ -746,7 +746,7 @@ export function generateMassEvolutionTrack(massSolar) {
           { symbol: 'H', color: '#78350f', frac: 1.0 },
           { symbol: 'D', color: '#92400e', frac: 0.42 },
         ],
-        noteTh: 'มวลต่ำกว่า 0.08 M☉ จึงไม่สามารถจุดฟิวชันไฮโดรเจนได้ ความสว่างเกิดจากการหดตัวโน้มถ่วง',
+        noteTh: 'มวลต่ำกว่า 0.08 M⊙ จึงไม่สามารถจุดฟิวชันไฮโดรเจนได้ ความสว่างเกิดจากการหดตัวโน้มถ่วง',
       }),
       buildEvoStage({
         id: 'bd-l',
@@ -828,7 +828,7 @@ export function generateMassEvolutionTrack(massSolar) {
           { symbol: 'He', color: '#f97316', frac: 0.36 },
         ],
         noteTh: isFullyConvective
-          ? 'ดาวแคระแดงมวลต่ำกว่า 0.35 M☉ พาความร้อนทั่วทั้งดวงและมีอายุบนแถบลำดับหลักยาวนานกว่าอายุเอกภพปัจจุบัน'
+          ? 'ดาวแคระแดงมวลต่ำกว่า 0.35 M⊙ พาความร้อนทั่วทั้งดวงและมีอายุบนแถบลำดับหลักยาวนานกว่าอายุเอกภพปัจจุบัน'
           : 'ดาวแคระแดง/ส้มมวลน้อย (อายุขัยยาวนานกว่าอายุเอกภพปัจจุบัน)',
       }),
       buildEvoStage({
@@ -1062,7 +1062,7 @@ export function generateMassEvolutionTrack(massSolar) {
           { symbol: 'H', color: '#60a5fa', frac: 1.0 },
           { symbol: 'He', color: '#bae6fd', frac: 0.42 },
         ],
-        noteTh: `ดาวมวล ${m.toFixed(1)} M☉ เผาผลาญเชื้อเพลิงเร็วมาก มีอายุบนแถบลำดับหลักเพียง ${formatEvoAgeLabel(tauMsGyr)}`,
+        noteTh: `ดาวมวล ${m.toFixed(1)} M⊙ เผาผลาญเชื้อเพลิงเร็วมาก มีอายุบนแถบลำดับหลักเพียง ${formatEvoAgeLabel(tauMsGyr)}`,
       }),
       buildEvoStage({
         id: 'ms-end',
@@ -1111,7 +1111,7 @@ export function generateMassEvolutionTrack(massSolar) {
           { symbol: 'C/O', color: '#facc15', frac: 0.44 },
           { symbol: 'Ne/Mg', color: '#94a3b8', frac: 0.24 },
         ],
-        noteTh: 'เปลือกชั้นนอกพองตัวมหึมาหลายร้อย R☉ อุณหภูมิผิวเย็นลงเป็นสีแดงส้ม',
+        noteTh: 'เปลือกชั้นนอกพองตัวมหึมาหลายร้อย R⊙ อุณหภูมิผิวเย็นลงเป็นสีแดงส้ม',
       }),
       buildEvoStage({
         id: 'iron-core',
@@ -1148,7 +1148,7 @@ export function generateMassEvolutionTrack(massSolar) {
         isRemnant: true,
         offHrDiagram: true,
         remnantKind: 'neutron-star',
-        remnantMetricsTh: 'รัศมี R ≈ 10–12 km • มวลแกน ~1.4–2.1 M☉ • อยู่นอกแผนภาพ H–R (ไม่มีสมดุลรังสีแบบดาวปกติ)',
+        remnantMetricsTh: 'รัศมี R ≈ 10–12 km • มวลแกน ~1.4–2.1 M⊙ • อยู่นอกแผนภาพ H–R (ไม่มีสมดุลรังสีแบบดาวปกติ)',
       }),
     ];
   } else {
@@ -1183,7 +1183,7 @@ export function generateMassEvolutionTrack(massSolar) {
           { symbol: 'H', color: '#3b82f6', frac: 1.0 },
           { symbol: 'He', color: '#93c5fd', frac: 0.48 },
         ],
-        noteTh: `ดาวมวลสูงมาก (${m.toFixed(1)} M☉) สว่างจ้าด้วยรังสี UV และอายุสั้นเพียง ${formatEvoAgeLabel(tauMsGyr)}`,
+        noteTh: `ดาวมวลสูงมาก (${m.toFixed(1)} M⊙) สว่างจ้าด้วยรังสี UV และอายุสั้นเพียง ${formatEvoAgeLabel(tauMsGyr)}`,
       }),
       buildEvoStage({
         id: 'bh-bsg',
@@ -1271,7 +1271,7 @@ export function generateMassEvolutionTrack(massSolar) {
         isRemnant: true,
         offHrDiagram: true,
         remnantKind: 'black-hole',
-        remnantMetricsTh: 'รัศมีชวาร์ซชิลด์ Rₛ ≈ 30 km (สำหรับแกน ~10 M☉) • ไม่มีโฟโตสเฟียร์ • อยู่นอกแผนภาพ H–R',
+        remnantMetricsTh: 'รัศมีชวาร์ซชิลด์ Rₛ ≈ 30 km (สำหรับแกน ~10 M⊙) • ไม่มีโฟโตสเฟียร์ • อยู่นอกแผนภาพ H–R',
       }),
     ];
   }

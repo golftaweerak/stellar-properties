@@ -426,7 +426,7 @@ test('v31: clean textbook math fallbacks, zero raw LaTeX/code strings in index.h
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
 
-  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v58'"));
+  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v59'"));
   assert.ok(sw.includes('share/sim-bridge.js'));
   assert.ok(sw.includes('share/realworld/physics-solvers.js'));
   assert.ok(sw.includes('js/data/glossary.js'));
@@ -434,7 +434,7 @@ test('v31: clean textbook math fallbacks, zero raw LaTeX/code strings in index.h
   assert.ok(sw.includes('share/realworld/diorama-core.js'));
   assert.ok(sw.includes('share/realworld/astro-bodies-3d.js'));
   assert.equal(sw.includes('topojson'), false, 'stellar-properties must not precache unused TopoJSON');
-  assert.ok(html.includes('src="js/app.js?v=58"'));
+  assert.ok(html.includes('src="js/app.js?v=59"'));
   assert.ok(/\/share\/aurora-shell\.css\?v=10/.test(html));
   assert.ok(fs.readFileSync(path.join(rootDir, 'js/labs/star-visual.js'), 'utf8').includes('renderStar3D'));
   assert.ok(fs.readFileSync(path.join(rootDir, 'js/labs/binary-lab.js'), 'utf8').includes('renderBinaryOrbit3D'));
@@ -446,7 +446,7 @@ test('v31: clean textbook math fallbacks, zero raw LaTeX/code strings in index.h
   assert.ok(sigmaFallback.includes('10⁻⁸') && sigmaFallback.includes('m⁻²') && sigmaFallback.includes('K⁻⁴'));
   assert.equal(plainFallbackFromTex('\\log L'), 'log L');
   assert.equal(plainFallbackFromTex('\\lambda_1'), 'λ₁');
-  assert.equal(plainFallbackFromTex('\\bar{\\rho}/\\bar{\\rho}_\\odot'), 'ρ̄/ρ̄☉');
+  assert.equal(plainFallbackFromTex('\\bar{\\rho}/\\bar{\\rho}_\\odot'), 'ρ̄/ρ̄⊙');
   assert.equal(plainFallbackFromTex('\\left(\\frac{T}{5772\\ \\mathrm{K}}\\right)^4'), '((T)/(5772 K))⁴');
   assert.equal(plainFallbackFromTex('\\log(\\text{อายุ/ปี})'), 'log(อายุ/ปี)');
   assert.ok(!plainFallbackFromTex('\\log L').includes('\\'));

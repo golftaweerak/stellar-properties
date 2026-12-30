@@ -3,10 +3,10 @@
  * Persists solved problems cleanly in localStorage.
  */
 
-import { STUDY_LESSONS } from '../curriculum/lessons.js?v=58';
-import { PROBLEMS, parseNumericInput, gradeNumericAnswer } from '../curriculum/problems.js?v=58';
-import { DRILL_TIERS, generateDrillProblem } from '../curriculum/drill-generator.js?v=58';
-import { renderLatex, renderInlineTex, renderRichMath, formatNumberTex } from '../math-render.js?v=58';
+import { STUDY_LESSONS } from '../curriculum/lessons.js?v=59';
+import { PROBLEMS, parseNumericInput, gradeNumericAnswer } from '../curriculum/problems.js?v=59';
+import { DRILL_TIERS, generateDrillProblem } from '../curriculum/drill-generator.js?v=59';
+import { renderLatex, renderInlineTex, renderRichMath, formatNumberTex } from '../math-render.js?v=59';
 import { canUnlockMissionSolve } from '../data/glossary.js';
 import {
   registerLabMissions,

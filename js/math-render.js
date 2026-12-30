@@ -45,7 +45,7 @@ export function plainFallbackFromTex(texString) {
   s = s.replace(/\\[,;:\s]/g, ' ');
   s = s.replace(/\\!/g, '');
   const cmds = {
-    lambda: 'λ', sigma: 'σ', odot: '☉', oplus: '⊕', times: '×', cdot: '·',
+    lambda: 'λ', sigma: 'σ', odot: '⊙', oplus: '⊕', times: '×', cdot: '·',
     approx: '≈', pm: '±', le: '≤', ge: '≥', varphi: 'φ', phi: 'φ',
     alpha: 'α', mu: 'μ', prime: '′', circ: '°', propto: '∝',
     implies: '⇒', iff: '⇔', to: '→', rightarrow: '→', leftarrow: '←',
@@ -72,7 +72,7 @@ export function plainFallbackFromTex(texString) {
     const mapped = mapScriptChars(g, SUB_DIGITS);
     return /^[0-9+\-−]+$/.test(g) ? mapped : `_${g}`;
   });
-  s = s.replace(/_☉/g, '☉');
+  s = s.replace(/_⊙/g, '⊙');
   s = s.replace(/_([0-9])/g, (_, ch) => SUB_DIGITS[ch] ?? `_${ch}`);
   s = s.replace(/\{([^{}]+)\}/g, '$1');
   s = s.replace(/\s+/g, ' ').trim();

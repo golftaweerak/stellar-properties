@@ -2,7 +2,7 @@
  * Lab 2: Interactive H-R Diagram, Future Sun T_eq & Cluster Turnoff Isochrone.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=58';
+import { CONSTANTS } from '../physics/constants.js?v=59';
 import {
   luminositySolar,
   radiusSolarFromLT,
@@ -11,11 +11,11 @@ import {
   bvFromTemp,
   tempFromBV,
   bolometricCorrectionApprox,
-} from '../physics/radiation.js?v=58';
+} from '../physics/radiation.js?v=59';
 import {
   bolometricMagnitudeFromL,
   luminositySolarFromMbol,
-} from '../physics/photometry.js?v=58';
+} from '../physics/photometry.js?v=59';
 import {
   massFromLuminositySolar,
   mainSequenceLifetimeGyr,
@@ -29,16 +29,16 @@ import {
   generateMassEvolutionTrack,
   classifyHrStar,
   estimateStellarStructure,
-} from '../physics/evolution.js?v=58';
-import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=58';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=58';
+} from '../physics/evolution.js?v=59';
+import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=59';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=59';
 import {
   getVisualMode,
   applyNightVisionCanvasFilter,
   drawStarPhysicalCanvas,
   drawAbsorptionStrip,
-} from './star-visual.js?v=58';
-import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=58';
+} from './star-visual.js?v=59';
+import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=59';
 
 function formatCompact(v) {
   if (!Number.isFinite(v)) return '—';
@@ -215,7 +215,7 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
       tr.setAttribute('tabindex', '0');
       tr.setAttribute('role', 'button');
       const targetMass = ENDPOINT_ROW_MASS[row.id] ?? 1.0;
-      tr.setAttribute('aria-label', `เลือกดูวิวัฒนาการช่วงมวล ${row.massRangeLabelTh} (${targetMass} M☉)`);
+      tr.setAttribute('aria-label', `เลือกดูวิวัฒนาการช่วงมวล ${row.massRangeLabelTh} (${targetMass} M⊙)`);
       tr.addEventListener('click', () => jumpToMass(targetMass));
       tr.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -342,7 +342,7 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
       els.evoMassSlider.value = Math.log10(track.massSolar).toFixed(3);
     }
     if (els.evoMassOut) {
-      els.evoMassOut.textContent = `${track.massSolar < 0.2 ? track.massSolar.toFixed(2) : track.massSolar.toFixed(track.massSolar >= 10 ? 1 : 2)} M☉`;
+      els.evoMassOut.textContent = `${track.massSolar < 0.2 ? track.massSolar.toFixed(2) : track.massSolar.toFixed(track.massSolar >= 10 ? 1 : 2)} M⊙`;
     }
     for (const chip of els.evoMassChips) {
       const cm = Number.parseFloat(chip.dataset.evoMass || '1');
@@ -795,7 +795,7 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
       ctx.font = '600 11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
       ctx.fillStyle = isNight ? '#fca5a5' : (isLight ? '#6d28d9' : '#e9d5ff');
       const turnoffText = `Turnoff ($${iso.turnoff.massSolar.toFixed(2)}\\,M_\\odot$)`;
-      const estW = Math.max(118, ctx.measureText(`Turnoff (${iso.turnoff.massSolar.toFixed(2)} M☉)`).width + 8);
+      const estW = Math.max(118, ctx.measureText(`Turnoff (${iso.turnoff.massSolar.toFixed(2)} M⊙)`).width + 8);
       const minLx = pad.left + 8;
       const maxLx = pad.left + plotW - 8;
       let toAlign = isCompact ? 'right' : 'left';

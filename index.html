@@ -8,8 +8,8 @@
   <title>สมบัติของดาวฤกษ์ — Stellar Properties Lab</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles/tokens.css?v=58">
-  <link rel="stylesheet" href="styles/main.css?v=58">
+  <link rel="stylesheet" href="styles/tokens.css?v=59">
+  <link rel="stylesheet" href="styles/main.css?v=59">
   <link rel="stylesheet" href="./share/aurora-shell.css?v=10">
 </head>
 <body>
@@ -138,7 +138,7 @@
           </label>
           <div class="sp-glossary-row" role="group" aria-label="คลังคำศัพท์ดาราศาสตร์">
             <button type="button" class="sp-term-chip" data-term="Teff" aria-expanded="false">Teff</button>
-            <button type="button" class="sp-term-chip" data-term="Luminosity" aria-expanded="false">L☉</button>
+            <button type="button" class="sp-term-chip" data-term="Luminosity" aria-expanded="false">L⊙</button>
             <button type="button" class="sp-term-chip" data-term="ApparentMag" aria-expanded="false">m</button>
             <button type="button" class="sp-term-chip" data-term="AbsoluteMag" aria-expanded="false">M</button>
             <button type="button" class="sp-term-chip" data-term="ColorIndex" aria-expanded="false">B−V</button>
@@ -195,8 +195,8 @@
 
               <div class="slider-row">
                 <div class="slider-header">
-                  <label for="radiusLogSlider">รัศมีดาว <span data-tex-inline="R\ (R_\odot)"><i>R</i> (<i>R</i><sub>☉</sub>)</span></label>
-                  <output id="radiusOut" for="radiusLogSlider">1.000 R☉</output>
+                  <label for="radiusLogSlider">รัศมีดาว <span data-tex-inline="R\ (R_\odot)"><i>R</i> (<i>R</i><sub>⊙</sub>)</span></label>
+                  <output id="radiusOut" for="radiusLogSlider">1.000 R⊙</output>
                 </div>
                 <input id="radiusLogSlider" name="radiusLogSlider" class="slider-input" type="range" min="-2.301" max="3.000" step="0.005" value="0">
               </div>
@@ -277,7 +277,7 @@
                   <div id="roLogG" class="readout-tile-val"></div>
                 </div>
                 <div class="readout-tile">
-                  <div class="readout-tile-label">ความหนาแน่น <span data-tex-inline="\bar{\rho}/\bar{\rho}_\odot">ρ/ρ☉</span></div>
+                  <div class="readout-tile-label">ความหนาแน่น <span data-tex-inline="\bar{\rho}/\bar{\rho}_\odot">ρ/ρ⊙</span></div>
                   <div id="roDensity" class="readout-tile-val"></div>
                 </div>
               </div>
@@ -360,15 +360,15 @@
             <div id="hrFutureSunDrawer" class="hr-drawer" hidden>
               <div class="hr-evo-presets" role="group" aria-label="มวลตั้งต้นตัวอย่าง">
                 <span class="hr-evo-presets-label">มวลตั้งต้น:</span>
-                <button type="button" class="chip-toggle hr-evo-mass-chip" data-evo-mass="0.05" aria-pressed="false">0.05 M<sub>☉</sub></button>
-                <button type="button" class="chip-toggle hr-evo-mass-chip" data-evo-mass="1" aria-pressed="true">1 M<sub>☉</sub></button>
-                <button type="button" class="chip-toggle hr-evo-mass-chip" data-evo-mass="15" aria-pressed="false">15 M<sub>☉</sub></button>
-                <button type="button" class="chip-toggle hr-evo-mass-chip" data-evo-mass="30" aria-pressed="false">30 M<sub>☉</sub></button>
+                <button type="button" class="chip-toggle hr-evo-mass-chip" data-evo-mass="0.05" aria-pressed="false">0.05 M<sub>⊙</sub></button>
+                <button type="button" class="chip-toggle hr-evo-mass-chip" data-evo-mass="1" aria-pressed="true">1 M<sub>⊙</sub></button>
+                <button type="button" class="chip-toggle hr-evo-mass-chip" data-evo-mass="15" aria-pressed="false">15 M<sub>⊙</sub></button>
+                <button type="button" class="chip-toggle hr-evo-mass-chip" data-evo-mass="30" aria-pressed="false">30 M<sub>⊙</sub></button>
               </div>
               <div class="slider-row">
                 <div class="slider-header">
-                  <label for="hrEvoMassSlider">มวลตั้งต้น (<i>M</i> / <i>M</i><sub>☉</sub>)</label>
-                  <output id="hrEvoMassOut" for="hrEvoMassSlider">1.00 M☉</output>
+                  <label for="hrEvoMassSlider">มวลตั้งต้น (<i>M</i> / <i>M</i><sub>⊙</sub>)</label>
+                  <output id="hrEvoMassOut" for="hrEvoMassSlider">1.00 M⊙</output>
                 </div>
                 <input id="hrEvoMassSlider" name="hrEvoMassSlider" class="slider-input" type="range" min="-1.301" max="1.602" step="0.005" value="0">
               </div>
@@ -404,7 +404,7 @@
                     </thead>
                     <tbody id="hrEndpointsTableBody"></tbody>
                   </table>
-                  <p id="hrRedDwarfNote" class="hr-red-dwarf-note" hidden>ช่วง 0.08–0.8 M<sub>☉</sub>: ดาวแคระแดง (&lt; 0.35 M<sub>☉</sub>) พาความร้อนทั่วทั้งดวง ส่วนดาวแคระแดง/ส้มมวลน้อย (0.35–0.8 M<sub>☉</sub>) มีอายุขัยยาวนานกว่าอายุเอกภพปัจจุบัน ตามแบบจำลองทฤษฎีจะร้อนขึ้นเป็นดาวแคระน้ำเงินก่อนจบเป็นดาวแคระขาวแกนฮีเลียม</p>
+                  <p id="hrRedDwarfNote" class="hr-red-dwarf-note" hidden>ช่วง 0.08–0.8 M<sub>⊙</sub>: ดาวแคระแดง (&lt; 0.35 M<sub>⊙</sub>) พาความร้อนทั่วทั้งดวง ส่วนดาวแคระแดง/ส้มมวลน้อย (0.35–0.8 M<sub>⊙</sub>) มีอายุขัยยาวนานกว่าอายุเอกภพปัจจุบัน ตามแบบจำลองทฤษฎีจะร้อนขึ้นเป็นดาวแคระน้ำเงินก่อนจบเป็นดาวแคระขาวแกนฮีเลียม</p>
                 </div>
               </details>
             </div>
@@ -477,8 +477,8 @@
 
               <div class="slider-row">
                 <div class="slider-header">
-                  <label for="bbRadius2LogSlider">รัศมีดาวเทียบ <span data-tex-inline="R_2\ (R_\odot)"><i>R</i><sub>2</sub> (<i>R</i><sub>☉</sub>)</span></label>
-                  <output id="bbRadius2Out" for="bbRadius2LogSlider">1.00 R☉</output>
+                  <label for="bbRadius2LogSlider">รัศมีดาวเทียบ <span data-tex-inline="R_2\ (R_\odot)"><i>R</i><sub>2</sub> (<i>R</i><sub>⊙</sub>)</span></label>
+                  <output id="bbRadius2Out" for="bbRadius2LogSlider">1.00 R⊙</output>
                 </div>
                 <input id="bbRadius2LogSlider" name="bbRadius2LogSlider" class="slider-input" type="range" min="-2.0" max="2.7" step="0.01" value="0">
               </div>
@@ -493,8 +493,8 @@
                 </div>
                 <div class="slider-row">
                   <div class="slider-header">
-                    <label for="bbRadius3LogSlider">รัศมีดาว Z <span data-tex-inline="R_3\ (R_\odot)"><i>R</i><sub>3</sub> (<i>R</i><sub>☉</sub>)</span></label>
-                    <output id="bbRadius3Out" for="bbRadius3LogSlider">1.00 R☉</output>
+                    <label for="bbRadius3LogSlider">รัศมีดาว Z <span data-tex-inline="R_3\ (R_\odot)"><i>R</i><sub>3</sub> (<i>R</i><sub>⊙</sub>)</span></label>
+                    <output id="bbRadius3Out" for="bbRadius3LogSlider">1.00 R⊙</output>
                   </div>
                   <input id="bbRadius3LogSlider" name="bbRadius3LogSlider" class="slider-input" type="range" min="-2.0" max="2.7" step="0.01" value="0">
                 </div>
@@ -559,7 +559,7 @@
             <div id="binSn1aBar" class="sn1a-bar" hidden>
               <div class="sn1a-head">
                 <div class="sn1a-mass-wrap">
-                  <span id="binWdMassOut" class="sn1a-mass-label"><i>M</i><sub>WD</sub> = 1.320 <i>M</i><sub>☉</sub> / 1.44 <i>M</i><sub>☉</sub> (ขีดจำกัดจันทรเศขร)</span>
+                  <span id="binWdMassOut" class="sn1a-mass-label"><i>M</i><sub>WD</sub> = 1.320 <i>M</i><sub>⊙</sub> / 1.44 <i>M</i><sub>⊙</sub> (ขีดจำกัดจันทรเศขร)</span>
                   <div class="sn1a-meter" aria-hidden="true">
                     <div id="binWdMassBarFill" class="sn1a-meter-fill" style="width: 91.7%;"></div>
                   </div>
@@ -596,11 +596,11 @@
                   <input id="binIncSlider" name="binIncSlider" class="slider-input" type="range" min="0" max="90" step="0.5" value="88">
                 </div>
                 <div class="slider-row">
-                  <div class="slider-header"><label for="binSepSlider">ระยะห่าง <span data-tex-inline="a\ (R_\odot)"><i>a</i> (<i>R</i><sub>☉</sub>)</span></label><output id="binSepOut">10.0 R☉</output></div>
+                  <div class="slider-header"><label for="binSepSlider">ระยะห่าง <span data-tex-inline="a\ (R_\odot)"><i>a</i> (<i>R</i><sub>⊙</sub>)</span></label><output id="binSepOut">10.0 R⊙</output></div>
                   <input id="binSepSlider" name="binSepSlider" class="slider-input" type="range" min="3.5" max="30" step="0.2" value="10.0">
                 </div>
                 <div class="slider-row">
-                  <div class="slider-header"><label for="binM1Slider"><span data-tex-inline="M_1\ (M_\odot)"><i>M</i><sub>1</sub> (<i>M</i><sub>☉</sub>)</span></label><output id="binM1Out">2.0 M☉</output></div>
+                  <div class="slider-header"><label for="binM1Slider"><span data-tex-inline="M_1\ (M_\odot)"><i>M</i><sub>1</sub> (<i>M</i><sub>⊙</sub>)</span></label><output id="binM1Out">2.0 M⊙</output></div>
                   <input id="binM1Slider" name="binM1Slider" class="slider-input" type="range" min="0.5" max="15.0" step="0.1" value="2.0">
                 </div>
               </div>
@@ -613,11 +613,11 @@
                     <input id="binQSlider" name="binQSlider" class="slider-input" type="range" min="0.15" max="1.0" step="0.05" value="0.50">
                   </div>
                   <div class="slider-row">
-                    <div class="slider-header"><label for="binR1Slider"><span data-tex-inline="R_1\ (R_\odot)"><i>R</i><sub>1</sub> (<i>R</i><sub>☉</sub>)</span></label><output id="binR1Out">2.0 R☉</output></div>
+                    <div class="slider-header"><label for="binR1Slider"><span data-tex-inline="R_1\ (R_\odot)"><i>R</i><sub>1</sub> (<i>R</i><sub>⊙</sub>)</span></label><output id="binR1Out">2.0 R⊙</output></div>
                     <input id="binR1Slider" name="binR1Slider" class="slider-input" type="range" min="0.02" max="6.0" step="0.02" value="2.0">
                   </div>
                   <div class="slider-row">
-                    <div class="slider-header"><label for="binR2Slider"><span data-tex-inline="R_2\ (R_\odot)"><i>R</i><sub>2</sub> (<i>R</i><sub>☉</sub>)</span></label><output id="binR2Out">1.0 R☉</output></div>
+                    <div class="slider-header"><label for="binR2Slider"><span data-tex-inline="R_2\ (R_\odot)"><i>R</i><sub>2</sub> (<i>R</i><sub>⊙</sub>)</span></label><output id="binR2Out">1.0 R⊙</output></div>
                     <input id="binR2Slider" name="binR2Slider" class="slider-input" type="range" min="0.3" max="5.0" step="0.1" value="1.0">
                   </div>
                   <div class="slider-row">
@@ -688,7 +688,7 @@
                 <h2 class="lab-card-title">มวล–กำลังส่องสว่าง &amp; อายุขัย</h2>
                 <div class="field-grid">
                   <label class="field-label">
-                    <span class="field-label-text">มวล <span data-tex-inline="M\ (M_\odot)"><i>M</i> (<i>M</i><sub>☉</sub>)</span></span>
+                    <span class="field-label-text">มวล <span data-tex-inline="M\ (M_\odot)"><i>M</i> (<i>M</i><sub>⊙</sub>)</span></span>
                     <input id="labMassSolar" name="labMassSolar" class="field-input" type="number" step="0.05" min="0.08" max="120" value="1.00">
                   </label>
                   <label class="field-label">
@@ -874,11 +874,11 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td>อุณหภูมิยังผลดวงอาทิตย์ (<span data-tex-inline="T_{\mathrm{eff},\odot}"><i>T</i><sub>eff,☉</sub></span>)</td><td><span data-tex-inline="5772\ \mathrm{K}">5,772 K</span></td></tr>
-            <tr><td>กำลังส่องสว่างดวงอาทิตย์ (<span data-tex-inline="L_\odot"><i>L</i><sub>☉</sub></span>)</td><td><span data-tex-inline="3.828 \times 10^{26}\ \mathrm{W}">3.828 × 10<sup>26</sup> W</span></td></tr>
-            <tr><td>รัศมีดวงอาทิตย์ (<span data-tex-inline="R_\odot"><i>R</i><sub>☉</sub></span>)</td><td><span data-tex-inline="6.957 \times 10^{8}\ \mathrm{m}">6.957 × 10<sup>8</sup> m</span></td></tr>
-            <tr><td>มวลดวงอาทิตย์ (<span data-tex-inline="M_\odot"><i>M</i><sub>☉</sub></span>)</td><td><span data-tex-inline="1.9884 \times 10^{30}\ \mathrm{kg}">1.9884 × 10<sup>30</sup> kg</span></td></tr>
-            <tr><td>โชติมาตรโบโลเมตริก (<span data-tex-inline="M_{\mathrm{bol},\odot}"><i>M</i><sub>bol,☉</sub></span>)</td><td><span data-tex-inline="4.74\ \mathrm{mag}">4.74 mag</span></td></tr>
+            <tr><td>อุณหภูมิยังผลดวงอาทิตย์ (<span data-tex-inline="T_{\mathrm{eff},\odot}"><i>T</i><sub>eff,⊙</sub></span>)</td><td><span data-tex-inline="5772\ \mathrm{K}">5,772 K</span></td></tr>
+            <tr><td>กำลังส่องสว่างดวงอาทิตย์ (<span data-tex-inline="L_\odot"><i>L</i><sub>⊙</sub></span>)</td><td><span data-tex-inline="3.828 \times 10^{26}\ \mathrm{W}">3.828 × 10<sup>26</sup> W</span></td></tr>
+            <tr><td>รัศมีดวงอาทิตย์ (<span data-tex-inline="R_\odot"><i>R</i><sub>⊙</sub></span>)</td><td><span data-tex-inline="6.957 \times 10^{8}\ \mathrm{m}">6.957 × 10<sup>8</sup> m</span></td></tr>
+            <tr><td>มวลดวงอาทิตย์ (<span data-tex-inline="M_\odot"><i>M</i><sub>⊙</sub></span>)</td><td><span data-tex-inline="1.9884 \times 10^{30}\ \mathrm{kg}">1.9884 × 10<sup>30</sup> kg</span></td></tr>
+            <tr><td>โชติมาตรโบโลเมตริก (<span data-tex-inline="M_{\mathrm{bol},\odot}"><i>M</i><sub>bol,⊙</sub></span>)</td><td><span data-tex-inline="4.74\ \mathrm{mag}">4.74 mag</span></td></tr>
             <tr><td>ค่าคงที่สเตฟาน–โบลต์ซมันน์ (<span data-tex-inline="\sigma">σ</span>)</td><td><span data-tex-inline="5.6704 \times 10^{-8}\ \mathrm{W\,m^{-2}\,K^{-4}}">5.6704 × 10<sup>−8</sup> W·m<sup>−2</sup>·K<sup>−4</sup></span></td></tr>
             <tr><td>ค่าคงที่วีน (<span data-tex-inline="b"><i>b</i></span>)</td><td><span data-tex-inline="2.8978 \times 10^{-3}\ \mathrm{m\cdot K}">2.8978 × 10<sup>−3</sup> m·K</span></td></tr>
             <tr><td>ระยะ 1 พาร์เซก (<span data-tex-inline="1\ \mathrm{pc}">1 pc</span>)</td><td><span data-tex-inline="3.2616\ \mathrm{ly} = 206{,}265\ \mathrm{AU}">3.2616 ly = 206,265 AU</span></td></tr>
@@ -944,10 +944,10 @@
   </div>
 
   <script defer src="./share/tooltip.js?v=10"></script>
-  <script type="module" src="js/app.js?v=58"></script>
+  <script type="module" src="js/app.js?v=59"></script>
   <script type="module">
     import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js?v=10';
-    import { GLOSSARY_TERMS } from './js/data/glossary.js?v=58';
+    import { GLOSSARY_TERMS } from './js/data/glossary.js?v=59';
 
     const root = document.documentElement;
     const colorBtn = document.getElementById('ggColorModeBtn');

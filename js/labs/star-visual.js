@@ -4,8 +4,8 @@
  * Zero-Build ES Module (Canvas 2D).
  */
 
-import { blackbodyRgb } from '../physics/radiation.js?v=58';
-import { computeAbsorptionLines } from '../physics/evolution.js?v=58';
+import { blackbodyRgb } from '../physics/radiation.js?v=59';
+import { computeAbsorptionLines } from '../physics/evolution.js?v=59';
 import { renderStar3D } from '../../share/realworld/astro-bodies-3d.js?v=10';
 
 function drawHaloText(ctx, text, x, y, fill, halo = 'rgba(6, 11, 25, 0.85)', maxWidth = undefined) {
@@ -411,12 +411,12 @@ export function drawStarPhysicalCanvas(canvas, {
       ctx.font = compact ? '600 9.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '600 11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
       drawHaloText(ctx, 'สเกลวงโคจร (3 มิติ)', lx, h * 0.22, isNight ? '#fca5a5' : '#f8fafc', 'rgba(6,11,25,0.85)', maxW);
       ctx.font = compact ? '500 9px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '500 10.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
-      drawHaloText(ctx, `R ≈ ${rAU.toFixed(2)} AU (×${radiusSolar.toFixed(0)} R☉)`, lx, h * 0.41, isNight ? '#fca5a5' : '#e2e8f0', 'rgba(6,11,25,0.85)', maxW);
+      drawHaloText(ctx, `R ≈ ${rAU.toFixed(2)} AU (×${radiusSolar.toFixed(0)} R⊙)`, lx, h * 0.41, isNight ? '#fca5a5' : '#e2e8f0', 'rgba(6,11,25,0.85)', maxW);
       drawHaloText(ctx, '--- พุธ 0.39 • โลก 1.0 • อังคาร 1.52 AU', lx, h * 0.60, isNight ? '#f87171' : '#cbd5e1', 'rgba(6,11,25,0.85)', maxW);
       const orbStatus = getGiantOrbitStatus(rAU);
       drawHaloText(ctx, orbStatus.text, lx, h * 0.79, isNight ? '#fca5a5' : orbStatus.color, 'rgba(6,11,25,0.85)', maxW);
     } else {
-      const refLabel = radiusSolar < 0.05 ? 'โลก (1 R⊕)' : 'ดวงอาทิตย์ (1 R☉)';
+      const refLabel = radiusSolar < 0.05 ? 'โลก (1 R⊕)' : 'ดวงอาทิตย์ (1 R⊙)';
       const refRatio = radiusSolar < 0.05 ? radiusSolar / 0.00916 : radiusSolar;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
@@ -460,7 +460,7 @@ export function drawStarPhysicalCanvas(canvas, {
     refR = Math.max(5, Math.min(maxR, (1 / maxLog) * maxR * 0.9));
   } else if (rSun <= 15) {
     // Compare with Sun (1 R_sun)
-    refLabel = 'ดวงอาทิตย์ (1 R☉)';
+    refLabel = 'ดวงอาทิตย์ (1 R⊙)';
     refRatio = rSun;
     const norm = Math.max(1, rSun);
     starR = Math.max(6, Math.min(maxR, Math.pow(rSun / norm, 0.45) * maxR * 0.95));
@@ -501,7 +501,7 @@ export function drawStarPhysicalCanvas(canvas, {
     ctx.fillText(`สเกลวงโคจร`, lx, h * 0.22, maxW);
     ctx.font = compact ? '500 9px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '500 10.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
     ctx.fillStyle = isNight ? '#fca5a5' : '#e2e8f0';
-    ctx.fillText(`R ≈ ${rAU.toFixed(2)} AU (×${rSun.toFixed(0)} R☉)`, lx, h * 0.41, maxW);
+    ctx.fillText(`R ≈ ${rAU.toFixed(2)} AU (×${rSun.toFixed(0)} R⊙)`, lx, h * 0.41, maxW);
     ctx.fillStyle = isNight ? '#f87171' : '#cbd5e1';
     ctx.fillText('--- พุธ 0.39 • โลก 1.0 • อังคาร 1.52 AU', lx, h * 0.60, maxW);
     const orbStatus = getGiantOrbitStatus(rAU);
