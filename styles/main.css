@@ -3354,6 +3354,10 @@ html[data-color-mode="light"]:not(.dark) .gg-embed-open-full {
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
 }
 html.gg-embed-mode .gg-embed-open-full { display: inline-flex !important; }
+html.gg-embed-mode .lab-subbar,
+html.gg-embed-mode .trainer-subbar {
+  padding-right: 118px !important;
+}
 html.gg-embed-mode header.app-header,
 html.gg-embed-mode #controlSidebar,
 html.gg-embed-mode .gg-aurora-sidebar,

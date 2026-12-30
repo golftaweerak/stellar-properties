@@ -2,7 +2,7 @@
  * Lab 2: Interactive H-R Diagram, Future Sun T_eq & Cluster Turnoff Isochrone.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=68';
+import { CONSTANTS } from '../physics/constants.js?v=69';
 import {
   luminositySolar,
   radiusSolarFromLT,
@@ -11,11 +11,11 @@ import {
   bvFromTemp,
   tempFromBV,
   bolometricCorrectionApprox,
-} from '../physics/radiation.js?v=68';
+} from '../physics/radiation.js?v=69';
 import {
   bolometricMagnitudeFromL,
   luminositySolarFromMbol,
-} from '../physics/photometry.js?v=68';
+} from '../physics/photometry.js?v=69';
 import {
   massFromLuminositySolar,
   mainSequenceLifetimeGyr,
@@ -29,16 +29,16 @@ import {
   generateMassEvolutionTrack,
   classifyHrStar,
   estimateStellarStructure,
-} from '../physics/evolution.js?v=68';
-import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=68';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=68';
+} from '../physics/evolution.js?v=69';
+import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=69';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=69';
 import {
   getVisualMode,
   applyNightVisionCanvasFilter,
   drawStarPhysicalCanvas,
   drawAbsorptionStrip,
-} from './star-visual.js?v=68';
-import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=68';
+} from './star-visual.js?v=69';
+import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=69';
 
 function formatCompact(v) {
   if (!Number.isFinite(v)) return '—';
