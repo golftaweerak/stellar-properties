@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'stellar-';
-const CACHE_NAME = 'stellar-properties-v60';
+const CACHE_NAME = 'stellar-properties-v61';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -67,9 +67,8 @@ self.addEventListener('install', (event) => {
           }
         }),
       );
-    }),
+    }).then(() => self.skipWaiting()),
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {

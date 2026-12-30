@@ -1,4 +1,4 @@
-import { CONSTANTS } from './physics/constants.js?v=60';
+import { CONSTANTS } from './physics/constants.js?v=61';
 import {
   wienPeakNm,
   stefanBoltzmannFlux,
@@ -6,30 +6,30 @@ import {
   luminositySolar,
   blackbodyRgb,
   bolometricCorrectionApprox,
-} from './physics/radiation.js?v=60';
+} from './physics/radiation.js?v=61';
 import {
   parallaxFromDistance,
   pcToLy,
   observedFluxFromSolar,
   apparentMagnitude,
   bolometricMagnitudeFromL,
-} from './physics/photometry.js?v=60';
-import { estimateStellarStructure } from './physics/evolution.js?v=60';
-import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=60';
-import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=60';
+} from './physics/photometry.js?v=61';
+import { estimateStellarStructure } from './physics/evolution.js?v=61';
+import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=61';
+import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=61';
 import {
   renderInlineTex,
   renderRichMath,
   formatNumberTex,
   renderStaticMathLabels,
   onKatexReady,
-} from './math-render.js?v=60';
-import { createBlackbodyLab } from './labs/blackbody-lab.js?v=60';
-import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=60';
-import { createBinaryLab } from './labs/binary-lab.js?v=60';
-import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=60';
-import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=60';
-import { createTrainerUI } from './ui/trainer.js?v=60';
+} from './math-render.js?v=61';
+import { createBlackbodyLab } from './labs/blackbody-lab.js?v=61';
+import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=61';
+import { createBinaryLab } from './labs/binary-lab.js?v=61';
+import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=61';
+import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=61';
+import { createTrainerUI } from './ui/trainer.js?v=61';
 import { disposeAstroBodies3D } from '../share/realworld/astro-bodies-3d.js?v=10';
 import { bindSimInteractListeners } from '../share/sim-gamification.js?v=10';
 import { parseSimBridgeParams, initBridgeMessenger } from '../share/sim-bridge.js?v=10';
@@ -324,21 +324,28 @@ function toggleSidebar(forceOpen = null) {
 }
 
 function toggleNightVision(forceState = null) {
-  if (dom.nightVisionBtn?.getAttribute('data-disable-night-vision') === 'true') {
-    state.nightVision = false;
-    document.documentElement.removeAttribute('data-theme');
-    dom.nightVisionBtn?.setAttribute('aria-pressed', 'false');
-    return;
+  const root = document.documentElement;
+  root.classList.add('gg-theme-switching');
+  try {
+    if (dom.nightVisionBtn?.getAttribute('data-disable-night-vision') === 'true') {
+      state.nightVision = false;
+      root.removeAttribute('data-theme');
+      dom.nightVisionBtn?.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    state.nightVision = forceState === null ? !state.nightVision : Boolean(forceState);
+    if (state.nightVision) {
+      root.setAttribute('data-theme', 'night-vision');
+    } else {
+      root.removeAttribute('data-theme');
+    }
+    try { localStorage.setItem('gg_night_vision', state.nightVision ? '1' : '0'); } catch (_e) {}
+    dom.nightVisionBtn?.setAttribute('aria-pressed', String(state.nightVision));
+    updateAll();
+  } finally {
+    void root.offsetHeight;
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('gg-theme-switching')));
   }
-  state.nightVision = forceState === null ? !state.nightVision : Boolean(forceState);
-  if (state.nightVision) {
-    document.documentElement.setAttribute('data-theme', 'night-vision');
-  } else {
-    document.documentElement.removeAttribute('data-theme');
-  }
-  try { localStorage.setItem('gg_night_vision', state.nightVision ? '1' : '0'); } catch (_e) {}
-  dom.nightVisionBtn?.setAttribute('aria-pressed', String(state.nightVision));
-  updateAll();
 }
 
 async function toggleFullscreen(forceExit = false) {
