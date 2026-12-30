@@ -3,14 +3,14 @@
  * Generates reproducible randomized problems whose answers are computed live from js/physics/.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=69';
-import { mulberry32 } from '../physics/sandbox.js?v=69';
+import { CONSTANTS } from '../physics/constants.js?v=70';
+import { mulberry32 } from '../physics/sandbox.js?v=70';
 import {
   wienPeakNm,
   luminositySolar,
   radiusSolarFromLT,
   planckFluxRatio,
-} from '../physics/radiation.js?v=69';
+} from '../physics/radiation.js?v=70';
 import {
   distanceFromParallax,
   pcToLy,
@@ -19,13 +19,13 @@ import {
   distanceFromModulus,
   bolometricMagnitude,
   luminositySolarFromMbol,
-} from '../physics/photometry.js?v=69';
+} from '../physics/photometry.js?v=70';
 import {
   massLuminositySolar,
   mainSequenceLifetimeGyr,
   planetaryEquilibriumTemp,
-} from '../physics/evolution.js?v=69';
-import { inverseBinaryMassSin3i } from '../physics/binary.js?v=69';
+} from '../physics/evolution.js?v=70';
+import { inverseBinaryMassSin3i } from '../physics/binary.js?v=70';
 
 export const DRILL_TIERS = Object.freeze([
   { id: 'ipst', labelTh: 'แนวคิดหลัก' },
