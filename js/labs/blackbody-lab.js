@@ -2,7 +2,7 @@
  * Lab 1: Blackbody, Wien Displacement & Planck Spectrum Explorer.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=59';
+import { CONSTANTS } from '../physics/constants.js?v=60';
 import {
   UBV_BANDS,
   planckRadiance,
@@ -15,9 +15,9 @@ import {
   samplePlanckSpectrum,
   blackbodyRgb,
   bvFromTemp,
-} from '../physics/radiation.js?v=59';
-import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=59';
-import { renderInlineTex, renderRichMath, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=59';
+} from '../physics/radiation.js?v=60';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=60';
+import { renderInlineTex, renderRichMath, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=60';
 
 export function resizeCanvasHiDpi(canvas) {
   if (!canvas) return null;
@@ -142,7 +142,7 @@ export function createBlackbodyLab({ getState, setState }) {
     if (metaEl) {
       renderRichMath(
         metaEl,
-        `${labelPrefix}: $${Math.round(tempK).toLocaleString('en-US')}\\ \\mathrm{K}$ • $${formatNumberTex(radiusSolar, 'R_\\odot', 3)}$ • $\\lambda_{\\max} = ${wienPeakNm(tempK).toFixed(0)}\\ \\mathrm{nm}$ • $L = ${formatNumberTex(lumSol, 'L_\\odot', 3)}$ • $F = ${formatNumberTex(flux, '\\mathrm{W/m^2}', 2)}$ ($${formatNumberTex(fluxRatio, 'F_\\odot', 2)}$)`,
+        `${labelPrefix}: $${Math.round(tempK).toLocaleString('en-US')}\\ \\mathrm{K}$ • $${formatNumberTex(radiusSolar, 'R_\\odot', 3)}$ • $\\lambda_{\\max} = ${wienPeakNm(tempK).toFixed(0)}\\ \\mathrm{nm}$ • $L = ${formatNumberTex(lumSol, 'L_\\odot', 3)}$ • $F = ${formatNumberTex(flux, '\\mathrm{W/m}^2', 2)}$ ($${formatNumberTex(fluxRatio, 'F_\\odot', 2)}$)`,
       );
     }
     if (bvEl) {

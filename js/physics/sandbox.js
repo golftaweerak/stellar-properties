@@ -3,7 +3,7 @@
  * Pure ES6 module with zero DOM dependencies.
  */
 
-import { CONSTANTS, assertFinite } from './constants.js?v=59';
+import { CONSTANTS, assertFinite } from './constants.js?v=60';
 
 /**
  * Deterministic 32-bit PRNG (Mulberry32) for reproducible noisy datasets.
@@ -122,7 +122,7 @@ export const SANDBOX_DATASETS = Object.freeze([
     id: 'stefan-radius',
     seed: 201508,
     titleTh: 'ชุดที่ 1: ค่าคงที่สเตฟาน–โบลต์ซมันน์จากสเปกตรัมดาว',
-    subtitleTh: 'ความสัมพันธ์ $F = \\sigma T_{\\mathrm{eff}}^4$ เมื่อ $x = T^4 / 10^{16}\\ (\\mathrm{K}^4)$ และ $y = F / 10^8\\ (\\mathrm{W/m^2})$',
+    subtitleTh: 'ความสัมพันธ์ $F = \\sigma T_{\\mathrm{eff}}^4$ เมื่อ $x = T^4 / 10^{16}\\ (\\mathrm{K}^4)$ และ $y = F / 10^8\\ (\\mathrm{W/m}^2)$',
     xLabel: '$x = T_{\\mathrm{eff}}^4 / 10^{16}\\ (\\mathrm{K}^4)$',
     yLabel: '$y = F / 10^8\\ (\\mathrm{W\\,m^{-2}})$',
     xs: [0.05, 0.12, 0.25, 0.45, 0.72, 1.05, 1.45, 1.90],

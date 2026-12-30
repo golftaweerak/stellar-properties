@@ -1,4 +1,4 @@
-import { CONSTANTS } from './physics/constants.js?v=59';
+import { CONSTANTS } from './physics/constants.js?v=60';
 import {
   wienPeakNm,
   stefanBoltzmannFlux,
@@ -6,30 +6,30 @@ import {
   luminositySolar,
   blackbodyRgb,
   bolometricCorrectionApprox,
-} from './physics/radiation.js?v=59';
+} from './physics/radiation.js?v=60';
 import {
   parallaxFromDistance,
   pcToLy,
   observedFluxFromSolar,
   apparentMagnitude,
   bolometricMagnitudeFromL,
-} from './physics/photometry.js?v=59';
-import { estimateStellarStructure } from './physics/evolution.js?v=59';
-import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=59';
-import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=59';
+} from './physics/photometry.js?v=60';
+import { estimateStellarStructure } from './physics/evolution.js?v=60';
+import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=60';
+import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=60';
 import {
   renderInlineTex,
   renderRichMath,
   formatNumberTex,
   renderStaticMathLabels,
   onKatexReady,
-} from './math-render.js?v=59';
-import { createBlackbodyLab } from './labs/blackbody-lab.js?v=59';
-import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=59';
-import { createBinaryLab } from './labs/binary-lab.js?v=59';
-import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=59';
-import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=59';
-import { createTrainerUI } from './ui/trainer.js?v=59';
+} from './math-render.js?v=60';
+import { createBlackbodyLab } from './labs/blackbody-lab.js?v=60';
+import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=60';
+import { createBinaryLab } from './labs/binary-lab.js?v=60';
+import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=60';
+import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=60';
+import { createTrainerUI } from './ui/trainer.js?v=60';
 import { disposeAstroBodies3D } from '../share/realworld/astro-bodies-3d.js?v=10';
 import { bindSimInteractListeners } from '../share/sim-gamification.js?v=10';
 import { parseSimBridgeParams, initBridgeMessenger } from '../share/sim-bridge.js?v=10';
@@ -213,10 +213,10 @@ function updateReadoutsAndIdentity() {
   renderInlineTex(dom.hudMbol, `${mBol.toFixed(2)}\\ \\mathrm{mag}`);
 
   renderInlineTex(dom.roLumSi, formatNumberTex(lWatts, '\\mathrm{W}', 3));
-  renderInlineTex(dom.roSurfFlux, formatNumberTex(surfFlux, '\\mathrm{W/m^2}', 3));
+  renderInlineTex(dom.roSurfFlux, formatNumberTex(surfFlux, '\\mathrm{W/m}^2', 3));
   renderInlineTex(dom.roRadiusSi, formatNumberTex(state.radiusSolar * CONSTANTS.R_SUN, '\\mathrm{m}', 3));
   renderInlineTex(dom.roDistLy, `${distLy.toFixed(1)}\\ \\mathrm{ly}\\ (${parallax.toFixed(3)}'')`);
-  renderInlineTex(dom.roObsFlux, formatNumberTex(obsFlux, '\\mathrm{W/m^2}', 3));
+  renderInlineTex(dom.roObsFlux, formatNumberTex(obsFlux, '\\mathrm{W/m}^2', 3));
   renderInlineTex(dom.roAppMbol, `${appMbol.toFixed(2)}\\ \\mathrm{mag}`);
   if (dom.roAbsMv) renderInlineTex(dom.roAbsMv, `${absMv.toFixed(2)}\\ \\mathrm{mag}`);
   if (dom.roAppMv) renderInlineTex(dom.roAppMv, `${appMv.toFixed(2)}\\ \\mathrm{mag}`);

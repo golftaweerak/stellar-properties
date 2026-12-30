@@ -3317,3 +3317,12 @@ html[data-color-mode="light"]:not([data-theme="night-vision"]) .bb-radiance-note
   color: #334155;
   border-top-color: rgba(15, 23, 42, 0.12);
 }
+
+/* Inline scrollable lab switcher inside .gg-sidebar-body (matches lunar-phases) */
+.gg-lab-switcher-slot {
+  margin-top: 14px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+  background: transparent;
+}
