@@ -4,9 +4,9 @@
  * Zero-Build ES Module (Canvas 2D).
  */
 
-import { blackbodyRgb } from '../physics/radiation.js?v=66';
-import { computeAbsorptionLines } from '../physics/evolution.js?v=66';
-import { renderStar3D } from '../../share/realworld/astro-bodies-3d.js?v=11';
+import { blackbodyRgb } from '../physics/radiation.js?v=67';
+import { computeAbsorptionLines } from '../physics/evolution.js?v=67';
+import { renderStar3D } from '../../share/realworld/astro-bodies-3d.js?v=12';
 
 function drawHaloText(ctx, text, x, y, fill, halo = 'rgba(6, 11, 25, 0.85)', maxWidth = undefined) {
   ctx.save();
@@ -381,7 +381,7 @@ export function drawStarPhysicalCanvas(canvas, {
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.font = compact ? '600 9.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '600 11.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
-      drawHaloText(ctx, 'โครงสร้างภายในดาวฤกษ์ (3 มิติ)', labelX, compact ? h * 0.19 : h * 0.20, isNight ? '#fca5a5' : '#f8fafc', 'rgba(6,11,25,0.85)', maxTextW);
+      drawHaloText(ctx, 'โครงสร้างภายในดาวฤกษ์', labelX, compact ? h * 0.19 : h * 0.20, isNight ? '#fca5a5' : '#f8fafc', 'rgba(6,11,25,0.85)', maxTextW);
       ctx.font = compact ? '500 9px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '500 10.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
       const startY = h * 0.38;
       const stepY = compact ? Math.min(18, (h - startY - 12) / Math.max(1, layers.length - 0.5)) : 20;
@@ -409,7 +409,7 @@ export function drawStarPhysicalCanvas(canvas, {
       const lx = compact ? w * 0.54 : w * 0.51;
       const maxW = Math.max(40, w - lx - 12);
       ctx.font = compact ? '600 9.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '600 11px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
-      drawHaloText(ctx, 'สเกลวงโคจร (3 มิติ)', lx, h * 0.22, isNight ? '#fca5a5' : '#f8fafc', 'rgba(6,11,25,0.85)', maxW);
+      drawHaloText(ctx, 'สเกลวงโคจร', lx, h * 0.22, isNight ? '#fca5a5' : '#f8fafc', 'rgba(6,11,25,0.85)', maxW);
       ctx.font = compact ? '500 9px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif' : '500 10.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
       drawHaloText(ctx, `R ≈ ${rAU.toFixed(2)} AU (×${radiusSolar.toFixed(0)} R⊙)`, lx, h * 0.41, isNight ? '#fca5a5' : '#e2e8f0', 'rgba(6,11,25,0.85)', maxW);
       drawHaloText(ctx, '--- พุธ 0.39 • โลก 1.0 • อังคาร 1.52 AU', lx, h * 0.60, isNight ? '#f87171' : '#cbd5e1', 'rgba(6,11,25,0.85)', maxW);
@@ -427,7 +427,7 @@ export function drawStarPhysicalCanvas(canvas, {
       if (!compact) {
         ctx.textAlign = 'right';
         ctx.font = '500 9.5px "Noto Sans Thai", "Sarabun", "Kanit", sans-serif';
-        drawHaloText(ctx, 'ลากหมุน 3 มิติ', w - 8, 8, 'rgba(148,163,184,0.82)');
+        drawHaloText(ctx, 'ลากหมุน', w - 8, 8, 'rgba(148,163,184,0.82)');
       }
     }
     if (isNight) applyNightVisionCanvasFilter(ctx, canvas);

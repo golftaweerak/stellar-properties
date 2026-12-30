@@ -2,7 +2,7 @@
  * Safe KaTeX rendering helper with inline LaTeX, rich prose splitting ($...$ / $$...$$),
  * scientific-number formatting, and graceful offline textbook HTML / plain-text fallback.
  */
-import { renderOfflineTexToHtml } from '../share/math-core.js?v=11';
+import { renderOfflineTexToHtml } from '../share/math-core.js?v=12';
 
 function hasKatex() {
   return typeof window !== 'undefined' && window.katex && typeof window.katex.render === 'function';
