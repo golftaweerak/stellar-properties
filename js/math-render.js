@@ -79,6 +79,13 @@ export function plainFallbackFromTex(texString) {
   return s;
 }
 
+export function renderLatexToHtml(texString, displayMode = false) {
+  const normalized = String(texString ?? '')
+    .replace(/\\text\{-\}/g, '−')
+    .replace(/\\!/g, '');
+  return renderOfflineTexToHtml(normalized, displayMode);
+}
+
 export function renderLatex(el, texString, displayMode = true) {
   if (!el) return;
   if (hasKatex()) {
@@ -90,8 +97,9 @@ export function renderLatex(el, texString, displayMode = true) {
     });
     return;
   }
-  if (typeof HTMLElement !== 'undefined' && el instanceof HTMLElement) {
-    el.innerHTML = renderOfflineTexToHtml(texString, displayMode);
+  if ((typeof HTMLElement !== 'undefined' && el instanceof HTMLElement) || (el && typeof el.innerHTML === 'string')) {
+    el.innerHTML = renderLatexToHtml(texString, displayMode);
+    el.classList?.add('has-offline-math');
     return;
   }
   el.textContent = plainFallbackFromTex(texString);
@@ -181,25 +189,22 @@ export function renderRichMath(el, text) {
 }
 
 export function renderStaticMathLabels(root = document) {
-  const ready = hasKatex();
   const inlineNodes = root.querySelectorAll('[data-tex-inline]');
   for (const node of inlineNodes) {
     const tex = node.getAttribute('data-tex-inline') ?? '';
-    if (ready) {
-      renderLatex(node, tex, false);
-    } else if (!node.textContent.trim()) {
-      node.textContent = plainFallbackFromTex(tex);
-    }
+    if (tex) renderLatex(node, tex, false);
   }
   const displayNodes = root.querySelectorAll('[data-tex]');
   for (const node of displayNodes) {
     const tex = node.getAttribute('data-tex') ?? '';
     const display = node.getAttribute('data-display') !== 'false';
-    if (ready) {
-      renderLatex(node, tex, display);
-    } else if (!node.textContent.trim()) {
-      node.textContent = plainFallbackFromTex(tex);
-    }
+    if (tex) renderLatex(node, tex, display);
+  }
+  const latexNodes = root.querySelectorAll('[data-latex]');
+  for (const node of latexNodes) {
+    const tex = node.getAttribute('data-latex') ?? '';
+    const display = node.getAttribute('data-latex-display') === 'true';
+    if (tex) renderLatex(node, tex, display);
   }
   const richNodes = root.querySelectorAll('[data-rich-math]');
   for (const node of richNodes) {

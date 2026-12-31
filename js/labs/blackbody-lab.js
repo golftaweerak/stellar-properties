@@ -2,7 +2,7 @@
  * Lab 1: Blackbody, Wien Displacement & Planck Spectrum Explorer.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=71';
+import { CONSTANTS } from '../physics/constants.js?v=72';
 import {
   UBV_BANDS,
   planckRadiance,
@@ -15,9 +15,9 @@ import {
   samplePlanckSpectrum,
   blackbodyRgb,
   bvFromTemp,
-} from '../physics/radiation.js?v=71';
-import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=71';
-import { renderInlineTex, renderRichMath, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=71';
+} from '../physics/radiation.js?v=72';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=72';
+import { renderInlineTex, renderRichMath, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=72';
 
 export function resizeCanvasHiDpi(canvas) {
   if (!canvas) return null;
@@ -576,6 +576,38 @@ export function createBlackbodyLab({ getState, setState }) {
           : `$T_1 = ${Math.round(appState.tempK).toLocaleString('en-US')}\\ \\mathrm{K}$ • ${isLog ? 'สเกล Log' : 'สเกลเชิงเส้น'}`;
       renderRichMath(els.hoverChip, chipText);
     }
+    // Color-matched inline series legend strip above the Planck plot
+    const legendItems = [
+      { label: spec3 ? 'X (T₁)' : 'ดาวหลัก (T₁)', color: curve1Stroke, dash: null },
+      ...(spec2 ? [{ label: spec3 ? 'Y (T₂)' : 'ดาวเทียบ (T₂)', color: curve2Stroke, dash: [5, 3] }] : []),
+      ...(spec3 ? [{ label: 'Z (T₃)', color: curve3Stroke, dash: [7, 3, 2, 3] }] : []),
+      { label: 'λmax', color: isNight ? '#ff8a65' : (isLight ? '#0369a1' : '#38bdf8'), dash: [3, 3] },
+    ];
+    ctx.save();
+    ctx.font = '600 10.5px "Sarabun", "Kanit", sans-serif';
+    ctx.textBaseline = 'middle';
+    const lGap = 14;
+    const lWidths = legendItems.map((it) => 15 + ctx.measureText(it.label).width);
+    const lTotal = lWidths.reduce((a, b) => a + b, 0) + lGap * (legendItems.length - 1);
+    let lxCur = pad.left + Math.max(0, (plotW - lTotal) * 0.5);
+    const lyCur = Math.max(12, pad.top - 14);
+    legendItems.forEach((it, idx) => {
+      ctx.save();
+      if (it.dash) ctx.setLineDash(it.dash);
+      ctx.strokeStyle = it.color;
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.moveTo(lxCur, lyCur);
+      ctx.lineTo(lxCur + 11, lyCur);
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = it.color;
+      ctx.textAlign = 'left';
+      ctx.fillText(it.label, lxCur + 15, lyCur);
+      lxCur += lWidths[idx] + lGap;
+    });
+    ctx.restore();
+
     if (isNight) {
       applyNightVisionCanvasFilter(ctx, els.canvas);
     }

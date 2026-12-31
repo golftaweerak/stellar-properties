@@ -2,7 +2,7 @@
  * Lab 2: Interactive H-R Diagram, Future Sun T_eq & Cluster Turnoff Isochrone.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=71';
+import { CONSTANTS } from '../physics/constants.js?v=72';
 import {
   luminositySolar,
   radiusSolarFromLT,
@@ -11,11 +11,11 @@ import {
   bvFromTemp,
   tempFromBV,
   bolometricCorrectionApprox,
-} from '../physics/radiation.js?v=71';
+} from '../physics/radiation.js?v=72';
 import {
   bolometricMagnitudeFromL,
   luminositySolarFromMbol,
-} from '../physics/photometry.js?v=71';
+} from '../physics/photometry.js?v=72';
 import {
   massFromLuminositySolar,
   mainSequenceLifetimeGyr,
@@ -29,16 +29,16 @@ import {
   generateMassEvolutionTrack,
   classifyHrStar,
   estimateStellarStructure,
-} from '../physics/evolution.js?v=71';
-import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=71';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=71';
+} from '../physics/evolution.js?v=72';
+import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=72';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=72';
 import {
   getVisualMode,
   applyNightVisionCanvasFilter,
   drawStarPhysicalCanvas,
   drawAbsorptionStrip,
-} from './star-visual.js?v=71';
-import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=71';
+} from './star-visual.js?v=72';
+import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=72';
 
 function formatCompact(v) {
   if (!Number.isFinite(v)) return '—';
@@ -136,7 +136,7 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
 
   function getLayout(width, height) {
     const isCompact = width < 480;
-    const pad = { top: isCompact ? 54 : 46, right: isCompact ? 18 : 26, bottom: 48, left: 74 };
+    const pad = { top: isCompact ? 68 : 62, right: isCompact ? 18 : 26, bottom: 48, left: 74 };
     const plotW = Math.max(120, width - pad.left - pad.right);
     const plotH = Math.max(120, height - pad.top - pad.bottom);
     return { isCompact, pad, plotW, plotH };
@@ -993,6 +993,54 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     }
 
     ctx.restore();
+
+    // Color-matched inline series legend strip above the H-R Diagram
+    const hrLegend = [];
+    if (labState.showMs) {
+      hrLegend.push({ label: 'ZAMS', color: isNight ? '#ff8a65' : (isLight ? '#047857' : '#34d399'), kind: 'line' });
+    }
+    if (labState.showFutureSun) {
+      const trReg = generateMassEvolutionTrack(labState.evoMassSolar).regime;
+      hrLegend.push({
+        label: 'วิวัฒนาการ',
+        color: isNight ? '#ff8a65' : (trReg.canSynthesizeHeavyElements ? (isLight ? '#b91c1c' : '#fb7185') : (isLight ? '#b45309' : '#fbbf24')),
+        kind: 'line',
+      });
+    }
+    if (labState.showIsochrone) {
+      hrLegend.push({ label: 'Isochrone', color: isNight ? '#ff5252' : (isLight ? '#6d28d9' : '#c084fc'), kind: 'line' });
+    }
+    hrLegend.push({ label: 'ดาวที่เลือก', color: ringColor, kind: 'dot' });
+    ctx.save();
+    ctx.font = '600 10px "Sarabun", "Kanit", sans-serif';
+    ctx.textBaseline = 'middle';
+    const hlGap = 12;
+    const hlWidths = hrLegend.map((it) => 13 + ctx.measureText(it.label).width);
+    const hlTotal = hlWidths.reduce((a, b) => a + b, 0) + hlGap * (hrLegend.length - 1);
+    let hlx = pad.left + Math.max(0, (plotW - hlTotal) * 0.5);
+    const hly = 14;
+    hrLegend.forEach((it, idx) => {
+      if (it.kind === 'dot') {
+        ctx.beginPath();
+        ctx.arc(hlx + 4.5, hly, 3.2, 0, Math.PI * 2);
+        ctx.strokeStyle = it.color;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = it.color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(hlx, hly);
+        ctx.lineTo(hlx + 10, hly);
+        ctx.stroke();
+      }
+      ctx.fillStyle = it.color;
+      ctx.textAlign = 'left';
+      ctx.fillText(it.label, hlx + 13, hly);
+      hlx += hlWidths[idx] + hlGap;
+    });
+    ctx.restore();
+
     if (isNight) {
       applyNightVisionCanvasFilter(ctx, els.canvas);
     }

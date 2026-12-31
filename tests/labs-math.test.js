@@ -426,15 +426,17 @@ test('v31: clean textbook math fallbacks, zero raw LaTeX/code strings in index.h
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
 
-  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v71'"));
+  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v72'"));
   assert.ok(sw.includes('share/sim-bridge.js'));
   assert.ok(sw.includes('share/realworld/physics-solvers.js'));
+  assert.ok(sw.includes('share/realworld/luminous-corona-kit.js'));
   assert.ok(sw.includes('js/data/glossary.js'));
   assert.ok(sw.includes('share/tooltip.js'));
   assert.ok(sw.includes('share/realworld/diorama-core.js'));
   assert.ok(sw.includes('share/realworld/astro-bodies-3d.js'));
+  assert.ok(sw.includes('Response.error()'), 'sw.js must include Response.error() fallback');
   assert.equal(sw.includes('topojson'), false, 'stellar-properties must not precache unused TopoJSON');
-  assert.ok(html.includes('src="js/app.js?v=71"'));
+  assert.ok(html.includes('src="js/app.js?v=72"'));
   assert.ok(/\/share\/aurora-shell\.css\?v=13/.test(html));
   assert.ok(fs.readFileSync(path.join(rootDir, 'js/labs/star-visual.js'), 'utf8').includes('renderStar3D'));
   assert.ok(fs.readFileSync(path.join(rootDir, 'js/labs/binary-lab.js'), 'utf8').includes('renderBinaryOrbit3D'));
@@ -602,7 +604,36 @@ test('v50: mass-dependent evolution tracks, endpoint table, relativeSurfaceFluxS
   }
 });
 
+test('v72: offline renderLatexToHtml eliminates raw underscores across all 6 formula cards & removes .app-header backdrop-filter', async () => {
+  const { renderLatexToHtml, renderLatex } = await import('../js/math-render.js');
+  const formulas = [
+    '\\lambda_{\\max} T = 2.8978\\times 10^{-3}\\ \\mathrm{m\\cdot K}',
+    '\\frac{L}{L_\\odot} = \\left(\\frac{R}{R_\\odot}\\right)^2\\left(\\frac{T}{5772\\ \\mathrm{K}}\\right)^4',
+    'm_V - M_V = 5\\log_{10}(d_{\\mathrm{pc}}) - 5 + R_V E(B-V)',
+    'M_{\\mathrm{bol}} = 4.74 - 2.5\\log_{10}\\!\\left(\\frac{L}{L_\\odot}\\right)',
+    'T_{\\mathrm{eq}} = \\left[\\frac{L_\\star(1-A)}{16\\pi\\sigma d^2}\\right]^{1/4}',
+    'M_1\\sin^3 i = \\frac{P}{2\\pi G}(K_1 + K_2)^2 K_2',
+  ];
+  for (const tex of formulas) {
+    const html = renderLatexToHtml(tex, true);
+    assert.ok(html.includes('gg-math'), `Expected offline gg-math HTML for: ${tex}`);
+    const plain = html.replace(/<[^>]+>/g, '');
+    assert.equal(plain.includes('_'), false, `Raw underscore leaked in offline formula: "${plain}"`);
+    assert.equal(plain.includes('\\'), false, `Raw backslash leaked in offline formula: "${plain}"`);
+  }
+  const fakeEl = { innerHTML: '', textContent: '', classes: [], classList: { add(c) { this.c = c; } } };
+  renderLatex(fakeEl, 'm_V - M_V', false);
+  assert.ok(fakeEl.innerHTML.includes('<sub>') && !fakeEl.innerHTML.includes('_'), 'renderLatex must populate offline HTML subscripts on DOM element');
+
+  const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const css = fs.readFileSync(path.join(rootDir, 'styles', 'main.css'), 'utf8');
+  const appHeaderMatch = css.match(/\.app-header\s*\{[^}]*\}/);
+  assert.ok(appHeaderMatch, 'Missing .app-header rule');
+  assert.equal(/backdrop-filter\s*:/.test(appHeaderMatch[0]), false, '.app-header must not carry direct backdrop-filter');
+});
+
 test('v51: offHrDiagram remnants, Brown Dwarf classification, monotonic 3-7.9 M_sun track & O-star ZAMS caps', () => {
+
   // Brown dwarf classification & structure
   const bdCls = classifyHrStar(1650, 7.8e-5, 0.11);
   assert.equal(bdCls.kindId, 'brown-dwarf');

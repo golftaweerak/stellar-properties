@@ -4,9 +4,10 @@
  * Zero-Build ES Module (Canvas 2D).
  */
 
-import { blackbodyRgb } from '../physics/radiation.js?v=71';
-import { computeAbsorptionLines } from '../physics/evolution.js?v=71';
+import { blackbodyRgb } from '../physics/radiation.js?v=72';
+import { computeAbsorptionLines } from '../physics/evolution.js?v=72';
 import { renderStar3D } from '../../share/realworld/astro-bodies-3d.js?v=13';
+import { mulberry32 } from '../../share/realworld/luminous-corona-kit.js?v=13';
 
 function drawHaloText(ctx, text, x, y, fill, halo = 'rgba(6, 11, 25, 0.85)', maxWidth = undefined) {
   ctx.save();
@@ -132,6 +133,18 @@ function drawSpaceBackdrop(ctx, w, h, mode) {
   g.addColorStop(1, 'rgba(3, 6, 16, 0.98)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
+
+  // Crisp deterministic pinpoint starfield
+  const rnd = mulberry32(41729);
+  for (let i = 0; i < 42; i += 1) {
+    const sx = rnd() * w;
+    const sy = rnd() * h;
+    const sr = i % 9 === 0 ? 1.15 : 0.65;
+    ctx.fillStyle = i % 7 === 0 ? 'rgba(186,230,253,0.48)' : 'rgba(226,232,240,0.34)';
+    ctx.beginPath();
+    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 function drawStarSurfaceTexture(ctx, cx, cy, R, rgb, style, isNight) {

@@ -49,7 +49,6 @@ a:focus-visible {
   padding: 10px 18px;
   background: var(--surface-glass-strong);
   border-bottom: 1px solid var(--border-subtle);
-  backdrop-filter: blur(14px);
 }
 
 .header-left {
@@ -2767,25 +2766,24 @@ html[data-color-mode="dark"] .sp-term-popover strong {
     border-radius: 1.25rem 1.25rem 0 0 !important;
     max-height: 48dvh !important;
     height: auto !important;
-    display: block !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    overscroll-behavior: contain;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
     border-bottom: 0 !important;
     background: #f8fafc !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    padding-bottom: calc(16px + env(safe-area-inset-bottom));
   }
   html.dark #controlSidebar.gg-aurora-sidebar .gg-aurora-surface,
   html[data-color-mode="dark"] #controlSidebar.gg-aurora-sidebar .gg-aurora-surface {
     background: #0a1220 !important;
   }
   #controlSidebar.gg-aurora-sidebar .gg-sidebar-header {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-    background: inherit;
+    position: relative !important;
+    top: auto !important;
+    z-index: 2 !important;
+    flex-shrink: 0 !important;
+    background: transparent !important;
   }
   #controlSidebar.gg-aurora-sidebar .gg-aurora-surface::before {
     content: '';
@@ -2796,13 +2794,17 @@ html[data-color-mode="dark"] .sp-term-popover strong {
     border-radius: 9999px;
     background: rgba(148, 163, 184, 0.58);
     flex-shrink: 0;
+    position: relative;
+    z-index: 2;
   }
   #controlSidebar.gg-aurora-sidebar .gg-sidebar-body {
-    display: block !important;
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-    padding-bottom: 12px;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: calc(48dvh - 52px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
   }
   #controlSidebar.gg-aurora-sidebar #ggLabSwitcherSlot {
     flex-shrink: 0 !important;
@@ -3410,4 +3412,13 @@ html[data-theme="night-vision"] .gg-copy-quiz-btn {
   color: #ff4444 !important;
   background: #140000 !important;
   border-color: rgba(255, 0, 0, 0.5) !important;
+}
+
+/* Wave 1 v72 polish: crisp hairline border on Light-Mode pale star color swatches */
+html[data-color-mode="light"]:not(.dark):not([data-theme="night-vision"]) .bb-orb,
+html[data-color-mode="light"]:not(.dark):not([data-theme="night-vision"]) .color-swatch,
+html[data-color-mode="light"]:not(.dark):not([data-theme="night-vision"]) #starColorSwatch,
+html[data-color-mode="light"]:not(.dark):not([data-theme="night-vision"]) #starColorOrb,
+html[data-color-mode="light"]:not(.dark):not([data-theme="night-vision"]) .star-orb {
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.28) !important;
 }

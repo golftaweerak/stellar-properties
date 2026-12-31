@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'stellar-';
-const CACHE_NAME = 'stellar-properties-v71';
+const CACHE_NAME = 'stellar-properties-v72';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -37,6 +37,7 @@ const PRECACHE_URLS = [
   './share/sim-gamification.js',
   './share/sim-bridge.js',
   './share/realworld/physics-solvers.js',
+  './share/realworld/luminous-corona-kit.js',
   './share/vendor/three.module.min.js',
   './share/vendor/three.core.min.js',
   './share/realworld/diorama-core.js',
@@ -117,7 +118,10 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => matchCurrentCache('./index.html', { ignoreSearch: true })),
+        .catch(() =>
+          matchCurrentCache('./index.html', { ignoreSearch: true })
+            .then((cached) => cached || Response.error()),
+        ),
     );
     return;
   }
@@ -136,7 +140,10 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => matchCurrentCache(event.request, { ignoreSearch: true })),
+        .catch(() =>
+          matchCurrentCache(event.request, { ignoreSearch: true })
+            .then((cached) => cached || Response.error()),
+        ),
     );
     return;
   }
@@ -155,7 +162,7 @@ self.addEventListener('fetch', (event) => {
             .catch(() => {}),
         );
         return response;
-      });
+      }).catch(() => Response.error());
     }),
   );
 });
