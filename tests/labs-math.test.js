@@ -426,7 +426,7 @@ test('v31: clean textbook math fallbacks, zero raw LaTeX/code strings in index.h
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
 
-  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v74'"));
+  assert.ok(sw.includes("CACHE_NAME = 'stellar-properties-v75'"));
   assert.ok(sw.includes('share/sim-bridge.js'));
   assert.ok(sw.includes('share/realworld/physics-solvers.js'));
   assert.ok(sw.includes('share/realworld/luminous-corona-kit.js'));
@@ -436,7 +436,7 @@ test('v31: clean textbook math fallbacks, zero raw LaTeX/code strings in index.h
   assert.ok(sw.includes('share/realworld/astro-bodies-3d.js'));
   assert.ok(sw.includes('Response.error()'), 'sw.js must include Response.error() fallback');
   assert.equal(sw.includes('topojson'), false, 'stellar-properties must not precache unused TopoJSON');
-  assert.ok(html.includes('src="js/app.js?v=74"'));
+  assert.ok(html.includes('src="js/app.js?v=75"'));
   assert.ok(/\/share\/aurora-shell\.css\?v=13/.test(html));
   assert.ok(fs.readFileSync(path.join(rootDir, 'js/labs/star-visual.js'), 'utf8').includes('renderStar3D'));
   assert.ok(fs.readFileSync(path.join(rootDir, 'js/labs/binary-lab.js'), 'utf8').includes('renderBinaryOrbit3D'));
@@ -682,5 +682,28 @@ test('v51: offHrDiagram remnants, Brown Dwarf classification, monotonic 3-7.9 M_
     assert.ok(rgb.luminositySolar >= Math.max(1.35 * sub.luminositySolar, 900), `${m} M_sun: rgb L floor`);
     assert.ok(hb.luminositySolar >= Math.max(1.1 * zams.luminositySolar, 0.35 * rgb.luminositySolar), `${m} M_sun: hb L floor`);
     assert.equal(rgb.fuelBadgeTh.includes('ใกล้จุดแฟลช'), false, `${m} M_sun should not claim He flash`);
+  }
+});
+
+
+test('v75: contextual data-param-subview scoping, [hidden] !important, binary glossary & bidirectional photometry sync', async () => {
+  const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(rootDir, 'styles', 'main.css'), 'utf8');
+  const appSrc = fs.readFileSync(path.join(rootDir, 'js', 'app.js'), 'utf8');
+  const photoSrc = fs.readFileSync(path.join(rootDir, 'js', 'labs', 'photometry-binary-lab.js'), 'utf8');
+  const { GLOSSARY_TERMS } = await import('../js/data/glossary.js');
+
+  assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/, 'main.css must enforce [hidden] { display: none !important; }');
+  assert.ok(html.includes('id="spContextBanner"'), 'index.html must include #spContextBanner');
+  assert.ok(html.includes('id="spBinaryContextCard"'), 'index.html must include #spBinaryContextCard');
+  assert.ok(html.includes('id="spLearnContextCard"'), 'index.html must include #spLearnContextCard');
+  assert.ok(html.includes('id="binOrbitalControlsWrap"'), 'index.html must scope binary orbital controls');
+  assert.ok(html.includes('id="bbAdvancedDetails"'), 'index.html must group secondary Planck controls');
+  assert.ok(appSrc.includes('function syncContextualControls()'), 'app.js must define syncContextualControls');
+  assert.ok(photoSrc.includes('syncDistanceExtinction('), 'photometry-binary-lab.js must expose syncDistanceExtinction');
+  assert.equal(/\?v=74\b/.test(html), false, 'index.html must not contain stale ?v=74 pins');
+  for (const key of ['RocheLobe', 'LightCurve', 'RadialVelocity']) {
+    assert.ok(GLOSSARY_TERMS[key] && GLOSSARY_TERMS[key].bodyTh, `Missing binary glossary term ${key}`);
   }
 });

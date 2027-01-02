@@ -4,7 +4,7 @@
  * and White-Dwarf Accretion -> Type Ia Supernova Simulation.
  */
 
-import { blackbodyRgb } from '../physics/radiation.js?v=74';
+import { blackbodyRgb } from '../physics/radiation.js?v=75';
 import {
   CHANDRASEKHAR_MASS_SOLAR,
   eclipsingBinaryPhaseState,
@@ -16,10 +16,10 @@ import {
   sampleRocheLobeContour,
   typeIaSupernovaStateAtDay,
   typeIaSupernovaLightCurve,
-} from '../physics/binary.js?v=74';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=74';
-import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=74';
-import { renderLatex, renderInlineTex, renderRichMath, drawCanvasMath } from '../math-render.js?v=74';
+} from '../physics/binary.js?v=75';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=75';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=75';
+import { renderLatex, renderInlineTex, renderRichMath, drawCanvasMath } from '../math-render.js?v=75';
 import { renderBinaryOrbit3D } from '../../share/realworld/astro-bodies-3d.js?v=13';
 
 export const BINARY_PRESETS = Object.freeze({
@@ -97,7 +97,7 @@ export const BINARY_PRESETS = Object.freeze({
   },
 });
 
-export function createBinaryLab({ getState }) {
+export function createBinaryLab({ getState, onSubViewChange }) {
   const prefersReducedMotion = typeof window !== 'undefined'
     && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
 
@@ -256,6 +256,45 @@ export function createBinaryLab({ getState }) {
     const showRvCanvas = labState.showRv && !labState.sn1aExploded;
     if (els.rvWrap) els.rvWrap.hidden = !showRvCanvas;
     if (els.vsysSliderWrap) els.vsysSliderWrap.hidden = !showRvCanvas;
+
+    // Sidebar Binary Context Card & stageInfoBar cells
+    const sbMorph = document.getElementById('sbBinMorphBadge');
+    const sbPer = document.getElementById('sbBinPeriodOut');
+    const sbMass = document.getElementById('sbBinMassOut');
+    const sbInc = document.getElementById('sbBinIncOut');
+    const sbK = document.getElementById('sbBinKOut');
+    if (sbMorph) sbMorph.textContent = labState.sn1aExploded ? 'SN Ia' : (lc?.roche?.lightCurveClass || 'EA');
+    if (sbPer && rvCurve) sbPer.textContent = `${rvCurve.periodDays.toFixed(2)} d`;
+    if (sbMass) sbMass.textContent = `${m1Eff.toFixed(2)} / ${(m1Eff * labState.qRatio).toFixed(2)} M⊙`;
+    if (sbInc) sbInc.textContent = `${labState.inclinationDeg.toFixed(1)}°`;
+    if (sbK && rvCurve) sbK.textContent = `${rvCurve.k1KmS.toFixed(0)} / ${rvCurve.k2KmS.toFixed(0)} km/s`;
+    const hBM = document.getElementById('hudBinMorph');
+    const hBP = document.getElementById('hudBinPeriod');
+    const hBI = document.getElementById('hudBinInc');
+    const hBD = document.getElementById('hudBinDepth');
+    const hBPh = document.getElementById('hudBinPhase');
+    if (hBM) hBM.textContent = labState.sn1aExploded ? 'SN Ia' : (lc?.roche?.lightCurveClass || 'EA');
+    if (hBP && rvCurve) hBP.textContent = `${rvCurve.periodDays.toFixed(2)} d`;
+    if (hBI) hBI.textContent = `${labState.inclinationDeg.toFixed(1)}°`;
+    if (hBD && lc) hBD.textContent = labState.sn1aExploded ? 'MB −19.30' : (lc.isEclipsing ? `+${lc.primaryDepthMag.toFixed(3)} mag` : 'ไม่บังกัน');
+    if (hBPh) hBPh.textContent = labState.sn1aExploded ? `${labState.sn1aDay.toFixed(1)} d` : labState.phase.toFixed(3);
+    const binAdv = document.getElementById('binAdvancedDetails');
+    if (binAdv) {
+      const nSec = showRvCanvas ? 7 : 6;
+      const lbl = binAdv.querySelector('.sp-adv-label');
+      if (lbl) lbl.textContent = `+ ปัจจัยเพิ่มเติม (${nSec}) • มวล & รัศมีดาวคู่`;
+      const base = BINARY_PRESETS[labState.presetId] || BINARY_PRESETS.algol;
+      let changed = 0;
+      if (Math.abs(m1Eff - base.m1Solar) > 0.05) changed += 1;
+      if (Math.abs(labState.qRatio - base.qRatio) > 0.02) changed += 1;
+      if (Math.abs(labState.r1Solar - base.r1Solar) > 0.05) changed += 1;
+      if (Math.abs(labState.r2Solar - base.r2Solar) > 0.05) changed += 1;
+      if (Math.abs(labState.t1K - base.t1K) > 100) changed += 1;
+      if (Math.abs(labState.t2K - base.t2K) > 100) changed += 1;
+      if (showRvCanvas && Math.abs(labState.vSysKmS - base.vSysKmS) > 0.5) changed += 1;
+      const badge = binAdv.querySelector('.sp-adv-badge');
+      if (badge) { badge.hidden = changed === 0; badge.textContent = `ปรับแล้ว ${changed}`; }
+    }
 
     if (els.morphBadge) {
       if (labState.sn1aExploded) {
@@ -1168,6 +1207,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
             labState.sn1aExploded = true;
             labState.sn1aDay = 0.5;
             forceReadout = true;
+            onSubViewChange?.();
           }
         }
       }
@@ -1204,6 +1244,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
       labState.sn1aDay = 0;
       syncSliders();
       render();
+      onSubViewChange?.();
     });
 
     els.playBtn?.addEventListener('click', () => {
@@ -1219,6 +1260,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
     els.showRvToggle?.addEventListener('click', () => {
       labState.showRv = !labState.showRv;
       render();
+      onSubViewChange?.();
     });
 
     const bindToggle = (el, prop) => {
@@ -1240,6 +1282,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
       labState.playing = true;
       syncSliders();
       render();
+      onSubViewChange?.();
     });
 
     els.resetSn1aBtn?.addEventListener('click', () => {
@@ -1249,6 +1292,7 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
       labState.sn1aDay = 0;
       syncSliders();
       render();
+      onSubViewChange?.();
     });
 
     els.sn1aDaySlider?.addEventListener('input', () => {
@@ -1327,6 +1371,14 @@ M_1\sin^3 i &= ${invMass.m1Sin3iSolar.toFixed(3)}\,M_\odot,\quad M_2\sin^3 i = $
     setVisible(visible) {
       labState.isVisible = Boolean(visible);
       updateAnimationLoop();
+    },
+    getSubViewState() {
+      return {
+        isWhiteDwarfSystem: labState.isWhiteDwarfSystem,
+        sn1aExploded: labState.sn1aExploded,
+        showRv: labState.showRv,
+        presetId: labState.presetId,
+      };
     },
   };
 }

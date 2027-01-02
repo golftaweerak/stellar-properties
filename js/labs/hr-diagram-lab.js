@@ -2,7 +2,7 @@
  * Lab 2: Interactive H-R Diagram, Future Sun T_eq & Cluster Turnoff Isochrone.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=74';
+import { CONSTANTS } from '../physics/constants.js?v=75';
 import {
   luminositySolar,
   radiusSolarFromLT,
@@ -11,11 +11,11 @@ import {
   bvFromTemp,
   tempFromBV,
   bolometricCorrectionApprox,
-} from '../physics/radiation.js?v=74';
+} from '../physics/radiation.js?v=75';
 import {
   bolometricMagnitudeFromL,
   luminositySolarFromMbol,
-} from '../physics/photometry.js?v=74';
+} from '../physics/photometry.js?v=75';
 import {
   massFromLuminositySolar,
   mainSequenceLifetimeGyr,
@@ -29,16 +29,16 @@ import {
   generateMassEvolutionTrack,
   classifyHrStar,
   estimateStellarStructure,
-} from '../physics/evolution.js?v=74';
-import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=74';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=74';
+} from '../physics/evolution.js?v=75';
+import { STARS_CATALOG, getStarById } from '../data/stars-catalog.js?v=75';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=75';
 import {
   getVisualMode,
   applyNightVisionCanvasFilter,
   drawStarPhysicalCanvas,
   drawAbsorptionStrip,
-} from './star-visual.js?v=74';
-import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=74';
+} from './star-visual.js?v=75';
+import { renderRichMath, renderInlineTex, formatNumberTex, drawCanvasMath } from '../math-render.js?v=75';
 
 function formatCompact(v) {
   if (!Number.isFinite(v)) return '—';
@@ -68,7 +68,7 @@ const ENDPOINT_ROW_MASS = Object.freeze({
   'massive-bh': 30.0,
 });
 
-export function createHrDiagramLab({ getState, setState, onSelectStar }) {
+export function createHrDiagramLab({ getState, setState, onSelectStar, onSubViewChange }) {
   const labState = {
     axisMode: 'theoretical', // 'theoretical' | 'observational'
     showRadii: true,
@@ -1158,9 +1158,10 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
         if (st) applyEvoStageToState(st);
       }
       render();
+      onSubViewChange?.();
     };
     const toggleFutureSunFn = () => setEvolutionEnabled(!labState.showFutureSun);
-    const toggleIsochroneFn = () => { labState.showIsochrone = !labState.showIsochrone; render(); };
+    const toggleIsochroneFn = () => { labState.showIsochrone = !labState.showIsochrone; render(); onSubViewChange?.(); };
 
     els.toggleRadii?.addEventListener('click', toggleRadiiFn);
     els.quickRadii?.addEventListener('click', toggleRadiiFn);
@@ -1334,6 +1335,7 @@ export function createHrDiagramLab({ getState, setState, onSelectStar }) {
     getEvolutionState() {
       return {
         enabled: labState.showFutureSun,
+        showIsochrone: labState.showIsochrone,
         massSolar: labState.evoMassSolar,
         stageIndex: labState.futureSunIndex,
       };

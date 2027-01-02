@@ -1,3 +1,5 @@
+[hidden] { display: none !important; }
+
 *,
 *::before,
 *::after {
@@ -3421,4 +3423,76 @@ html[data-color-mode="light"]:not(.dark):not([data-theme="night-vision"]) #starC
 html[data-color-mode="light"]:not(.dark):not([data-theme="night-vision"]) #starColorOrb,
 html[data-color-mode="light"]:not(.dark):not([data-theme="night-vision"]) .star-orb {
   box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.28) !important;
+}
+
+/* v75: Contextual Control Banner, Cards & Scoped Readouts */
+.sp-context-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 11px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: rgba(14, 165, 233, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.30);
+  color: #e0f2fe;
+  font-variant-numeric: tabular-nums;
+}
+.sp-context-banner strong {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #7dd3fc;
+  line-height: 1.3;
+}
+.sp-context-banner span {
+  font-size: 0.74rem;
+  color: rgba(226, 232, 240, 0.88);
+  line-height: 1.35;
+}
+html[data-color-mode="light"]:not(.dark):not([data-theme="night-vision"]) .sp-context-banner {
+  background: rgba(224, 242, 254, 0.88);
+  border-color: rgba(7, 89, 133, 0.25);
+  color: #0c4a6e;
+}
+html[data-color-mode="light"]:not(.dark):not([data-theme="night-vision"]) .sp-context-banner strong {
+  color: #0c4a6e;
+}
+html[data-color-mode="light"]:not(.dark):not([data-theme="night-vision"]) .sp-context-banner span {
+  color: #075985;
+}
+.sp-context-card-text {
+  margin: 0 0 8px;
+  font-size: 0.79rem;
+  line-height: 1.5;
+  color: var(--ink-secondary, #cbd5e1);
+}
+.sp-context-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sp-inline-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  margin-top: 8px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  background: rgba(56, 189, 248, 0.10);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #e0f2fe;
+}
+html[data-color-mode="light"]:not(.dark):not([data-theme="night-vision"]) .sp-inline-note {
+  background: rgba(224, 242, 254, 0.82);
+  border-color: rgba(7, 89, 133, 0.24);
+  color: #0c4a6e;
+}
+html[data-color-mode="light"]:not(.dark):not([data-theme="night-vision"]) .sp-context-card-text {
+  color: #334155;
+}
+.sp-ctx-metrics {
+  font-variant-numeric: tabular-nums;
 }

@@ -3,10 +3,10 @@
  * Persists solved problems cleanly in localStorage.
  */
 
-import { STUDY_LESSONS } from '../curriculum/lessons.js?v=74';
-import { PROBLEMS, parseNumericInput, gradeNumericAnswer } from '../curriculum/problems.js?v=74';
-import { DRILL_TIERS, generateDrillProblem } from '../curriculum/drill-generator.js?v=74';
-import { renderLatex, renderInlineTex, renderRichMath, formatNumberTex } from '../math-render.js?v=74';
+import { STUDY_LESSONS } from '../curriculum/lessons.js?v=75';
+import { PROBLEMS, parseNumericInput, gradeNumericAnswer } from '../curriculum/problems.js?v=75';
+import { DRILL_TIERS, generateDrillProblem } from '../curriculum/drill-generator.js?v=75';
+import { renderLatex, renderInlineTex, renderRichMath, formatNumberTex } from '../math-render.js?v=75';
 import { canUnlockMissionSolve } from '../data/glossary.js';
 import {
   registerLabMissions,
@@ -79,6 +79,8 @@ export function createTrainerUI({ getState, onApplyPreset }) {
     if (els.progressPill) {
       renderInlineTex(els.progressPill, String.raw`\text{ภารกิจสำเร็จ}\ ${solvedCount}\ /\ ${PROBLEMS.length}\ \text{ข้อ}`);
     }
+    const sbProg = document.getElementById('spLearnProgressOut');
+    if (sbProg) sbProg.textContent = `${solvedCount} / ${PROBLEMS.length} ข้อ`;
   }
 
   function renderLessons() {

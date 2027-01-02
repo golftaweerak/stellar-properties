@@ -3,12 +3,12 @@
  * & Planetary Equilibrium Temperature (openly accessible, no tier gating).
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=74';
+import { CONSTANTS } from '../physics/constants.js?v=75';
 import {
   blackbodyRgb,
   bvFromTemp,
   luminositySolar,
-} from '../physics/radiation.js?v=74';
+} from '../physics/radiation.js?v=75';
 import {
   distanceFromParallax,
   parallaxFromDistance,
@@ -20,7 +20,7 @@ import {
   bolometricMagnitudeFromL,
   naiveDistanceWithoutExtinction,
   extinctionDistanceErrorPercent,
-} from '../physics/photometry.js?v=74';
+} from '../physics/photometry.js?v=75';
 import {
   massLuminositySolar,
   mainSequenceLifetimeGyr,
@@ -28,10 +28,10 @@ import {
   habitableZoneAU,
   binaryTotalMassSolar,
   binaryIndividualMasses,
-} from '../physics/evolution.js?v=74';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=74';
-import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=74';
-import { renderInlineTex, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=74';
+} from '../physics/evolution.js?v=75';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=75';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=75';
+import { renderInlineTex, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=75';
 
 function formatSci(value, digits = 3) {
   if (!Number.isFinite(value)) return '—';
@@ -50,7 +50,8 @@ function formatCompact(value) {
   return value.toFixed(2);
 }
 
-export function createPhotometryBinaryLab({ getState }) {
+export function createPhotometryBinaryLab({ getState, setState }) {
+  let syncingFromApp = false;
   const els = {
     dustCanvas: document.getElementById('dustParallaxCanvas'),
     absMag: document.getElementById('labAbsMag'),
@@ -243,6 +244,16 @@ export function createPhotometryBinaryLab({ getState }) {
         els.outNaiveDist,
         `${formatNumberTex(vals.dNaive, '\\mathrm{pc}', 4)}\\ (+${vals.errPct.toFixed(1)}\\%)`,
       );
+      const hLD = document.getElementById('hudLabDist');
+      const hLP = document.getElementById('hudLabParallax');
+      const hLAv = document.getElementById('hudLabAv');
+      const hLMod = document.getElementById('hudLabMod');
+      const hLApp = document.getElementById('hudLabAppMag');
+      if (hLD) hLD.textContent = `${vals.dPc.toFixed(1)} pc`;
+      if (hLP) hLP.textContent = `${vals.pArcsec.toFixed(3)}"`;
+      if (hLAv) hLAv.textContent = `${vals.av.toFixed(2)} mag`;
+      if (hLMod) hLMod.textContent = `${vals.mod.toFixed(2)} mag`;
+      if (hLApp) hLApp.textContent = `${vals.appM.toFixed(2)} mag`;
     }
 
     const mass = Number.parseFloat(els.massSolar?.value ?? '1');
@@ -298,6 +309,9 @@ export function createPhotometryBinaryLab({ getState }) {
         els.parallaxInput.value = parallaxFromDistance(d).toFixed(4);
       }
       render();
+      if (!syncingFromApp && d > 0) {
+        setState?.({ distancePc: Math.min(1000, Math.max(1, d)) }, { skipPhotometrySync: true });
+      }
     });
 
     els.parallaxInput?.addEventListener('input', () => {
@@ -305,11 +319,24 @@ export function createPhotometryBinaryLab({ getState }) {
       if (p > 0 && els.distPc) {
         const d = distanceFromParallax(p);
         els.distPc.value = d >= 0.01 ? d.toFixed(3) : d.toExponential(2);
+        if (!syncingFromApp) {
+          setState?.({ distancePc: Math.min(1000, Math.max(1, d)) }, { skipPhotometrySync: true });
+        }
       }
       render();
     });
 
-    for (const input of [els.absMag, els.ebv, els.rv, els.massSolar, els.bc, els.planetAu, els.albedo, els.binA, els.binP, els.binV1, els.binV2]) {
+    const syncDustToState = () => {
+      if (syncingFromApp) return;
+      const ebv = Math.max(0, Number.parseFloat(els.ebv?.value ?? '0') || 0);
+      const rV = Math.max(1, Number.parseFloat(els.rv?.value ?? '3.1') || CONSTANTS.R_V_DEFAULT);
+      const av = Math.min(4, Math.max(0, extinctionAV(ebv, rV)));
+      setState?.({ extinctionAv: av }, { skipPhotometrySync: true });
+    };
+    els.ebv?.addEventListener('input', () => { render(); syncDustToState(); });
+    els.rv?.addEventListener('input', () => { render(); syncDustToState(); });
+
+    for (const input of [els.absMag, els.massSolar, els.bc, els.planetAu, els.albedo, els.binA, els.binP, els.binV1, els.binV2]) {
       input?.addEventListener('input', render);
     }
   }
@@ -330,6 +357,22 @@ export function createPhotometryBinaryLab({ getState }) {
       if (els.massSolar) els.massSolar.value = star.massSolar.toFixed(2);
       if (els.bc) els.bc.value = star.bc.toFixed(2);
       render();
+    },
+    syncDistanceExtinction(distancePc, extinctionAv) {
+      syncingFromApp = true;
+      try {
+        if (Number.isFinite(distancePc) && distancePc > 0) {
+          if (els.distPc) els.distPc.value = distancePc >= 0.01 ? distancePc.toFixed(2) : distancePc.toExponential(2);
+          if (els.parallaxInput) els.parallaxInput.value = parallaxFromDistance(distancePc).toFixed(4);
+        }
+        if (Number.isFinite(extinctionAv) && extinctionAv >= 0) {
+          const rV = Math.max(1, Number.parseFloat(els.rv?.value ?? '3.1') || CONSTANTS.R_V_DEFAULT);
+          if (els.ebv) els.ebv.value = (extinctionAv / rV).toFixed(3);
+        }
+        render();
+      } finally {
+        syncingFromApp = false;
+      }
     },
   };
 }

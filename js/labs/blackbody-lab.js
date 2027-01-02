@@ -2,7 +2,7 @@
  * Lab 1: Blackbody, Wien Displacement & Planck Spectrum Explorer.
  */
 
-import { CONSTANTS } from '../physics/constants.js?v=74';
+import { CONSTANTS } from '../physics/constants.js?v=75';
 import {
   UBV_BANDS,
   planckRadiance,
@@ -15,9 +15,9 @@ import {
   samplePlanckSpectrum,
   blackbodyRgb,
   bvFromTemp,
-} from '../physics/radiation.js?v=74';
-import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=74';
-import { renderInlineTex, renderRichMath, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=74';
+} from '../physics/radiation.js?v=75';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=75';
+import { renderInlineTex, renderRichMath, formatNumberTex, drawCanvasMath, formatSciCanvasTex } from '../math-render.js?v=75';
 
 export function resizeCanvasHiDpi(canvas) {
   if (!canvas) return null;
@@ -75,7 +75,7 @@ function formatFluxRatio(r) {
   return r.toFixed(3);
 }
 
-export function createBlackbodyLab({ getState, setState }) {
+export function createBlackbodyLab({ getState, setState, onSubViewChange }) {
   const labState = {
     scale: 'linear', // 'linear' | 'log'
     showCompare: true,
@@ -209,8 +209,21 @@ export function createBlackbodyLab({ getState, setState }) {
     if (els.compareToggle) els.compareToggle.setAttribute('aria-pressed', String(labState.showCompare));
     if (els.star3Toggle) els.star3Toggle.setAttribute('aria-pressed', String(labState.showStar3));
     if (els.ubvToggle) els.ubvToggle.setAttribute('aria-pressed', String(labState.showUbv));
-    if (els.compareSlidersWrap) els.compareSlidersWrap.hidden = !labState.showCompare;
+    if (els.compareSlidersWrap) els.compareSlidersWrap.hidden = false;
     if (els.star3SlidersWrap) els.star3SlidersWrap.hidden = !(labState.showCompare && labState.showStar3);
+    const bbAdv = document.getElementById('bbAdvancedDetails');
+    if (bbAdv) {
+      const n = labState.showCompare ? (labState.showStar3 ? 4 : 3) : 2;
+      const lbl = bbAdv.querySelector('.sp-adv-label');
+      if (lbl) lbl.textContent = `+ ปัจจัยเพิ่มเติม (${n}) • รัศมี & ช่วงคลื่นอัตราส่วน`;
+      let changed = 0;
+      if (labState.showCompare && Math.abs(labState.radius2Solar - 1.0) > 0.02) changed += 1;
+      if (labState.showCompare && labState.showStar3 && Math.abs(labState.radius3Solar - 1.0) > 0.02) changed += 1;
+      if (Math.abs(labState.lam1Nm - 445) > 0.5) changed += 1;
+      if (Math.abs(labState.lam2Nm - 551) > 0.5) changed += 1;
+      const badge = bbAdv.querySelector('.sp-adv-badge');
+      if (badge) { badge.hidden = changed === 0; badge.textContent = `ปรับแล้ว ${changed}`; }
+    }
 
     renderInlineTex(els.temp2Out, `${Math.round(labState.temp2K).toLocaleString('en-US')}\\ \\mathrm{K}`);
     renderInlineTex(els.radius2Out, formatNumberTex(labState.radius2Solar, 'R_\\odot', 3));
@@ -632,6 +645,7 @@ export function createBlackbodyLab({ getState, setState }) {
       labState.showCompare = !labState.showCompare;
       if (!labState.showCompare) labState.showStar3 = false;
       render();
+      onSubViewChange?.();
     });
     els.star3Toggle?.addEventListener('click', () => {
       labState.showStar3 = !labState.showStar3;
@@ -648,6 +662,7 @@ export function createBlackbodyLab({ getState, setState }) {
         }
       }
       render();
+      onSubViewChange?.();
     });
     els.ubvToggle?.addEventListener('click', () => {
       labState.showUbv = !labState.showUbv;

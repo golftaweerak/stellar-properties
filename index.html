@@ -8,8 +8,8 @@
   <title>สมบัติของดาวฤกษ์ — Stellar Properties Lab</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles/tokens.css?v=74">
-  <link rel="stylesheet" href="styles/main.css?v=74">
+  <link rel="stylesheet" href="styles/tokens.css?v=75">
+  <link rel="stylesheet" href="styles/main.css?v=75">
   <link rel="stylesheet" href="./share/aurora-shell.css?v=13">
   <script>try{if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('gg-embed-mode');}catch(e){}</script>
 </head>
@@ -134,21 +134,28 @@
         </div>
 
         <div class="gg-sidebar-body">
-          <label class="sp-show-all-row" for="chkShowAllParams">
+          <div id="spContextBanner" class="sp-context-banner" role="status" aria-live="polite">
+            <strong id="spContextTitle">แผนภาพ H–R • สำรวจดาวเดี่ยว</strong>
+            <span id="spContextFormula">L/L⊙ = (R/R⊙)² (T/T⊙)⁴</span>
+          </div>
+          <label class="sp-show-all-row" for="chkShowAllParams" data-param-subview="hr-explore hr-isochrone planck binary lab">
             <span>เปิดทุกตัวแปร</span>
             <input type="checkbox" id="chkShowAllParams">
           </label>
           <div class="sp-glossary-row" role="group" aria-label="คลังคำศัพท์ดาราศาสตร์">
-            <button type="button" class="sp-term-chip" data-term="Teff" aria-expanded="false">Teff</button>
-            <button type="button" class="sp-term-chip" data-term="Luminosity" aria-expanded="false">L⊙</button>
-            <button type="button" class="sp-term-chip" data-term="ApparentMag" aria-expanded="false">m</button>
-            <button type="button" class="sp-term-chip" data-term="AbsoluteMag" aria-expanded="false">M</button>
-            <button type="button" class="sp-term-chip" data-term="ColorIndex" aria-expanded="false">B−V</button>
-            <button type="button" class="sp-term-chip" data-term="MainSequence" aria-expanded="false">Main Sequence</button>
-            <button type="button" class="sp-term-chip" data-term="Parsec" aria-expanded="false">pc</button>
+            <button type="button" class="sp-term-chip" data-term="Teff" data-param-subview="hr planck binary learn" aria-expanded="false">Teff</button>
+            <button type="button" class="sp-term-chip" data-term="Luminosity" data-param-subview="hr planck binary lab learn" aria-expanded="false">L⊙</button>
+            <button type="button" class="sp-term-chip" data-term="ApparentMag" data-param-subview="lab binary learn" aria-expanded="false">m</button>
+            <button type="button" class="sp-term-chip" data-term="AbsoluteMag" data-param-subview="hr lab learn" aria-expanded="false">M</button>
+            <button type="button" class="sp-term-chip" data-term="ColorIndex" data-param-subview="hr planck lab learn" aria-expanded="false">B−V</button>
+            <button type="button" class="sp-term-chip" data-term="MainSequence" data-param-subview="hr learn" aria-expanded="false">Main Sequence</button>
+            <button type="button" class="sp-term-chip" data-term="Parsec" data-param-subview="lab learn" aria-expanded="false">pc</button>
+            <button type="button" class="sp-term-chip" data-term="RocheLobe" data-param-subview="binary learn" aria-expanded="false" hidden>Roche Lobe</button>
+            <button type="button" class="sp-term-chip" data-term="LightCurve" data-param-subview="binary learn" aria-expanded="false" hidden>กราฟแสง</button>
+            <button type="button" class="sp-term-chip" data-term="RadialVelocity" data-param-subview="binary learn" aria-expanded="false" hidden>RV</button>
           </div>
-          <!-- Compact Star Preview + Dust Reddening Swatch (shown on Tabs 2-4 only) -->
-          <section class="panel-card sb-preview-card">
+          <!-- Compact Star Preview + Dust Reddening Swatch (scoped to planck / lab) -->
+          <section class="panel-card sb-preview-card" data-param-subview="planck lab" hidden>
             <div class="sb-preview-head">
               <span class="sb-preview-label">ภาพจำลองดาวฤกษ์</span>
               <div class="vis-mode-switch" role="group" aria-label="สลับมุมมองดาวขนาดย่อ">
@@ -159,7 +166,7 @@
             <div class="sb-preview-canvas-box">
               <canvas id="sidebarStarPreviewCanvas" class="stage-canvas" aria-label="ภาพจำลองดาวฤกษ์ขนาดย่อ"></canvas>
             </div>
-            <div class="sb-reddening-row">
+            <div class="sb-reddening-row" data-param-subview="lab" hidden>
               <span class="sb-swatch-item"><span id="sbReddeningIntrinsic" class="sb-swatch-dot"></span>สีผิวดาว</span>
               <span class="sb-swatch-arrow" aria-hidden="true">→</span>
               <span class="sb-swatch-item"><span id="sbReddeningObserved" class="sb-swatch-dot"></span>สีที่สังเกตได้</span>
@@ -167,13 +174,13 @@
             </div>
           </section>
 
-          <section class="panel-card">
+          <section id="spStarControlCard" class="panel-card" data-param-subview="hr planck lab">
             <h2 class="panel-heading">
               <span>เลือกดาว &amp; ปรับพารามิเตอร์</span>
               <span id="spectralClassBadge" class="badge">Class G</span>
             </h2>
 
-            <div class="star-select-wrap">
+            <div class="star-select-wrap" data-param-subview="hr-explore hr-isochrone planck lab">
               <label for="starSelect" class="info-label">ดาวฤกษ์มาตรฐาน (28 ดวง)</label>
               <select id="starSelect" name="starSelect" class="star-select"></select>
             </div>
@@ -186,8 +193,13 @@
               </div>
             </div>
 
+            <div id="spHrEvoNote" class="sp-inline-note" data-param-subview="hr-evolution" hidden>
+              <span>ขณะนี้อยู่ในโหมดเส้นทางวิวัฒนาการ — อุณหภูมิและรัศมีถูกขับเคลื่อนด้วยตัวเลื่อนมวลและระยะด้านล่างแผนภาพ H–R</span>
+              <button type="button" id="spHrEvoBackBtn" class="chip-toggle">กลับสำรวจดาวเดี่ยว</button>
+            </div>
+
             <div class="slider-group">
-              <div class="slider-row">
+              <div id="spTempSliderRow" class="slider-row" data-param-subview="hr-explore hr-isochrone planck lab">
                 <div class="slider-header">
                   <label for="tempSlider">อุณหภูมิยังผล <span data-tex-inline="T_{\mathrm{eff}}\ (\mathrm{K})"><i>T</i><sub>eff</sub> (K)</span></label>
                   <output id="tempOut" for="tempSlider">5,772 K</output>
@@ -195,7 +207,7 @@
                 <input id="tempSlider" name="tempSlider" class="slider-input" type="range" min="2000" max="40000" step="10" value="5772">
               </div>
 
-              <div class="slider-row">
+              <div id="spRadiusSliderRow" class="slider-row" data-param-subview="hr-explore hr-isochrone planck lab">
                 <div class="slider-header">
                   <label for="radiusLogSlider">รัศมีดาว <span data-tex-inline="R\ (R_\odot)"><i>R</i> (<i>R</i><sub>⊙</sub>)</span></label>
                   <output id="radiusOut" for="radiusLogSlider">1.000 R⊙</output>
@@ -203,7 +215,7 @@
                 <input id="radiusLogSlider" name="radiusLogSlider" class="slider-input" type="range" min="-2.301" max="3.000" step="0.005" value="0">
               </div>
 
-              <div class="slider-row">
+              <div id="spDistSliderRow" class="slider-row" data-param-subview="lab" hidden>
                 <div class="slider-header">
                   <label for="distLogSlider">ระยะทาง <span data-tex-inline="d\ (\mathrm{pc})">d (pc)</span></label>
                   <output id="distOut" for="distLogSlider">10.0 pc</output>
@@ -212,8 +224,13 @@
               </div>
             </div>
 
-            <details class="minimal-disclosure-inline sp-advanced-details" data-adv-group="ext">
-              <summary class="disclosure-summary-sm"><span>+ ปัจจัยเพิ่มเติม (1) • <span data-tex-inline="A_V"><i>A</i><sub>V</sub></span> &amp; รีเซ็ต</span><span class="sp-adv-badge" hidden>ปรับแล้ว 0</span></summary>
+            <div class="reset-row" data-param-subview="hr-explore hr-isochrone planck lab" style="margin-top:8px;">
+              <button type="button" id="resetStarBtn" class="chip-toggle">คืนค่าดาวที่เลือก</button>
+              <button type="button" id="resetSunBtn" class="chip-toggle">รีเซ็ตเป็นดวงอาทิตย์</button>
+            </div>
+
+            <details class="minimal-disclosure-inline sp-advanced-details" data-adv-group="ext" data-param-subview="lab" hidden>
+              <summary class="disclosure-summary-sm"><span class="sp-adv-label">+ ปัจจัยเพิ่มเติม (1) • <span data-tex-inline="A_V"><i>A</i><sub>V</sub></span></span><span class="sp-adv-badge" hidden>ปรับแล้ว 0</span></summary>
               <div class="slider-group" style="margin-top: 8px;">
                 <div class="slider-row">
                   <div class="slider-header">
@@ -222,15 +239,51 @@
                   </div>
                   <input id="extSlider" name="extSlider" class="slider-input" type="range" min="0" max="4" step="0.02" value="0">
                 </div>
-                <div class="reset-row">
-                  <button type="button" id="resetStarBtn" class="chip-toggle">คืนค่าดาวที่เลือก</button>
-                  <button type="button" id="resetSunBtn" class="chip-toggle">รีเซ็ตเป็นดวงอาทิตย์</button>
-                </div>
               </div>
             </details>
           </section>
 
-          <section class="panel-card">
+          <section id="spBinaryContextCard" class="panel-card sp-context-card" data-param-subview="binary" hidden>
+            <h2 class="panel-heading">
+              <span>สรุประบบดาวคู่ปัจจุบัน</span>
+              <span id="sbBinMorphBadge" class="badge">EA</span>
+            </h2>
+            <p class="sp-context-card-text">ปรับพารามิเตอร์วงโคจร มุมเอียง และมวลได้โดยตรงใต้ภาพจำลองด้านขวา</p>
+            <div class="readout-grid sp-ctx-metrics">
+              <div class="readout-tile">
+                <div class="readout-tile-label">คาบโคจร (P)</div>
+                <div id="sbBinPeriodOut" class="readout-tile-val">—</div>
+              </div>
+              <div class="readout-tile">
+                <div class="readout-tile-label">มวล (M₁ / M₂)</div>
+                <div id="sbBinMassOut" class="readout-tile-val">—</div>
+              </div>
+              <div class="readout-tile">
+                <div class="readout-tile-label">มุมเอียง (i)</div>
+                <div id="sbBinIncOut" class="readout-tile-val">—</div>
+              </div>
+              <div class="readout-tile">
+                <div class="readout-tile-label">K₁ / K₂ (RV)</div>
+                <div id="sbBinKOut" class="readout-tile-val">—</div>
+              </div>
+            </div>
+          </section>
+
+          <section id="spLearnContextCard" class="panel-card sp-context-card" data-param-subview="learn" hidden>
+            <h2 class="panel-heading">
+              <span>โหมดบทเรียน &amp; ฝึกโจทย์</span>
+              <span id="spLearnProgressOut" class="badge">0 / 18 ข้อ</span>
+            </h2>
+            <p class="sp-context-card-text">ซ่อนตัวเลื่อนดาวชั่วคราวเพื่อให้โฟกัสกับเนื้อหาและโจทย์ กดปุ่มด้านล่างเพื่อเปิดแล็บจำลองได้ทันที</p>
+            <div class="sp-context-card-actions">
+              <button type="button" class="chip-toggle" id="spJumpHrBtn">แผนภาพ H–R</button>
+              <button type="button" class="chip-toggle" id="spJumpPlanckBtn">วัตถุดำ</button>
+              <button type="button" class="chip-toggle" id="spJumpBinaryBtn">ระบบดาวคู่</button>
+              <button type="button" class="chip-toggle" id="spJumpLabBtn">โชติมาตร</button>
+            </div>
+          </section>
+
+          <section id="spPhysicsReadoutCard" class="panel-card" data-param-subview="hr planck lab">
             <h2 class="panel-heading">
               <span>ค่าทางฟิสิกส์หลัก</span>
               <span class="badge">IAU 2015</span>
@@ -249,7 +302,7 @@
                 <div class="readout-tile-label"><span data-tex-inline="R\ (\mathrm{m})">R (m)</span></div>
                 <div id="roRadiusSi" class="readout-tile-val"></div>
               </div>
-              <div class="readout-tile">
+              <div class="readout-tile" data-param-subview="lab" hidden>
                 <div class="readout-tile-label">ระยะ <span data-tex-inline="d\ (\mathrm{ly})">d (ly)</span> &amp; <span data-tex-inline="p">p</span></div>
                 <div id="roDistLy" class="readout-tile-val"></div>
               </div>
@@ -470,7 +523,7 @@
             </div>
 
             <div id="bbCompareSlidersWrap" class="bb-controls-drawer">
-              <div class="slider-row">
+              <div class="slider-row" data-param-subview="planck-2 planck-3">
                 <div class="slider-header">
                   <label for="bbTemp2Slider">อุณหภูมิดาวเทียบ <span data-tex-inline="T_2\ (\mathrm{K})">T₂ (K)</span></label>
                   <output id="bbTemp2Out" for="bbTemp2Slider">5,772 K</output>
@@ -478,15 +531,7 @@
                 <input id="bbTemp2Slider" name="bbTemp2Slider" class="slider-input" type="range" min="2000" max="40000" step="20" value="5772">
               </div>
 
-              <div class="slider-row">
-                <div class="slider-header">
-                  <label for="bbRadius2LogSlider">รัศมีดาวเทียบ <span data-tex-inline="R_2\ (R_\odot)"><i>R</i><sub>2</sub> (<i>R</i><sub>⊙</sub>)</span></label>
-                  <output id="bbRadius2Out" for="bbRadius2LogSlider">1.00 R⊙</output>
-                </div>
-                <input id="bbRadius2LogSlider" name="bbRadius2LogSlider" class="slider-input" type="range" min="-2.0" max="2.7" step="0.01" value="0">
-              </div>
-
-              <div id="bbStar3SlidersWrap" class="bb-star3-sliders" hidden>
+              <div id="bbStar3SlidersWrap" class="bb-star3-sliders" data-param-subview="planck-3" hidden>
                 <div class="slider-row">
                   <div class="slider-header">
                     <label for="bbTemp3Slider">อุณหภูมิดาว Z <span data-tex-inline="T_3\ (\mathrm{K})">T₃ (K)</span></label>
@@ -494,22 +539,34 @@
                   </div>
                   <input id="bbTemp3Slider" name="bbTemp3Slider" class="slider-input" type="range" min="2000" max="40000" step="20" value="3500">
                 </div>
-                <div class="slider-row">
-                  <div class="slider-header">
-                    <label for="bbRadius3LogSlider">รัศมีดาว Z <span data-tex-inline="R_3\ (R_\odot)"><i>R</i><sub>3</sub> (<i>R</i><sub>⊙</sub>)</span></label>
-                    <output id="bbRadius3Out" for="bbRadius3LogSlider">1.00 R⊙</output>
-                  </div>
-                  <input id="bbRadius3LogSlider" name="bbRadius3LogSlider" class="slider-input" type="range" min="-2.0" max="2.7" step="0.01" value="0">
-                </div>
               </div>
 
-              <div class="inline-ratio-grid">
-                <label><span data-tex-inline="\lambda_1">λ<sub>1</sub></span> <input id="bbLam1Input" name="bbLam1Input" class="mini-num" type="number" min="100" max="2400" step="5" value="445"> <span data-tex-inline="\mathrm{nm}">nm</span></label>
-                <label><span data-tex-inline="\lambda_2">λ<sub>2</sub></span> <input id="bbLam2Input" name="bbLam2Input" class="mini-num" type="number" min="100" max="2400" step="5" value="551"> <span data-tex-inline="\mathrm{nm}">nm</span></label>
-                <span>อัตราส่วนฟลักซ์ต่างคลื่น (<span data-tex-inline="B(\lambda_1,T_1)/B(\lambda_2,T_1)"><i>B</i>(λ<sub>1</sub>, <i>T</i><sub>1</sub>)/<i>B</i>(λ<sub>2</sub>, <i>T</i><sub>1</sub>)</span>): <strong id="bbRatioSameTOut">1.150 ×</strong></span>
-                <span>อัตราส่วนฟลักซ์ต่างดาว (<span data-tex-inline="B(\lambda_1,T_1)/B(\lambda_1,T_2)"><i>B</i>(λ<sub>1</sub>, <i>T</i><sub>1</sub>)/<i>B</i>(λ<sub>1</sub>, <i>T</i><sub>2</sub>)</span>): <strong id="bbRatioDualTOut">1.000 ×</strong></span>
-                <span><span data-tex-inline="B - V"><i>B</i> − <i>V</i></span>: <strong id="bbBvOut">+0.65 mag</strong></span>
-              </div>
+              <details id="bbAdvancedDetails" class="clean-disclosure sp-advanced-details" data-adv-group="planck-sec">
+                <summary class="disclosure-summary-sm"><span class="sp-adv-label">+ ปัจจัยเพิ่มเติม (4) • รัศมี &amp; ช่วงคลื่นอัตราส่วน</span><span class="sp-adv-badge" hidden>ปรับแล้ว 0</span></summary>
+                <div class="slider-group" style="margin-top: 8px;">
+                  <div class="slider-row" data-param-subview="planck-2 planck-3">
+                    <div class="slider-header">
+                      <label for="bbRadius2LogSlider">รัศมีดาวเทียบ <span data-tex-inline="R_2\ (R_\odot)"><i>R</i><sub>2</sub> (<i>R</i><sub>⊙</sub>)</span></label>
+                      <output id="bbRadius2Out" for="bbRadius2LogSlider">1.00 R⊙</output>
+                    </div>
+                    <input id="bbRadius2LogSlider" name="bbRadius2LogSlider" class="slider-input" type="range" min="-2.0" max="2.7" step="0.01" value="0">
+                  </div>
+                  <div class="slider-row" data-param-subview="planck-3" hidden>
+                    <div class="slider-header">
+                      <label for="bbRadius3LogSlider">รัศมีดาว Z <span data-tex-inline="R_3\ (R_\odot)"><i>R</i><sub>3</sub> (<i>R</i><sub>⊙</sub>)</span></label>
+                      <output id="bbRadius3Out" for="bbRadius3LogSlider">1.00 R⊙</output>
+                    </div>
+                    <input id="bbRadius3LogSlider" name="bbRadius3LogSlider" class="slider-input" type="range" min="-2.0" max="2.7" step="0.01" value="0">
+                  </div>
+                  <div class="inline-ratio-grid">
+                    <label><span data-tex-inline="\lambda_1">λ<sub>1</sub></span> <input id="bbLam1Input" name="bbLam1Input" class="mini-num" type="number" min="100" max="2400" step="5" value="445"> <span data-tex-inline="\mathrm{nm}">nm</span></label>
+                    <label><span data-tex-inline="\lambda_2">λ<sub>2</sub></span> <input id="bbLam2Input" name="bbLam2Input" class="mini-num" type="number" min="100" max="2400" step="5" value="551"> <span data-tex-inline="\mathrm{nm}">nm</span></label>
+                    <span>อัตราส่วนฟลักซ์ต่างคลื่น (<span data-tex-inline="B(\lambda_1,T_1)/B(\lambda_2,T_1)"><i>B</i>(λ<sub>1</sub>, <i>T</i><sub>1</sub>)/<i>B</i>(λ<sub>2</sub>, <i>T</i><sub>1</sub>)</span>): <strong id="bbRatioSameTOut">1.150 ×</strong></span>
+                    <span data-param-subview="planck-2 planck-3">อัตราส่วนฟลักซ์ต่างดาว (<span data-tex-inline="B(\lambda_1,T_1)/B(\lambda_1,T_2)"><i>B</i>(λ<sub>1</sub>, <i>T</i><sub>1</sub>)/<i>B</i>(λ<sub>1</sub>, <i>T</i><sub>2</sub>)</span>): <strong id="bbRatioDualTOut">1.000 ×</strong></span>
+                    <span><span data-tex-inline="B - V"><i>B</i> − <i>V</i></span>: <strong id="bbBvOut">+0.65 mag</strong></span>
+                  </div>
+                </div>
+              </details>
             </div>
           </div>
 
@@ -589,54 +646,56 @@
             </div>
 
             <div class="lab-card" style="margin-top: 12px;">
-              <div class="field-grid">
-                <div class="slider-row">
-                  <div class="slider-header"><label for="binPhaseSlider">เฟสวงโคจร <span data-tex-inline="\varphi">φ</span></label><output id="binPhaseOut">0.000</output></div>
-                  <input id="binPhaseSlider" name="binPhaseSlider" class="slider-input" type="range" min="0" max="1" step="0.005" value="0">
+              <div id="binOrbitalControlsWrap" data-param-subview="binary-eclipse binary-rv binary-sn1a">
+                <div class="field-grid">
+                  <div class="slider-row">
+                    <div class="slider-header"><label for="binPhaseSlider">เฟสวงโคจร <span data-tex-inline="\varphi">φ</span></label><output id="binPhaseOut">0.000</output></div>
+                    <input id="binPhaseSlider" name="binPhaseSlider" class="slider-input" type="range" min="0" max="1" step="0.005" value="0">
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-header"><label for="binIncSlider">มุมเอียงระนาบ <span data-tex-inline="i">i</span></label><output id="binIncOut">88°</output></div>
+                    <input id="binIncSlider" name="binIncSlider" class="slider-input" type="range" min="0" max="90" step="0.5" value="88">
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-header"><label for="binSepSlider">ระยะห่าง <span data-tex-inline="a\ (R_\odot)"><i>a</i> (<i>R</i><sub>⊙</sub>)</span></label><output id="binSepOut">10.0 R⊙</output></div>
+                    <input id="binSepSlider" name="binSepSlider" class="slider-input" type="range" min="3.5" max="30" step="0.2" value="10.0">
+                  </div>
                 </div>
-                <div class="slider-row">
-                  <div class="slider-header"><label for="binIncSlider">มุมเอียงระนาบ <span data-tex-inline="i">i</span></label><output id="binIncOut">88°</output></div>
-                  <input id="binIncSlider" name="binIncSlider" class="slider-input" type="range" min="0" max="90" step="0.5" value="88">
-                </div>
-                <div class="slider-row">
-                  <div class="slider-header"><label for="binSepSlider">ระยะห่าง <span data-tex-inline="a\ (R_\odot)"><i>a</i> (<i>R</i><sub>⊙</sub>)</span></label><output id="binSepOut">10.0 R⊙</output></div>
-                  <input id="binSepSlider" name="binSepSlider" class="slider-input" type="range" min="3.5" max="30" step="0.2" value="10.0">
-                </div>
-                <div class="slider-row">
-                  <div class="slider-header"><label for="binM1Slider"><span data-tex-inline="M_1\ (M_\odot)"><i>M</i><sub>1</sub> (<i>M</i><sub>⊙</sub>)</span></label><output id="binM1Out">2.0 M⊙</output></div>
-                  <input id="binM1Slider" name="binM1Slider" class="slider-input" type="range" min="0.5" max="15.0" step="0.1" value="2.0">
-                </div>
-              </div>
 
-              <details class="clean-disclosure binary-adv-disclosure" id="binAdvancedDetails">
-                <summary class="disclosure-summary-sm">+ ปัจจัยเพิ่มเติม (6) • มวล &amp; รัศมีดาวคู่</summary>
-                <div class="field-grid" style="margin-top: 8px;">
-                  <div class="slider-row">
-                    <div class="slider-header"><label for="binQSlider">อัตราส่วนมวล <span data-tex-inline="q = M_2/M_1">q</span></label><output id="binQOut">0.50</output></div>
-                    <input id="binQSlider" name="binQSlider" class="slider-input" type="range" min="0.15" max="1.0" step="0.05" value="0.50">
+                <details class="clean-disclosure binary-adv-disclosure sp-advanced-details" id="binAdvancedDetails" data-adv-group="binary-sec">
+                  <summary class="disclosure-summary-sm"><span class="sp-adv-label">+ ปัจจัยเพิ่มเติม (7) • มวล &amp; รัศมีดาวคู่</span><span class="sp-adv-badge" hidden>ปรับแล้ว 0</span></summary>
+                  <div class="field-grid" style="margin-top: 8px;">
+                    <div class="slider-row">
+                      <div class="slider-header"><label for="binM1Slider"><span data-tex-inline="M_1\ (M_\odot)"><i>M</i><sub>1</sub> (<i>M</i><sub>⊙</sub>)</span></label><output id="binM1Out">2.0 M⊙</output></div>
+                      <input id="binM1Slider" name="binM1Slider" class="slider-input" type="range" min="0.5" max="15.0" step="0.1" value="2.0">
+                    </div>
+                    <div class="slider-row">
+                      <div class="slider-header"><label for="binQSlider">อัตราส่วนมวล <span data-tex-inline="q = M_2/M_1">q</span></label><output id="binQOut">0.50</output></div>
+                      <input id="binQSlider" name="binQSlider" class="slider-input" type="range" min="0.15" max="1.0" step="0.05" value="0.50">
+                    </div>
+                    <div class="slider-row">
+                      <div class="slider-header"><label for="binR1Slider"><span data-tex-inline="R_1\ (R_\odot)"><i>R</i><sub>1</sub> (<i>R</i><sub>⊙</sub>)</span></label><output id="binR1Out">2.0 R⊙</output></div>
+                      <input id="binR1Slider" name="binR1Slider" class="slider-input" type="range" min="0.02" max="6.0" step="0.02" value="2.0">
+                    </div>
+                    <div class="slider-row">
+                      <div class="slider-header"><label for="binR2Slider"><span data-tex-inline="R_2\ (R_\odot)"><i>R</i><sub>2</sub> (<i>R</i><sub>⊙</sub>)</span></label><output id="binR2Out">1.0 R⊙</output></div>
+                      <input id="binR2Slider" name="binR2Slider" class="slider-input" type="range" min="0.3" max="5.0" step="0.1" value="1.0">
+                    </div>
+                    <div class="slider-row">
+                      <div class="slider-header"><label for="binT1Slider"><span data-tex-inline="T_1\ (\mathrm{K})">T₁ (K)</span></label><output id="binT1Out">9,000 K</output></div>
+                      <input id="binT1Slider" name="binT1Slider" class="slider-input" type="range" min="3000" max="30000" step="200" value="9000">
+                    </div>
+                    <div class="slider-row">
+                      <div class="slider-header"><label for="binT2Slider"><span data-tex-inline="T_2\ (\mathrm{K})">T₂ (K)</span></label><output id="binT2Out">5,000 K</output></div>
+                      <input id="binT2Slider" name="binT2Slider" class="slider-input" type="range" min="2600" max="20000" step="200" value="5000">
+                    </div>
+                    <div id="binVsysWrap" class="slider-row" hidden>
+                      <div class="slider-header"><label for="binVsysSlider"><span data-tex-inline="v_{\mathrm{sys}}\ (\mathrm{km/s})"><i>v</i><sub>sys</sub> (km/s)</span></label><output id="binVsysOut">+15 km/s</output></div>
+                      <input id="binVsysSlider" name="binVsysSlider" class="slider-input" type="range" min="-60" max="60" step="1" value="15">
+                    </div>
                   </div>
-                  <div class="slider-row">
-                    <div class="slider-header"><label for="binR1Slider"><span data-tex-inline="R_1\ (R_\odot)"><i>R</i><sub>1</sub> (<i>R</i><sub>⊙</sub>)</span></label><output id="binR1Out">2.0 R⊙</output></div>
-                    <input id="binR1Slider" name="binR1Slider" class="slider-input" type="range" min="0.02" max="6.0" step="0.02" value="2.0">
-                  </div>
-                  <div class="slider-row">
-                    <div class="slider-header"><label for="binR2Slider"><span data-tex-inline="R_2\ (R_\odot)"><i>R</i><sub>2</sub> (<i>R</i><sub>⊙</sub>)</span></label><output id="binR2Out">1.0 R⊙</output></div>
-                    <input id="binR2Slider" name="binR2Slider" class="slider-input" type="range" min="0.3" max="5.0" step="0.1" value="1.0">
-                  </div>
-                  <div class="slider-row">
-                    <div class="slider-header"><label for="binT1Slider"><span data-tex-inline="T_1\ (\mathrm{K})">T₁ (K)</span></label><output id="binT1Out">9,000 K</output></div>
-                    <input id="binT1Slider" name="binT1Slider" class="slider-input" type="range" min="3000" max="30000" step="200" value="9000">
-                  </div>
-                  <div class="slider-row">
-                    <div class="slider-header"><label for="binT2Slider"><span data-tex-inline="T_2\ (\mathrm{K})">T₂ (K)</span></label><output id="binT2Out">5,000 K</output></div>
-                    <input id="binT2Slider" name="binT2Slider" class="slider-input" type="range" min="2600" max="20000" step="200" value="5000">
-                  </div>
-                  <div id="binVsysWrap" class="slider-row" hidden>
-                    <div class="slider-header"><label for="binVsysSlider"><span data-tex-inline="v_{\mathrm{sys}}\ (\mathrm{km/s})"><i>v</i><sub>sys</sub> (km/s)</span></label><output id="binVsysOut">+15 km/s</output></div>
-                    <input id="binVsysSlider" name="binVsysSlider" class="slider-input" type="range" min="-60" max="60" step="1" value="15">
-                  </div>
-                </div>
-              </details>
+                </details>
+              </div>
 
               <div class="metric-pair-list">
                 <div class="metric-pair"><span>รัศมี Roche Lobe (Eggleton)</span><strong id="binRocheOut"></strong></div>
@@ -830,26 +889,66 @@
           </div>
         </div>
 
-        <div id="stageInfoBar" class="stage-info-bar" aria-label="แถบสรุปค่าฟิสิกส์หลัก">
-          <div class="info-cell">
+        <div id="stageInfoBar" class="stage-info-bar" data-param-subview="hr planck binary lab" aria-label="แถบสรุปค่าฟิสิกส์หลัก">
+          <div class="info-cell" data-param-subview="hr planck">
             <span class="info-label"><span data-tex-inline="T_{\mathrm{eff}}"><i>T</i><sub>eff</sub></span> / สเปกตรัม</span>
             <span id="hudTemp" class="info-value"></span>
           </div>
-          <div class="info-cell">
+          <div class="info-cell" data-param-subview="hr planck">
             <span class="info-label">ยอดคลื่นวีน <span data-tex-inline="\lambda_{\max}">λ<sub>max</sub></span></span>
             <span id="hudWien" class="info-value"></span>
           </div>
-          <div class="info-cell">
+          <div class="info-cell" data-param-subview="hr planck">
             <span class="info-label">กำลังส่องสว่าง <span data-tex-inline="L"><i>L</i></span></span>
             <span id="hudLum" class="info-value"></span>
           </div>
-          <div class="info-cell">
+          <div class="info-cell" data-param-subview="hr planck">
             <span class="info-label">รัศมี <span data-tex-inline="R"><i>R</i></span></span>
             <span id="hudRadius" class="info-value"></span>
           </div>
-          <div class="info-cell">
+          <div class="info-cell" data-param-subview="hr planck">
             <span class="info-label">โชติมาตร <span data-tex-inline="M_{\mathrm{bol}}"><i>M</i><sub>bol</sub></span></span>
             <span id="hudMbol" class="info-value"></span>
+          </div>
+          <div class="info-cell" data-param-subview="binary" hidden>
+            <span class="info-label">ประเภทดาวคู่</span>
+            <span id="hudBinMorph" class="info-value">—</span>
+          </div>
+          <div class="info-cell" data-param-subview="binary" hidden>
+            <span class="info-label">คาบโคจร (P)</span>
+            <span id="hudBinPeriod" class="info-value">—</span>
+          </div>
+          <div class="info-cell" data-param-subview="binary" hidden>
+            <span class="info-label">มุมเอียง (i)</span>
+            <span id="hudBinInc" class="info-value">—</span>
+          </div>
+          <div class="info-cell" data-param-subview="binary" hidden>
+            <span class="info-label">ความลึกหลัก</span>
+            <span id="hudBinDepth" class="info-value">—</span>
+          </div>
+          <div class="info-cell" data-param-subview="binary" hidden>
+            <span class="info-label">เฟส (φ)</span>
+            <span id="hudBinPhase" class="info-value">—</span>
+          </div>
+          <div class="info-cell" data-param-subview="lab" hidden>
+            <span class="info-label">ระยะทาง (d)</span>
+            <span id="hudLabDist" class="info-value">—</span>
+          </div>
+          <div class="info-cell" data-param-subview="lab" hidden>
+            <span class="info-label">พารัลแลกซ์ (p)</span>
+            <span id="hudLabParallax" class="info-value">—</span>
+          </div>
+          <div class="info-cell" data-param-subview="lab" hidden>
+            <span class="info-label">ฝุ่น (A<sub>V</sub>)</span>
+            <span id="hudLabAv" class="info-value">—</span>
+          </div>
+          <div class="info-cell" data-param-subview="lab" hidden>
+            <span class="info-label">m<sub>V</sub> − M<sub>V</sub></span>
+            <span id="hudLabMod" class="info-value">—</span>
+          </div>
+          <div class="info-cell" data-param-subview="lab" hidden>
+            <span class="info-label">โชติมาตร (m<sub>V</sub>)</span>
+            <span id="hudLabAppMag" class="info-value">—</span>
           </div>
         </div>
       </div>
@@ -948,10 +1047,10 @@
   </div>
 
   <script defer src="./share/tooltip.js?v=13"></script>
-  <script type="module" src="js/app.js?v=74"></script>
+  <script type="module" src="js/app.js?v=75"></script>
   <script type="module">
     import { initAuroraSidebar, toggleColorMode } from './share/aurora-sidebar.js?v=13';
-    import { GLOSSARY_TERMS } from './js/data/glossary.js?v=74';
+    import { GLOSSARY_TERMS } from './js/data/glossary.js?v=75';
 
     const root = document.documentElement;
     const colorBtn = document.getElementById('ggColorModeBtn');
@@ -1011,9 +1110,14 @@
     const SHOW_ALL_KEY = 'sp_show_all_params_v1';
     const chkShowAll = document.getElementById('chkShowAllParams');
     const advDetails = [...document.querySelectorAll('.sp-advanced-details')];
+    const getAllAdvDetails = () => [...document.querySelectorAll('.sp-advanced-details')];
     const applyShowAll = (on) => {
       if (chkShowAll) chkShowAll.checked = on;
-      if (on) advDetails.forEach((d) => { d.open = true; });
+      if (typeof window.__spSyncContextualControls === 'function') {
+        window.__spSyncContextualControls();
+      } else if (on) {
+        getAllAdvDetails().forEach((d) => { if (!d.hidden) d.open = true; });
+      }
     };
     let showAllOn = false;
     try { showAllOn = localStorage.getItem(SHOW_ALL_KEY) === '1'; } catch { /* ignore */ }
@@ -1021,11 +1125,15 @@
     chkShowAll?.addEventListener('change', () => {
       showAllOn = Boolean(chkShowAll.checked);
       try { localStorage.setItem(SHOW_ALL_KEY, showAllOn ? '1' : '0'); } catch { /* ignore */ }
-      if (!showAllOn) advDetails.forEach((d) => { d.open = false; });
+      if (!showAllOn) getAllAdvDetails().forEach((d) => { d.open = false; });
       applyShowAll(showAllOn);
     });
     const extSlider = document.getElementById('extSlider');
     const syncExtBadge = () => {
+      if (typeof window.__spSyncContextualControls === 'function') {
+        window.__spSyncContextualControls();
+        return;
+      }
       const changed = extSlider && Math.abs(Number(extSlider.value)) > 0.005 ? 1 : 0;
       const badge = document.querySelector('.sp-advanced-details[data-adv-group="ext"] .sp-adv-badge');
       if (badge) { badge.hidden = changed === 0; badge.textContent = `ปรับแล้ว ${changed}`; }
@@ -1033,11 +1141,15 @@
     extSlider?.addEventListener('input', syncExtBadge);
     syncExtBadge();
 
-    // Mobile Quick Dock (tab-aware) + Swipe-down Bottom Sheet
+    // Mobile Quick Dock (tab-aware & context-honest) + Swipe-down Bottom Sheet
     const tempSlider = document.getElementById('tempSlider');
+    const distLogSlider = document.getElementById('distLogSlider');
     const bbTemp2Slider = document.getElementById('bbTemp2Slider');
     const binIncSlider = document.getElementById('binIncSlider');
-    const sandboxSlopeSlider = document.getElementById('sandboxSlopeSlider');
+    const binSn1aDaySlider = document.getElementById('binSn1aDaySlider');
+    const binSn1aDayWrap = document.getElementById('binSn1aDayWrap');
+    const hrFutureSunDrawer = document.getElementById('hrFutureSunDrawer');
+    const hrFutureSunSlider = document.getElementById('hrFutureSunSlider');
     const qDock = document.getElementById('spMobileDockZone');
     const qDockLabel = qDock?.querySelector('span:first-child');
     const qTempSlider = document.getElementById('spQuickTempSlider');
@@ -1046,26 +1158,36 @@
     const sbEl = document.getElementById('controlSidebar');
     const isSheetMode = () => window.innerWidth < 1024 && window.innerHeight > 540;
     const getActiveSpTab = () => document.querySelector('.view-tab[aria-selected="true"]')?.getAttribute('data-view') || 'hr';
-    const hrClusterAgeSlider = document.getElementById('hrClusterAgeSlider');
     const getDockConfig = () => {
       const tab = getActiveSpTab();
-      if (tab === 'planck' && bbTemp2Slider) {
-        return { label: 'T₂', src: bbTemp2Slider, min: '2000', max: '40000', step: '20', fmt: (v) => `${Number(v).toLocaleString('en-US')} K` };
+      if (tab === 'planck') {
+        const cmpVisible = bbTemp2Slider && !bbTemp2Slider.closest('[hidden]');
+        if (cmpVisible) {
+          return { label: 'T₂', src: bbTemp2Slider, min: '2000', max: '40000', step: '20', fmt: (v) => `${Number(v).toLocaleString('en-US')} K` };
+        }
+        return { label: 'T₁', src: tempSlider, min: '2000', max: '40000', step: '50', fmt: (v) => `${Number(v).toLocaleString('en-US')} K` };
       }
-      if (tab === 'binary' && binIncSlider) {
+      if (tab === 'binary') {
+        if (binSn1aDayWrap && !binSn1aDayWrap.hidden && binSn1aDaySlider) {
+          return { label: 'วัน t', src: binSn1aDaySlider, min: '0', max: '120', step: '0.5', fmt: (v) => `${Number(v).toFixed(1)} d` };
+        }
         return { label: 'มุม i', src: binIncSlider, min: '0', max: '90', step: '0.5', fmt: (v) => `${Number(v).toFixed(1)}°` };
       }
-      if (tab === 'lab' && sandboxSlopeSlider) {
-        return { label: 'ความชัน', src: sandboxSlopeSlider, min: sandboxSlopeSlider.min || '1', max: sandboxSlopeSlider.max || '10', step: sandboxSlopeSlider.step || '0.01', fmt: (v) => Number(v).toFixed(2) };
+      if (tab === 'lab' && distLogSlider) {
+        return { label: 'ระยะ d', src: distLogSlider, min: '0', max: '3', step: '0.005', fmt: (v) => `${(10 ** Number(v)).toFixed(1)} pc` };
       }
-      if (tab === 'learn' && hrClusterAgeSlider) {
-        return { label: 'อายุ', src: hrClusterAgeSlider, min: '7.0', max: '10.1', step: '0.02', fmt: (v) => `log ${Number(v).toFixed(2)}` };
+      if (tab === 'learn') {
+        return { hidden: true, src: null };
+      }
+      if (hrFutureSunDrawer && !hrFutureSunDrawer.hidden && hrFutureSunSlider) {
+        return { label: 'ระยะ', src: hrFutureSunSlider, min: hrFutureSunSlider.min || '0', max: hrFutureSunSlider.max || '6', step: '1', fmt: (v) => `ขั้น ${Number(v) + 1}` };
       }
       return { label: 'Teff', src: tempSlider, min: '2000', max: '40000', step: '50', fmt: (v) => `${Number(v).toLocaleString('en-US')} K` };
     };
     const syncQTemp = () => {
       const cfg = getDockConfig();
-      if (!cfg.src || !qTempSlider) return;
+      if (qDock) qDock.hidden = Boolean(cfg.hidden);
+      if (cfg.hidden || !cfg.src || !qTempSlider) return;
       if (qDockLabel) qDockLabel.textContent = cfg.label;
       qTempSlider.min = cfg.min;
       qTempSlider.max = cfg.max;
@@ -1073,6 +1195,7 @@
       qTempSlider.value = cfg.src.value;
       if (qTempVal) qTempVal.textContent = cfg.fmt(cfg.src.value);
     };
+    window.__spSyncQuickDock = syncQTemp;
     qTempSlider?.addEventListener('input', () => {
       const cfg = getDockConfig();
       if (!cfg.src) return;
@@ -1080,7 +1203,7 @@
       cfg.src.dispatchEvent(new Event('input', { bubbles: true }));
       if (qTempVal) qTempVal.textContent = cfg.fmt(qTempSlider.value);
     });
-    [tempSlider, bbTemp2Slider, binIncSlider, sandboxSlopeSlider, hrClusterAgeSlider].forEach((el) => el?.addEventListener('input', syncQTemp));
+    [tempSlider, distLogSlider, bbTemp2Slider, binIncSlider, binSn1aDaySlider, hrFutureSunSlider].forEach((el) => el?.addEventListener('input', syncQTemp));
     const viewTabs = [...document.querySelectorAll('.view-tab[data-view]')];
     viewTabs.forEach((btn) => btn.addEventListener('click', () => setTimeout(syncQTemp, 30)));
     const tabObserver = new MutationObserver(syncQTemp);

@@ -1,4 +1,4 @@
-import { CONSTANTS } from './physics/constants.js?v=74';
+import { CONSTANTS } from './physics/constants.js?v=75';
 import {
   wienPeakNm,
   stefanBoltzmannFlux,
@@ -6,30 +6,30 @@ import {
   luminositySolar,
   blackbodyRgb,
   bolometricCorrectionApprox,
-} from './physics/radiation.js?v=74';
+} from './physics/radiation.js?v=75';
 import {
   parallaxFromDistance,
   pcToLy,
   observedFluxFromSolar,
   apparentMagnitude,
   bolometricMagnitudeFromL,
-} from './physics/photometry.js?v=74';
-import { estimateStellarStructure } from './physics/evolution.js?v=74';
-import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=74';
-import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=74';
+} from './physics/photometry.js?v=75';
+import { estimateStellarStructure } from './physics/evolution.js?v=75';
+import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=75';
+import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=75';
 import {
   renderInlineTex,
   renderRichMath,
   formatNumberTex,
   renderStaticMathLabels,
   onKatexReady,
-} from './math-render.js?v=74';
-import { createBlackbodyLab } from './labs/blackbody-lab.js?v=74';
-import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=74';
-import { createBinaryLab } from './labs/binary-lab.js?v=74';
-import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=74';
-import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=74';
-import { createTrainerUI } from './ui/trainer.js?v=74';
+} from './math-render.js?v=75';
+import { createBlackbodyLab } from './labs/blackbody-lab.js?v=75';
+import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=75';
+import { createBinaryLab } from './labs/binary-lab.js?v=75';
+import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=75';
+import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=75';
+import { createTrainerUI } from './ui/trainer.js?v=75';
 import { disposeAstroBodies3D } from '../share/realworld/astro-bodies-3d.js?v=13';
 import { onWebGLContextChange, registerDprSettleCallback } from '../share/realworld/diorama-core.js?v=13';
 import { bindSimInteractListeners } from '../share/sim-gamification.js?v=13';
@@ -284,6 +284,97 @@ function scheduleSliderUpdate() {
   });
 }
 
+const SP_CONTEXT_META = Object.freeze({
+  'hr-explore': { title: 'แผนภาพ H–R • สำรวจดาวเดี่ยว', formula: 'L/L⊙ = (R/R⊙)² (T/T⊙)⁴' },
+  'hr-evolution': { title: 'แผนภาพ H–R • เส้นทางวิวัฒนาการ', formula: 'ปรับมวลตั้งต้น & ระยะวิวัฒนาการด้านล่าง' },
+  'hr-isochrone': { title: 'แผนภาพ H–R • อายุกระจุกดาว', formula: 'จุด Turnoff บ่งบอกอายุกระจุกดาว' },
+  'planck-1': { title: 'การแผ่รังสีวัตถุดำ • ดาวเดียว', formula: 'λmax · T = 2.898 × 10⁻³ m·K' },
+  'planck-2': { title: 'การแผ่รังสีวัตถุดำ • เทียบ 2 ดวง', formula: 'Bλ(T₁) เทียบกับ Bλ(T₂) & ฟิลเตอร์ U-B-V' },
+  'planck-3': { title: 'การแผ่รังสีวัตถุดำ • เทียบ 3 ดวง', formula: 'เปรียบเทียบสเปกตรัมดาว X, Y, Z' },
+  'binary-eclipse': { title: 'ระบบดาวคู่ • กราฟแสงอุปราคา', formula: 'P² = 4π²a³ / G(M₁ + M₂)' },
+  'binary-rv': { title: 'ระบบดาวคู่ • ความเร็วเชิงรัศมี RV', formula: 'M₁ sin³i = (P / 2πG)(K₁ + K₂)² K₂' },
+  'binary-sn1a': { title: 'ระบบดาวคู่ • ดาวแคระขาวดูดมวล', formula: 'ขีดจำกัดจันทรเศขร MWD ≤ 1.44 M⊙' },
+  'binary-sn1a-exploded': { title: 'Supernova Type Ia', formula: 'MB(peak) ≈ −19.30 mag • มาตรฐานวัดระยะ' },
+  lab: { title: 'โชติมาตร ระยะทาง & ม่านฝุ่น', formula: 'mV − MV = 5 log₁₀(d) − 5 + RV · E(B−V)' },
+  learn: { title: 'บทเรียน & คลังโจทย์ 18 ข้อ', formula: 'ฝึกทำโจทย์และกดทดลองบนกราฟได้ทันที' },
+});
+
+function getActiveSubviewSet() {
+  const set = new Set([state.view]);
+  let primary = state.view;
+  if (state.view === 'hr') {
+    const evo = labs?.hr?.getEvolutionState?.();
+    if (evo?.enabled) {
+      set.add('hr-evolution');
+      primary = 'hr-evolution';
+    } else {
+      set.add('hr-explore');
+      primary = 'hr-explore';
+    }
+    if (evo?.showIsochrone) {
+      set.add('hr-isochrone');
+      if (!evo.enabled) primary = 'hr-isochrone';
+    }
+  } else if (state.view === 'planck') {
+    const cmp = labs?.blackbody?.getComparisonState?.();
+    if (cmp?.showCompare && cmp?.showStar3) primary = 'planck-3';
+    else if (cmp?.showCompare) primary = 'planck-2';
+    else primary = 'planck-1';
+    set.add(primary);
+  } else if (state.view === 'binary') {
+    const bs = labs?.binary?.getSubViewState?.();
+    if (bs?.isWhiteDwarfSystem && bs?.sn1aExploded) primary = 'binary-sn1a-exploded';
+    else if (bs?.isWhiteDwarfSystem) primary = 'binary-sn1a';
+    else if (bs?.showRv) primary = 'binary-rv';
+    else primary = 'binary-eclipse';
+    set.add(primary);
+  }
+  return { set, primary };
+}
+
+function syncContextualControls() {
+  const { set, primary } = getActiveSubviewSet();
+  document.body.dataset.paramSubview = primary;
+
+  document.querySelectorAll('[data-param-subview]').forEach((node) => {
+    const tokens = (node.getAttribute('data-param-subview') || '').split(/\s+/).filter(Boolean);
+    node.hidden = !tokens.some((t) => set.has(t));
+  });
+
+  const meta = SP_CONTEXT_META[primary] || SP_CONTEXT_META['hr-explore'];
+  const titleEl = document.getElementById('spContextTitle');
+  const formEl = document.getElementById('spContextFormula');
+  if (titleEl) titleEl.textContent = meta.title;
+  if (formEl) formEl.textContent = meta.formula;
+
+  // Dynamic extinction badge
+  const extDet = document.querySelector('.sp-advanced-details[data-adv-group="ext"]');
+  if (extDet) {
+    const changed = Math.abs(state.extinctionAv) > 0.005 ? 1 : 0;
+    const badge = extDet.querySelector('.sp-adv-badge');
+    if (badge) {
+      badge.hidden = changed === 0;
+      badge.textContent = `ปรับแล้ว ${changed}`;
+    }
+    if (changed > 0 && !extDet.hidden && !extDet.dataset.userClosed) {
+      extDet.open = true;
+    }
+  }
+
+  // Respect "เปิดทุกตัวแปร" scoped only to currently visible <details>
+  const chkAll = document.getElementById('chkShowAllParams');
+  if (chkAll && chkAll.checked) {
+    document.querySelectorAll('.sp-advanced-details').forEach((d) => {
+      if (!d.hidden) d.open = true;
+    });
+  }
+
+  if (typeof window.__spSyncQuickDock === 'function') {
+    window.__spSyncQuickDock();
+  }
+}
+window.__spSyncContextualControls = syncContextualControls;
+
 function setView(view) {
   const allowed = ['hr', 'planck', 'binary', 'lab', 'learn'];
   const next = allowed.includes(view) ? view : 'hr';
@@ -309,6 +400,7 @@ function setView(view) {
     labs?.sandbox.render();
   }
   if (state.view === 'learn') trainerUi?.render();
+  syncContextualControls();
   syncUrlParams();
 }
 
@@ -598,11 +690,14 @@ function bindEvents() {
 
   dom.distLogSlider.addEventListener('input', () => {
     state.distancePc = 10 ** Number.parseFloat(dom.distLogSlider.value);
+    labs?.photometry.syncDistanceExtinction(state.distancePc, state.extinctionAv);
     scheduleSliderUpdate();
   });
 
   dom.extSlider.addEventListener('input', () => {
     state.extinctionAv = Number.parseFloat(dom.extSlider.value);
+    labs?.photometry.syncDistanceExtinction(state.distancePc, state.extinctionAv);
+    syncContextualControls();
     scheduleSliderUpdate();
   });
 
@@ -635,6 +730,20 @@ function bindEvents() {
   dom.guideBtn.addEventListener('click', () => {
     if (typeof dom.guideDialog.showModal === 'function') dom.guideDialog.showModal();
     else dom.guideDialog.setAttribute('open', '');
+  });
+
+  document.getElementById('spHrEvoBackBtn')?.addEventListener('click', () => {
+    document.getElementById('hrModeExploreBtn')?.click();
+  });
+  document.getElementById('spJumpHrBtn')?.addEventListener('click', () => setView('hr'));
+  document.getElementById('spJumpPlanckBtn')?.addEventListener('click', () => setView('planck'));
+  document.getElementById('spJumpBinaryBtn')?.addEventListener('click', () => setView('binary'));
+  document.getElementById('spJumpLabBtn')?.addEventListener('click', () => setView('lab'));
+  document.querySelectorAll('.sp-advanced-details').forEach((det) => {
+    det.addEventListener('toggle', () => {
+      if (!det.open && !det.hidden) det.dataset.userClosed = '1';
+      else if (det.open) delete det.dataset.userClosed;
+    });
   });
 
   dom.closeGuideBtn.addEventListener('click', () => {
@@ -697,15 +806,22 @@ function init() {
 
   const labCtx = {
     getState: () => state,
-    setState(patch) {
+    setState(patch, opts = {}) {
       Object.assign(state, patch);
       syncSlidersFromState();
+      if (opts.skipPhotometrySync !== true) {
+        labs?.photometry?.syncDistanceExtinction?.(state.distancePc, state.extinctionAv);
+      }
       updateAll();
+      syncContextualControls();
       syncUrlParams();
     },
     onSelectStar(starId) {
       applyStarPreset(starId);
       syncUrlParams();
+    },
+    onSubViewChange() {
+      syncContextualControls();
     },
   };
 
@@ -735,6 +851,7 @@ function init() {
     },
   });
   applyInitialUrlParams();
+  syncContextualControls();
   updateAll();
   renderStaticMathLabels();
 
