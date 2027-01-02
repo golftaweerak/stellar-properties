@@ -1,4 +1,4 @@
-import { CONSTANTS } from './physics/constants.js?v=75';
+import { CONSTANTS } from './physics/constants.js?v=76';
 import {
   wienPeakNm,
   stefanBoltzmannFlux,
@@ -6,30 +6,30 @@ import {
   luminositySolar,
   blackbodyRgb,
   bolometricCorrectionApprox,
-} from './physics/radiation.js?v=75';
+} from './physics/radiation.js?v=76';
 import {
   parallaxFromDistance,
   pcToLy,
   observedFluxFromSolar,
   apparentMagnitude,
   bolometricMagnitudeFromL,
-} from './physics/photometry.js?v=75';
-import { estimateStellarStructure } from './physics/evolution.js?v=75';
-import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=75';
-import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=75';
+} from './physics/photometry.js?v=76';
+import { estimateStellarStructure } from './physics/evolution.js?v=76';
+import { drawStarPhysicalCanvas } from './labs/star-visual.js?v=76';
+import { STARS_CATALOG, STAR_GROUPS, getStarById } from './data/stars-catalog.js?v=76';
 import {
   renderInlineTex,
   renderRichMath,
   formatNumberTex,
   renderStaticMathLabels,
   onKatexReady,
-} from './math-render.js?v=75';
-import { createBlackbodyLab } from './labs/blackbody-lab.js?v=75';
-import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=75';
-import { createBinaryLab } from './labs/binary-lab.js?v=75';
-import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=75';
-import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=75';
-import { createTrainerUI } from './ui/trainer.js?v=75';
+} from './math-render.js?v=76';
+import { createBlackbodyLab } from './labs/blackbody-lab.js?v=76';
+import { createHrDiagramLab } from './labs/hr-diagram-lab.js?v=76';
+import { createBinaryLab } from './labs/binary-lab.js?v=76';
+import { createPhotometryBinaryLab } from './labs/photometry-binary-lab.js?v=76';
+import { createDataSandboxLab } from './labs/data-sandbox-lab.js?v=76';
+import { createTrainerUI } from './ui/trainer.js?v=76';
 import { disposeAstroBodies3D } from '../share/realworld/astro-bodies-3d.js?v=13';
 import { onWebGLContextChange, registerDprSettleCallback } from '../share/realworld/diorama-core.js?v=13';
 import { bindSimInteractListeners } from '../share/sim-gamification.js?v=13';

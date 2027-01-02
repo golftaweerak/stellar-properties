@@ -3,11 +3,11 @@
  * with seeded Gaussian error bars, live Slope/Intercept fitting & OLS auto-fit.
  */
 
-import { linearRegressionOLS, SANDBOX_DATASETS } from '../physics/sandbox.js?v=75';
-import { parseNumericInput, gradeNumericAnswer } from '../curriculum/problems.js?v=75';
-import { resizeCanvasHiDpi } from './blackbody-lab.js?v=75';
-import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=75';
-import { renderLatex, renderInlineTex, renderRichMath, drawCanvasMath } from '../math-render.js?v=75';
+import { linearRegressionOLS, SANDBOX_DATASETS } from '../physics/sandbox.js?v=76';
+import { parseNumericInput, gradeNumericAnswer } from '../curriculum/problems.js?v=76';
+import { resizeCanvasHiDpi } from './blackbody-lab.js?v=76';
+import { getVisualMode, applyNightVisionCanvasFilter } from './star-visual.js?v=76';
+import { renderLatex, renderInlineTex, renderRichMath, drawCanvasMath } from '../math-render.js?v=76';
 
 export function createDataSandboxLab({ getState }) {
   const labState = {

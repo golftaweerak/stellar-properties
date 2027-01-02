@@ -4,8 +4,8 @@
  * Zero-Build ES Module (Canvas 2D).
  */
 
-import { blackbodyRgb } from '../physics/radiation.js?v=75';
-import { computeAbsorptionLines } from '../physics/evolution.js?v=75';
+import { blackbodyRgb } from '../physics/radiation.js?v=76';
+import { computeAbsorptionLines } from '../physics/evolution.js?v=76';
 import { renderStar3D } from '../../share/realworld/astro-bodies-3d.js?v=13';
 import { mulberry32 } from '../../share/realworld/luminous-corona-kit.js?v=13';
 
